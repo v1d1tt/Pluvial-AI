@@ -1,5 +1,7 @@
 # Pluvial-AI
 
+> Status: this project is under upgrade. Some parts may not run until the upgrade is done.
+
 Enter any US address. Real ground data is fetched from Mireye at the moment
 you ask, three pairs of agents argue over it, and every claim they make is
 anchored to a specific sampled point on a map.
