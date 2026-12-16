@@ -12,7 +12,6 @@ calibration versions recorded before T) rather than reusing live guidance.
 """
 from __future__ import annotations
 
-import asyncio
 import json
 from dataclasses import dataclass
 from datetime import timedelta

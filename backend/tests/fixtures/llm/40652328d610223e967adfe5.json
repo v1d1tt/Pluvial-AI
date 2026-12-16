@@ -1,0 +1,12 @@
+data: {"choices":[{"delta":{"content":"{\n  \"decision\": \"promote\",","role":"assistant"},"index":0}],"created":1797403220,"id":"UTIia96zFp-54t4PxqCt4QY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n  \"reason\": \"All sampled points across the property, frontage, and neighbourhood show consistent low shrink-swell potential","role":"assistant"},"index":0}],"created":1797403220,"id":"UTIia96zFp-54t4PxqCt4QY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" and stable well-drained loamy sand soils.\",\n  \"focus\": \"Low shrink-swell soil characteristics across","role":"assistant"},"index":0}],"created":1797403220,"id":"UTIia96zFp-54t4PxqCt4QY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" all sample points 1 through 9\"\n}","role":"assistant"},"index":0}],"created":1797403220,"id":"UTIia96zFp-54t4PxqCt4QY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3uQwBmR689mZIEgsp5C2cW25ivqlkpPb/3F/Dz1vi9HNTCRuOacDlgxEdEp2DED7b247b3hZnGt09UV72T+JutQxJFWlU0G6oSV4svvVd7rNk0nkvos87NCMxo32RPdci0xUfg055EcpYVUTC6vzzG8w9F0t6w6ou6LGyS98NEcN7FJ4Ld0qeZB8nnA3jljPmYT/q35C2kldkcyj3U="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403220,"id":"UTIia96zFp-54t4PxqCt4QY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

@@ -5,15 +5,15 @@ produces evidence for it.
 """
 from __future__ import annotations
 
-from agents import Agent, ModelSettings, Runner
+from agents import Agent, Runner
+
+from pluvial.llm import model_for
 
 from pluvial.agents.context import CascadeContext
 from pluvial.agents.guidance import compose_guidance, load_calibration_notes
 from pluvial.agents.models import InvestigatorOutput, SkepticOutput, TriageOutput, Verdict
 from pluvial.agents.tools import ALL_TOOLS
 
-TRIAGE_MODEL = "gpt-4o-mini"
-REASONING_MODEL = "gpt-4o"
 
 TRIAGE_ROLE = """
 You are Triage. You see one new 311 complaint plus its segment's cached
@@ -84,14 +84,14 @@ def build_agents(con, guidance_version: int | None = None, ablation: str | None 
     triage = Agent[CascadeContext](
         name="Triage",
         instructions=apply_ablation(compose_guidance(TRIAGE_ROLE, notes), ablation),
-        model=TRIAGE_MODEL,
+        model=model_for("triage"),
         output_type=TriageOutput,
     )
 
     investigator = Agent[CascadeContext](
         name="Investigator",
         instructions=apply_ablation(compose_guidance(INVESTIGATOR_ROLE, notes), ablation),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         tools=ALL_TOOLS,
         output_type=InvestigatorOutput,
     )
@@ -99,7 +99,7 @@ def build_agents(con, guidance_version: int | None = None, ablation: str | None 
     skeptic = Agent[CascadeContext](
         name="Skeptic",
         instructions=apply_ablation(compose_guidance(SKEPTIC_ROLE, notes), ablation),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         tools=ALL_TOOLS,
         output_type=SkepticOutput,
     )
@@ -107,7 +107,7 @@ def build_agents(con, guidance_version: int | None = None, ablation: str | None 
     adjudicator = Agent[CascadeContext](
         name="Adjudicator",
         instructions=compose_guidance(ADJUDICATOR_ROLE, notes),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         output_type=Verdict,
     )
 

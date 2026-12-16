@@ -5,7 +5,7 @@ returns three cards is a report generator. Being able to interrogate the
 result is what makes this read as an agent rather than a pipeline.
 
 The toolset is deliberately small and typed. Two of the five tools spend
-credits, and neither can spend them: they propose a purchase and emit a
+Mireye lookups, and neither can spend them: they propose a fetch and emit a
 `quote`, and only a click confirms it. That is the same rule
 `MireyeToolWrapper` enforces on the cascade — an agent may ask, a person
 authorises — applied to conversation.
@@ -22,9 +22,9 @@ from agents import Agent, RunContextWrapper, function_tool
 from pluvial.agents.address_tools import summarise_sample
 from pluvial.agents.guidance import ADDRESS_PHYSICS
 from pluvial.api.events import Event, EventStream
+from pluvial.llm import model_for
 from pluvial.memory import dal
 
-ORCHESTRATOR_MODEL = "gpt-4o"
 
 ORCHESTRATOR_ROLE = """
 You are answering questions about ground that has already been sampled and
@@ -48,7 +48,7 @@ Tools:
   spends nothing. The person confirms.
 - analyze_location(address): propose the full nine-point pipeline on a new
   address. Quotes, spends nothing. The person confirms.
-- search_region(query, credit_budget): propose an adaptive search across a
+- search_region(query, lookup_budget): propose an adaptive search across a
   metro or county for better ground. Quotes a ceiling, spends nothing.
 
 When you call sample_point or analyze_location, say plainly that you have
@@ -81,7 +81,7 @@ class PendingSpend:
 
     pending_id: str
     kind: str                      # sample_point | analyze_location
-    quoted_credits: int
+    lookups_needed: int
     payload: dict[str, Any]
 
 
@@ -94,7 +94,6 @@ class OrchestratorContext:
     region_key: str | None
     stream: EventStream
     emit: Callable[[Event], Any]
-    client: Any = None             # MireyeClient, for quoting only
     pending: dict[str, PendingSpend] = field(default_factory=dict)
 
     def sample(self, sample_id: int) -> dict[str, Any] | None:
@@ -198,9 +197,10 @@ async def compare_samples(
 async def sample_point(wrapper: RunContextWrapper[OrchestratorContext], lat: float, lon: float) -> str:
     """Propose one additional sampled point at this location — for example
     the back of the lot, or across the street. Quotes it and spends NOTHING.
-    The person confirms before any credit is spent; you cannot confirm it."""
+    The person confirms before any Mireye lookup is used; you cannot confirm it."""
     from pluvial.geo.sample_plan import haversine_m
     from pluvial.mireye.fields import ALL_FIELDS
+    from pluvial.mireye.lookups import lookups_needed
 
     ctx = wrapper.context
     distance_m = haversine_m(ctx.location["lat"], ctx.location["lon"], lat, lon)
@@ -213,12 +213,11 @@ async def sample_point(wrapper: RunContextWrapper[OrchestratorContext], lat: flo
     sample_id = dal.create_samples(ctx.con, ctx.location["location_id"], [("neighbourhood", lat, lon)])[0]
     ctx.con.commit()
 
-    quote = ctx.client.quote(ALL_FIELDS, locations=1)
-    credits = int(quote.get("credits") or quote.get("total_credits") or len(ALL_FIELDS))
+    needed = lookups_needed([(lat, lon)], ALL_FIELDS)
 
     pending_id = f"sample-{sample_id}"
     ctx.pending[pending_id] = PendingSpend(
-        pending_id=pending_id, kind="sample_point", quoted_credits=credits,
+        pending_id=pending_id, kind="sample_point", lookups_needed=needed,
         payload={"sample_id": sample_id, "lat": lat, "lon": lon,
                  "location_id": ctx.location["location_id"]},
     )
@@ -229,14 +228,14 @@ async def sample_point(wrapper: RunContextWrapper[OrchestratorContext], lat: flo
     await ctx.emit(ctx.stream.make("quote", {
         "pending_id": pending_id,
         "kind": "sample_point",
-        "quoted_credits": credits,
+        "lookups_needed": needed,
         "label": f"one point {round(distance_m)}m from the property",
         "sample_id": sample_id,
         "lat": lat, "lon": lon,
     }))
 
     return json.dumps({
-        "proposed": True, "sample_id": sample_id, "quoted_credits": credits,
+        "proposed": True, "sample_id": sample_id, "lookups_needed": needed,
         "distance_from_property_m": round(distance_m),
         "note": "Quote is on screen. Nothing is spent until the person confirms it.",
     })
@@ -251,20 +250,20 @@ async def analyze_location(wrapper: RunContextWrapper[OrchestratorContext], addr
 
     ctx = wrapper.context
     try:
-        plan = analyze.plan(ctx.con, address, ctx.client)
+        plan = analyze.plan(ctx.con, address)
     except analyze.GeocodeFailed as e:
         return json.dumps({"error": str(e)})
 
     pending_id = f"location-{plan.location_id}"
     ctx.pending[pending_id] = PendingSpend(
-        pending_id=pending_id, kind="analyze_location", quoted_credits=plan.quoted_credits,
+        pending_id=pending_id, kind="analyze_location", lookups_needed=plan.lookups_needed,
         payload={"location_id": plan.location_id, "label": plan.label},
     )
 
     await ctx.emit(ctx.stream.make("quote", {
         "pending_id": pending_id,
         "kind": "analyze_location",
-        "quoted_credits": plan.quoted_credits,
+        "lookups_needed": plan.lookups_needed,
         "label": plan.label,
         "location_id": plan.location_id,
         "lat": plan.lat, "lon": plan.lon,
@@ -273,14 +272,14 @@ async def analyze_location(wrapper: RunContextWrapper[OrchestratorContext], addr
 
     return json.dumps({
         "proposed": True, "location_id": plan.location_id, "label": plan.label,
-        "quoted_credits": plan.quoted_credits,
+        "lookups_needed": plan.lookups_needed,
         "note": "Quote is on screen. Nothing is spent until the person confirms it.",
     })
 
 
 @function_tool
 async def search_region(
-    wrapper: RunContextWrapper[OrchestratorContext], query: str, credit_budget: int = 2500
+    wrapper: RunContextWrapper[OrchestratorContext], query: str, lookup_budget: int = 50
 ) -> str:
     """Propose an adaptive search across a region for ground that is less
     likely to move — "where near Austin is the ground better?". Quotes a
@@ -293,24 +292,26 @@ async def search_region(
     analyse a specific address properly with analyze_location.
     """
     ctx = wrapper.context
-    budget = max(500, min(int(credit_budget), 6000))
+    # Lookups, not credits: one per sampled cell. The free month is 500, so
+    # a search is capped well below it.
+    budget = max(10, min(int(lookup_budget), 100))
 
     pending_id = f"region-{len(ctx.pending)}-{abs(hash(query)) % 10**6}"
     ctx.pending[pending_id] = PendingSpend(
-        pending_id=pending_id, kind="search_region", quoted_credits=budget,
-        payload={"query": query, "credit_budget": budget},
+        pending_id=pending_id, kind="search_region", lookups_needed=budget,
+        payload={"query": query, "lookup_budget": budget},
     )
 
     await ctx.emit(ctx.stream.make("quote", {
         "pending_id": pending_id,
         "kind": "search_region",
-        "quoted_credits": budget,
-        "label": f"adaptive regional search — up to {budget} credits, and it stops at that ceiling",
+        "lookups_needed": budget,
+        "label": f"adaptive regional search — up to {budget} Mireye lookups, and it stops at that ceiling",
         "query": query,
     }))
 
     return json.dumps({
-        "proposed": True, "credit_ceiling": budget,
+        "proposed": True, "lookup_ceiling": budget,
         "note": "This is a CEILING, not a price — the traversal stops when it hits it and labels "
                 "partial results as partial. Nothing is spent until the person confirms.",
     })
@@ -354,6 +355,6 @@ def build_orchestrator(con, location: dict[str, Any], samples: list[dict[str, An
         instructions=compose_guidance(
             ORCHESTRATOR_ROLE + context_block, load_calibration_notes(con), physics=ADDRESS_PHYSICS
         ),
-        model=ORCHESTRATOR_MODEL,
+        model=model_for("orchestrator"),
         tools=ORCHESTRATOR_TOOLS,
     )

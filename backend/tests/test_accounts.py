@@ -41,7 +41,7 @@ class _FakeClient:
         self._responses = list(responses)
         self.calls = 0
 
-    def fetch_batch(self, fields, locations, idempotency_key=None):
+    def fetch_batch(self, fields, locations, idempotency_key=None, purpose="fetch"):
         self.calls += 1
         return self._responses.pop(0)
 

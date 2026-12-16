@@ -18,11 +18,13 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from pluvial.mireye.client import MireyeAccount, MireyeClient, MireyeError
+from pluvial.mireye.client import FREE_LOOKUPS_EXHAUSTED, MireyeAccount, MireyeClient, MireyeError
+from pluvial.mireye.lookups import LookupLedger
 
 ENV_KEYS = ("MIREYE_API_KEY_1", "MIREYE_API_KEY_2", "MIREYE_API_KEY_3")
 
-CREDITS_EXHAUSTED = "credits_exhausted"
+CREDITS_EXHAUSTED = "credits_exhausted"   # the old (2026-08) refusal code
+EXHAUSTED_CODES = (CREDITS_EXHAUSTED, FREE_LOOKUPS_EXHAUSTED)
 
 
 class NoMireyeAccountConfigured(RuntimeError):
@@ -56,7 +58,7 @@ def primary_account() -> MireyeAccount:
 
 
 def _batch_is_credit_exhausted(response: dict[str, Any]) -> bool:
-    """True if ANY location in the batch came back credits_exhausted.
+    """True if ANY location in the batch came back exhausted.
 
     Any, not all, because that is how the allowance actually runs out: a
     batch straddles the ceiling and the first few locations succeed. Retrying
@@ -66,9 +68,13 @@ def _batch_is_credit_exhausted(response: dict[str, Any]) -> bool:
     """
     for result in response.get("results") or response.get("locations") or []:
         error = result.get("error") or {}
-        if not result.get("ok", True) and error.get("error") == CREDITS_EXHAUSTED:
+        if not result.get("ok", True) and error.get("error") in EXHAUSTED_CODES:
             return True
     return False
+
+
+def _is_exhausted(error: Exception) -> bool:
+    return any(code in str(error) for code in EXHAUSTED_CODES)
 
 
 class MireyeClientPool:
@@ -79,13 +85,17 @@ class MireyeClientPool:
     label recorded against a fetched sample stays truthful.
     """
 
-    def __init__(self, accounts: list[MireyeAccount] | None = None, timeout: float = 60.0):
+    def __init__(
+        self, accounts: list[MireyeAccount] | None = None, timeout: float = 60.0,
+        ledger: LookupLedger | None = None,
+    ):
         self.accounts = accounts if accounts is not None else available_accounts()
         if not self.accounts:
             raise NoMireyeAccountConfigured(
                 f"set one of {', '.join(ENV_KEYS)} — address mode fetches live and cannot run without it"
             )
         self._timeout = timeout
+        self._ledger = ledger
         self._clients: dict[str, MireyeClient] = {}
         self._exhausted: set[str] = set()
 
@@ -106,7 +116,7 @@ class MireyeClientPool:
 
     def _client(self, account: MireyeAccount) -> MireyeClient:
         if account.label not in self._clients:
-            self._clients[account.label] = MireyeClient(account, timeout=self._timeout)
+            self._clients[account.label] = MireyeClient(account, timeout=self._timeout, ledger=self._ledger)
         return self._clients[account.label]
 
     def _live(self) -> list[MireyeAccount]:
@@ -133,16 +143,17 @@ class MireyeClientPool:
         return self._client(self.account).quote(fields, locations=locations)
 
     def fetch_batch(
-        self, fields: list[str], locations: list[tuple[float, float]], idempotency_key: str | None = None
+        self, fields: list[str], locations: list[tuple[float, float]], idempotency_key: str | None = None,
+        purpose: str = "fetch",
     ) -> dict[str, Any]:
         last_error: Exception | None = None
         for account in list(self._live()):
             try:
                 response = self._client(account).fetch_batch(
-                    fields, locations, idempotency_key=idempotency_key
+                    fields, locations, idempotency_key=idempotency_key, purpose=purpose
                 )
             except MireyeError as e:
-                if CREDITS_EXHAUSTED not in str(e):
+                if not _is_exhausted(e):
                     raise
                 self._spent(account)
                 last_error = e
@@ -156,12 +167,12 @@ class MireyeClientPool:
             f"allowance; nothing was fetched"
         ) from last_error
 
-    def fetch_one(self, fields: list[str], lat: float, lng: float) -> dict[str, Any]:
+    def fetch_one(self, fields: list[str], lat: float, lng: float, purpose: str = "fetch") -> dict[str, Any]:
         for account in list(self._live()):
             try:
-                return self._client(account).fetch_one(fields, lat, lng)
+                return self._client(account).fetch_one(fields, lat, lng, purpose=purpose)
             except MireyeError as e:
-                if CREDITS_EXHAUSTED not in str(e):
+                if not _is_exhausted(e):
                     raise
                 self._spent(account)
         raise AllAccountsExhausted("all configured Mireye accounts have spent their monthly allowance")

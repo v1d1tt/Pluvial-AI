@@ -1,0 +1,48 @@
+data: {"choices":[{"delta":{"content":"{\n  \"claims\": [\n    {\n      \"field\": \"in","role":"assistant"},"index":0}],"created":1797403228,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_karst_area\",\n      \"value\": \"false\",\n      \"source\": \"USGS\",\n      \"interpretation\": \"The property is not located in a karst area across all sampled points, completely eliminating underground void collapse","role":"assistant"},"index":0}],"created":1797403228,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" as a subsidence mechanism.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"","role":"assistant"},"index":0}],"created":1797403228,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"soil_erodibility_k_factor\",\n      \"value\": \"0.17\",\n      \"","role":"assistant"},"index":0}],"created":1797403228,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"source\": \"SSURGO\",\n      \"interpretation\": \"A very low k-factor across all sampled points indicates the","role":"assistant"},"index":0}],"created":1797403228,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" soil resists internal piping and scouring.\",\n      \"sample_id\": 1\n    },\n    {\n      \"","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"field\": \"soil_drainage_class\",\n      \"value\": \"Well drained\",\n      \"source\":","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"SSURGO\",\n      \"interpretation\": \"Well-drained soil conditions prevent prolonged water accumulation and subsurface saturation pockets","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":".\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"soil_map","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_unit_name\",\n      \"value\": \"Klump loamy sand, 1 to 3 percent slopes","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Complete uniformity of the Klump loamy sand map","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" unit across all nine sampled points rules out differential settlement patterns.\",\n      \"sample_id\": 2\n    },\n    {\n      ","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"field\": \"soil_map_unit_name\",\n      \"value\": \"Klump loamy sand, 1 to 3","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" percent slopes\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Uniform soil mapping across the entire neighbourhood guarantees","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" no localized geological discontinuities that could drive ground failure.\",\n      \"sample_id\": 6\n    }\n  ],\n  \"argument\": \"The investigator's concerns regarding subsidence are unfounded because USGS mapping confirms the absence of karst terrain across","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" every sampled point (in_karst_area is false at sample_id 1), removing the primary geologic driver","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" for collapse. Furthermore, the soil erodibility k-factor is uniformly low at 0.17 across all points","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" (sample_id 1 through 9), and the soil is classified as well-drained Klump loamy sand with","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" complete spatial uniformity across the property, frontage, and neighborhood points. Without void-prone karst formations, high erodibility, or differential","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" soil boundaries, there is no physical mechanism to generate subsidence at this location.\",\n  \"soil_claim_vetoed","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": false,\n  \"veto_reason\": null,\n  \"vetoed_sample_ids\": []","role":"assistant"},"index":0}],"created":1797403229,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n}","role":"assistant"},"index":0}],"created":1797403230,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3u7/5wfruEmvTw/9chtJu1kc7HQ9kJiUO/55a1q1/LIZgaZMpTO7ZF92+GmuSkBiJkbR7dBFuAffuFX2TEOfhYX/KzL5EAIcBG+HJJDWD3WdHBktt0kYKEEOzWHylXSd2u/gWiqAz+K6KYRQvg2TPV3XRlak8vBgqAyE9plnjewGWa44HX1eIxpKaLs26vZfqzOXORpSwK2oDKlrH8="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403230,"id":"WjIia5ycJNrSmNMPsb3BuQo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

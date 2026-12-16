@@ -5,32 +5,28 @@ the Houston evaluation surface (queue, segments, verdicts, stats). The two
 sets of endpoints answer to different products and it should be obvious
 from the file list which is which.
 
-The split between `/analyze/plan` and `/analyze/run` is the credit gate, and
-it is structural rather than advisory: `plan` has no code path that can
-fetch, and `run` cannot be reached without a `location_id` that only `plan`
-mints. Nothing spends a credit that a person did not click for.
+The split between `/analyze/plan` and `POST /analyze/run` is the lookup
+gate, and it is structural rather than advisory: `plan` has no code path
+that can fetch, and `run` cannot be reached without a `location_id` that
+only `plan` mints. Nothing uses a Mireye lookup that a person did not click
+for. There is no GET route that fetches: a GET can be fired by a link, a
+prefetch or an <img> tag.
 """
 from __future__ import annotations
 
 import asyncio
-import json
-import os
 from typing import Any, AsyncIterator
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from pluvial import analyze
+from pluvial import analyze, llm
 from pluvial.agents.address_stream import merge_to_queue, stream_all_threats
 from pluvial.agents.context import AddressContext
-from pluvial.api.events import Event, EventStream
+from pluvial.api.events import EventStream
 from pluvial.memory import dal
-from pluvial.mireye.accounts import (
-    AllAccountsExhausted,
-    MireyeClientPool,
-    NoMireyeAccountConfigured,
-)
+from pluvial.mireye.accounts import MireyeClientPool, NoMireyeAccountConfigured
 from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget
 
 router = APIRouter()
@@ -46,35 +42,34 @@ SSE_HEADERS = {
 
 
 class PlanRequest(BaseModel):
-    address: str
+    address: str = Field(min_length=3, max_length=200)
 
 
 @router.post("/analyze/plan")
 def analyze_plan(req: PlanRequest) -> dict[str, Any]:
-    """Geocode, lay out the nine sample points, and quote them. Spends nothing.
-
-    The quote comes from Mireye's own /v1/fetch/quote, so the number shown
-    to the user is the number that will be billed, not an estimate this
-    codebase computed and hoped would match.
-    """
-    try:
-        pool = MireyeClientPool()
-    except NoMireyeAccountConfigured as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    with dal.connect(autocommit=True) as con, pool as client:
+    """Geocode, lay out the nine sample points, and count the Mireye lookups
+    they need (uncached points) and how many are left this month. Uses none."""
+    with dal.connect(autocommit=True) as con:
         try:
-            plan = analyze.plan(con, req.address, client)
+            plan = analyze.plan(con, req.address)
         except analyze.GeocodeFailed as e:
             raise HTTPException(status_code=404, detail=str(e))
-        except AllAccountsExhausted as e:
-            # 402 rather than 500: nothing is broken, the month's allowance is
-            # gone. The caller should be told which it is.
-            raise HTTPException(status_code=402, detail=str(e))
-    return {**plan.as_dict(), "credits_spent": 0}
+    return {**plan.as_dict(), "lookups_spent": 0}
 
 
-async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIterator[str]:
+# One model check per server process, before the first live run: a run that
+# would fail at the first agent must not use Mireye lookups first.
+_model_check: dict[str, Any] | None = None
+
+
+async def _ensure_model() -> dict[str, Any]:
+    global _model_check
+    if _model_check is None or not _model_check["ok"]:
+        _model_check = await llm.model_check("reasoning")
+    return _model_check
+
+
+async def _analysis_events(location_id: int, run_budget_ceiling: int = 0) -> AsyncIterator[str]:
     """The whole run as SSE frames: fetch, then three concurrent cascades.
 
     Blocking work (the Mireye batch, the NOAA sync) is pushed to a thread so
@@ -90,6 +85,14 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
         yield stream.make("error", {"message": str(e)}).to_sse()
         return
 
+    check = await _ensure_model()
+    if not check["ok"]:
+        yield stream.make("error", {
+            "message": f"model check failed for {check['model']}: {check['detail']}. "
+                       "No Mireye lookup was used. Run ./demo.sh --check.",
+        }).to_sse()
+        return
+
     with dal.connect(autocommit=True) as con, pool as client:
         location = dal.get_location(con, location_id)
         if location is None:
@@ -100,7 +103,7 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
         if any(s.get("profile") for s in planned):
             yield stream.make("error", {
                 "message": f"plan {location_id} has already been fetched; "
-                           "re-plan rather than paying for the same ground twice",
+                           "plan again rather than fetching the same ground twice",
             }).to_sse()
             return
 
@@ -123,7 +126,7 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
             station_name="", station_distance_m=0.0,
             samples=[{"sample_id": s["sample_id"], "role": s["role"], "lat": s["lat"], "lon": s["lon"]}
                      for s in planned],
-            fields=[], quoted_credits=0, quote_raw={},
+            fields=[], lookups_needed=0, lookups_left=0, lookups_limit=0,
         )
 
         # The moisture sync is free (NOAA + USDM are keyless) and usually a
@@ -172,13 +175,14 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
             if get in done:
                 record = get.result()
                 pending -= 1
-                profile = record["profile"]
-                stream.spend(len(profile))
+                stream.spend(0 if record["cached"] else 1)
                 yield stream.make("point_profiled", {
                     "sample_id": record["sample_id"],
                     "lat": record["lat"], "lon": record["lon"],
                     "soil_usable": record["soil_usable"],
-                    "profile": profile,
+                    "profile": record["profile"],
+                    "cached": record["cached"],
+                    "fetched_at": record["fetched_at"],
                 }).to_sse()
             elif fetch_task.done():
                 get.cancel()
@@ -198,9 +202,9 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
         samples = dal.location_samples(con, location_id)
         ctx = AddressContext(
             con=con,
-            # ceiling=0: the ground was bought before the cascade started, on
+            # ceiling=0: the ground was fetched before the cascade started, on
             # a plan the user confirmed. An agent mid-argument does not get
-            # to buy more.
+            # to fetch more.
             mireye=MireyeToolWrapper(con, client, RunBudget(ceiling=0)),
             run_budget=RunBudget(ceiling=run_budget_ceiling),
             guidance_version=dal.latest_guidance_version(con),
@@ -229,33 +233,24 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int) -> AsyncIt
         yield stream.make("done", {
             "location_id": location_id,
             "ruling_ids": ruling_ids,
-            "credits_spent": stream.credits_spent,
+            "lookups_spent": stream.lookups_spent,
         }).to_sse()
 
 
-@router.get("/analyze/run")
-async def analyze_run_get(location_id: int, run_budget_ceiling: int = 500) -> StreamingResponse:
-    """The confirmed run: fetch the planned points and argue over them.
-
-    GET rather than POST because SSE's browser client (`EventSource`) cannot
-    send a body, and this request has nothing to send — the plan is already
-    persisted and `location_id` identifies it. Calling this IS the
-    confirmation; `/analyze/plan` never spends, and this is the only path
-    that does. `POST` is accepted at the same path for `curl -N` parity.
-    """
+@router.post("/analyze/run")
+async def analyze_run(location_id: int) -> StreamingResponse:
+    """The confirmed run: fetch the planned points (cache first) and argue
+    over them. Calling this IS the confirmation; `/analyze/plan` never
+    fetches, and this is the only path that does. POST only: the frontend
+    reads the stream with fetch(), so it does not need EventSource's GET."""
     return StreamingResponse(
-        _analysis_events(location_id, run_budget_ceiling),
+        _analysis_events(location_id),
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
 
 
-@router.post("/analyze/run")
-async def analyze_run_post(location_id: int, run_budget_ceiling: int = 500) -> StreamingResponse:
-    return await analyze_run_get(location_id, run_budget_ceiling)
-
-
-@router.get("/analyze/{location_id}")
+@router.get("/analyze/{location_id:int}")
 def analysis_detail(location_id: int) -> dict[str, Any]:
     """Everything recorded about one analysed location: the samples with
     their raw field values and sources, and the rulings. This is what makes

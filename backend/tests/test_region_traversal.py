@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 
-import pytest
 
 from pluvial.agents.region_search import _traverse
 from pluvial.api.events import EventStream
@@ -91,8 +90,7 @@ def test_the_refused_level_is_not_charged(db):
     budget = RunBudget(ceiling=100_000)
     asyncio.run(_run(db, client, budget))
 
-    from pluvial.mireye.fields import ALL_FIELDS
-    assert budget.spent == len(ALL_FIELDS) * 16, "only the level that arrived is paid for"
+    assert budget.spent == 16, "only the level that arrived is paid for"
 
 
 def test_no_cell_row_is_written_for_ground_that_was_never_read(db):

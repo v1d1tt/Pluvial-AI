@@ -23,7 +23,7 @@ import {
 export interface AnalysisState {
   plan: AnalysisPlan | null;
   /** True when this view was rebuilt from memory rather than streamed. The
-   *  credit counter must not claim a run that did not happen in this tab. */
+   *  lookup counter must not claim a run that did not happen in this tab. */
   restored: boolean;
   /** Region-search cells. Separate from `samples` because they answer a
    *  different question — where to look next, not what is under one address. */
@@ -34,7 +34,7 @@ export interface AnalysisState {
   lanes: Record<Threat, LaneState>;
   systemLog: LaneEntry[];
   triage: { decision: string; reason: string } | null;
-  creditsSpent: number;
+  lookupsSpent: number;
   running: boolean;
   finished: boolean;
   error: string | null;
@@ -76,7 +76,7 @@ export function initialState(): AnalysisState {
     lanes: emptyLanes(),
     systemLog: [],
     triage: null,
-    creditsSpent: 0,
+    lookupsSpent: 0,
     running: false,
     finished: false,
     error: null,
@@ -272,11 +272,13 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
       samples: [],
       n_points: stored.samples.length,
       n_fields: 0,
-      // Zero, and read as "this was paid for in an earlier session" by the
-      // counter. Inventing a number from the field count would put a
-      // plausible, unverified figure on screen next to real ones.
-      quoted_credits: 0,
-      credits_spent: 0,
+      // Zero, and read as "this was fetched in an earlier session" by the
+      // counter. Inventing a number would put a plausible, unverified
+      // figure on screen next to real ones.
+      lookups_needed: 0,
+      lookups_left: 0,
+      lookups_limit: 0,
+      lookups_spent: 0,
     },
     restored: true,
     finished: true,
@@ -293,7 +295,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
           type: "claim",
           lane: ruling.threat,
           payload: { side, ...claim } as unknown as Record<string, unknown>,
-          credits_spent: 0,
+          lookups_spent: 0,
           seq,
         });
       }
@@ -304,7 +306,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
           type: "message",
           lane: ruling.threat,
           payload: { side, text: argument },
-          credits_spent: 0,
+          lookups_spent: 0,
           seq,
         });
       }
@@ -316,7 +318,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
         type: "veto",
         lane: ruling.threat,
         payload: { reason: reasoning.skeptic?.veto_reason, sample_ids: vetoed },
-        credits_spent: 0,
+        lookups_spent: 0,
         seq,
       });
     }
@@ -333,7 +335,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
         unknowns: reasoning.unknowns ?? [],
         explanation: reasoning.adjudicator_explanation ?? "",
       } as unknown as Record<string, unknown>,
-      credits_spent: 0,
+      lookups_spent: 0,
       seq,
     });
   }
@@ -341,23 +343,23 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
 }
 
 export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisState {
-  const credits = { ...state, creditsSpent: event.credits_spent };
+  const withLookups = { ...state, lookupsSpent: event.lookups_spent };
   const p = event.payload as Record<string, never>;
 
   switch (event.type) {
     case "location": {
       const lat = Number(p.lat);
       const lon = Number(p.lon);
-      return { ...credits, center: { lat, lon } };
+      return { ...withLookups, center: { lat, lon } };
     }
 
     case "sample_planned": {
       const sampleId = Number(p.sample_id);
-      if (credits.samples.some((s) => s.sample_id === sampleId)) return credits;
+      if (withLookups.samples.some((s) => s.sample_id === sampleId)) return withLookups;
       return {
-        ...credits,
+        ...withLookups,
         samples: [
-          ...credits.samples,
+          ...withLookups.samples,
           {
             sample_id: sampleId,
             role: p.role as never,
@@ -377,8 +379,8 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     case "point_profiled": {
       const sampleId = Number(p.sample_id);
       return {
-        ...credits,
-        samples: withSample(credits.samples, sampleId, (s) => {
+        ...withLookups,
+        samples: withSample(withLookups.samples, sampleId, (s) => {
           const updated = {
             ...s,
             profile: p.profile as unknown as SampleProfile,
@@ -398,9 +400,9 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
       // chat-driven regional search overwrote the triage line of the
       // address on screen — so this stays lane-gated even though the
       // backend should never send anything else here.
-      if (event.lane !== "system") return credits;
+      if (event.lane !== "system") return withLookups;
       return {
-        ...credits,
+        ...withLookups,
         triage: { decision: String(p.decision), reason: String(p.reason ?? "") },
       };
 
@@ -415,7 +417,7 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
         text: (p.label as string) ?? String(p.stage),
       };
       const withEntry =
-        p.status === "started" ? pushLane(credits, event.lane, entry) : credits;
+        p.status === "started" ? pushLane(withLookups, event.lane, entry) : withLookups;
       if (!threat) return withEntry;
       return {
         ...withEntry,
@@ -430,8 +432,8 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     }
 
     case "tool_call": {
-      if (p.status !== "called") return credits;
-      return pushLane(credits, event.lane, {
+      if (p.status !== "called") return withLookups;
+      return pushLane(withLookups, event.lane, {
         seq: entryKey(),
         kind: "tool_call",
         text: (p.label as string) ?? (p.tool as string),
@@ -451,7 +453,7 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
         field: claim.field,
         source: claim.source ?? null,
       };
-      let next = pushLane(credits, event.lane, entry);
+      let next = pushLane(withLookups, event.lane, entry);
       // The binding: a claim naming a point marks that point cited, which is
       // what makes it pulse on the map.
       if (claim.sample_id != null && (THREATS as string[]).includes(event.lane)) {
@@ -473,7 +475,7 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     case "veto": {
       const sampleIds = ((p.sample_ids as unknown as number[]) ?? []).map(Number);
       const threat = event.lane as Threat;
-      let next = pushLane(credits, event.lane, {
+      let next = pushLane(withLookups, event.lane, {
         seq: entryKey(),
         kind: "veto",
         text: "Honesty Gate: soil claim vetoed",
@@ -496,7 +498,7 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     }
 
     case "message":
-      return pushLane(credits, event.lane, {
+      return pushLane(withLookups, event.lane, {
         seq: entryKey(),
         kind: "message",
         side: p.side as "investigator" | "skeptic",
@@ -506,17 +508,17 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     case "ruling": {
       const ruling = p as unknown as ThreatRuling;
       const threat = event.lane as Threat;
-      if (!(THREATS as string[]).includes(threat)) return credits;
+      if (!(THREATS as string[]).includes(threat)) return withLookups;
       return {
-        ...credits,
+        ...withLookups,
         lanes: {
-          ...credits.lanes,
+          ...withLookups.lanes,
           [threat]: {
-            ...credits.lanes[threat],
+            ...withLookups.lanes[threat],
             stage: null,
             ruling,
             entries: [
-              ...credits.lanes[threat].entries,
+              ...withLookups.lanes[threat].entries,
               { seq: entryKey(), kind: "ruling", text: ruling.severity, detail: ruling.explanation },
             ],
           },
@@ -531,8 +533,8 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
         score: p.score == null ? null : Number(p.score),
         subdivided: false,
       };
-      const cells = [...credits.cells.filter((c) => c.cell_id !== cell.cell_id), cell];
-      return { ...credits, cells, cellBounds: credits.cellBounds ?? boundsOf(cells) };
+      const cells = [...withLookups.cells.filter((c) => c.cell_id !== cell.cell_id), cell];
+      return { ...withLookups, cells, cellBounds: withLookups.cellBounds ?? boundsOf(cells) };
     }
 
     case "cell_subdivided": {
@@ -541,21 +543,21 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
       // straight to the fine grid.
       const bbox = p.bbox as unknown as CellBBox;
       return {
-        ...credits,
-        cells: credits.cells.map((c) =>
+        ...withLookups,
+        cells: withLookups.cells.map((c) =>
           sameBox(c.bbox, bbox) ? { ...c, subdivided: true } : c,
         ),
       };
     }
 
     case "done":
-      return { ...credits, running: false, finished: true };
+      return { ...withLookups, running: false, finished: true };
 
     case "error":
-      return { ...credits, running: false, error: String(p.message ?? "stream failed") };
+      return { ...withLookups, running: false, error: String(p.message ?? "stream failed") };
 
     default:
-      return credits;
+      return withLookups;
   }
 }
 

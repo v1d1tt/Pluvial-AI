@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-from datetime import datetime, timezone
 from pathlib import Path
 
 import duckdb
@@ -13,13 +12,49 @@ from pluvial.agents.live import process_new_complaints
 from pluvial.agents.reawaken import scan_and_reawaken
 from pluvial.ingest import houston_311, moisture_sync, osm_pbf, osm_segments
 from pluvial.memory import dal
-from pluvial.mireye.client import MireyeAccount, MireyeClient
+from pluvial.mireye.client import MireyeAccount
 from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget
 from pluvial.mireye.profile_job import run_profiling_shard, select_stratified_segments, shard_by_longitude
 
 load_dotenv()
 
 app = typer.Typer(help="Pluvial-AI: Mireye x Houston 311 water-main-failure agent")
+
+
+@app.callback()
+def _setup() -> None:
+    """Point the Agents SDK at LLM_BASE_URL. Commands that need no model
+    still work without a key."""
+    from pluvial import llm
+
+    try:
+        llm.configure()
+    except llm.LLMNotConfigured:
+        pass
+
+
+@app.command()
+def check_model() -> None:
+    """One tool call and one typed answer per configured model. Used by
+    ./demo.sh --check. Prints one line per model, never the key."""
+    from pluvial import llm
+
+    failed = False
+    for model, role in {llm.model_for(r): r for r in ("triage", "reasoning", "orchestrator")}.items():
+        result = asyncio.run(llm.model_check(role))
+        mark = "OK  " if result["ok"] else "FAIL"
+        typer.echo(f"{mark} model {model} ({llm.base_url()}): {result['detail']}")
+        failed = failed or not result["ok"]
+    raise typer.Exit(1 if failed else 0)
+
+
+@app.command()
+def lookups() -> None:
+    """This month's Mireye lookups: used, limit, left."""
+    from pluvial.mireye.lookups import LookupLedger
+
+    s = LookupLedger().summary()
+    typer.echo(f"Mireye lookups this month: {s['used']} used, {s['left']} left of {s['limit']}")
 
 DEFAULT_DUCKDB = Path("../data/pluvial.duckdb")
 DEFAULT_DATA_DIR = Path("../data")
@@ -352,7 +387,7 @@ def negative_control(
     sample_size: int = 200,
     run_full: bool = False,
     profile_limit: int = 25,
-    credit_ceiling: int = 1000,
+    lookup_ceiling: int = 1000,
     account_label: str = "shard-1",
 ) -> None:
     """Phase 5 (design spec §8). Default: sanity-check the premise without
@@ -360,7 +395,7 @@ def negative_control(
     usable soil data (design research found 3/12; expect a similarly low
     rate, not Houston's 11/12). Pass --run-full to actually profile
     `profile_limit` of those points through Mireye (quoted against
-    credit_ceiling first) and run the unmodified cascade over them,
+    lookup_ceiling first) and run the unmodified cascade over them,
     reporting whether the soil_usable gate ever gets bypassed."""
     from pluvial.eval.negative_control import expected_soil_usable_rate, pull_nyc_sample
 
@@ -383,7 +418,7 @@ def negative_control(
     account = MireyeAccount(label=account_label, api_key=key)
 
     subset = sample[:profile_limit]
-    profiled = profile_nyc_sample(account, subset, credit_ceiling)
+    profiled = profile_nyc_sample(account, subset, lookup_ceiling)
     typer.echo(f"profiled {len(profiled)} NYC points through Mireye")
 
     usable_rate = expected_soil_usable_rate([p["profile"] for p in profiled])
@@ -402,7 +437,7 @@ def negative_control(
 @app.command()
 def analyze_address(
     address: str,
-    confirm: bool = typer.Option(False, help="Actually spend the quoted credits. Without it this stops at the quote."),
+    confirm: bool = typer.Option(False, help="Actually use the Mireye lookups. Without it this stops at the plan."),
     threats: str = "foundation,service_lines,subsidence",
     run_budget_ceiling: int = 500,
 ) -> None:
@@ -424,14 +459,15 @@ def analyze_address(
         # An address that does not geocode is an ordinary outcome of typing
         # one, not a crash. A traceback here buries the one line that matters.
         try:
-            plan = analyze.plan(con, address, client)
+            plan = analyze.plan(con, address)
         except analyze.GeocodeFailed as e:
             typer.echo(f"{e}. Try adding a city and state, or a nearby street number.", err=True)
             raise typer.Exit(1)
         typer.echo(json.dumps(plan.as_dict(), indent=2, default=str))
 
         if not confirm:
-            typer.echo(f"\nquoted {plan.quoted_credits} credits, spent 0. Re-run with --confirm to fetch.")
+            typer.echo(f"\nneeds {plan.lookups_needed} lookups ({plan.lookups_left} left this month), used 0. "
+                       "Re-run with --confirm to fetch.")
             raise typer.Exit(0)
 
         analyze.ensure_moisture(plan)
@@ -477,7 +513,7 @@ def analyze_address(
 @app.command()
 def search_region(
     query: str,
-    credit_budget: int = 2500,
+    lookup_budget: int = 50,
     confirm: bool = typer.Option(False, help="Actually run the traversal. Without it, nothing is spent."),
     adjudicate: bool = True,
 ) -> None:
@@ -494,7 +530,7 @@ def search_region(
 
     if not confirm:
         typer.echo(
-            f"would search: {query!r} with a ceiling of {credit_budget} credits.\n"
+            f"would search: {query!r} with a ceiling of {lookup_budget} lookups.\n"
             "Re-run with --confirm to spend."
         )
         raise typer.Exit(0)
@@ -510,7 +546,7 @@ def search_region(
                 f"  L{payload['level']} cell {payload['cell_id']} "
                 f"({payload['lat']:.4f}, {payload['lon']:.4f}) "
                 f"score={'—' if score is None else f'{score:.2f}'} "
-                f"[{payload.get('soil_map_unit_name')}] {stream.credits_spent}cr"
+                f"[{payload.get('soil_map_unit_name')}] {stream.lookups_spent} lookups"
             )
         elif event.type == "cell_subdivided":
             typer.echo(f"  subdividing L{payload['level']} cell (score {payload['score']:.2f})")
@@ -521,12 +557,12 @@ def search_region(
 
     async def go() -> None:
         with dal.connect(autocommit=True) as con, MireyeClientPool() as client:
-            result = await run_region_search(con, client, query, credit_budget, stream, emit)
+            result = await run_region_search(con, client, query, lookup_budget, stream, emit)
             if result is None:
                 return
             typer.echo(
                 f"\nsearched {len(result.scored)} cells across {result.levels_completed} level(s); "
-                f"spent {result.credits_spent}/{result.credit_budget} credits; "
+                f"spent {result.lookups_spent}/{result.lookup_budget} lookups; "
                 f"exhausted_budget={result.exhausted_budget}"
             )
             for rank, sc in enumerate(result.survivors, 1):

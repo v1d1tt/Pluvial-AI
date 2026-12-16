@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any
 
 from agents import Agent, Runner
+
+from pluvial.llm import model_for
 
 from pluvial.agents.address_tools import ADDRESS_TOOLS, summarise_sample
 from pluvial.agents.context import AddressContext
@@ -28,8 +29,6 @@ from pluvial.agents.models import (
     ThreatRuling,
 )
 
-TRIAGE_MODEL = "gpt-4o-mini"
-REASONING_MODEL = "gpt-4o"
 
 THREATS: tuple[Threat, ...] = ("foundation", "service_lines", "subsidence")
 
@@ -194,21 +193,21 @@ def build_address_agents(con, threat: str) -> tuple[Agent, Agent, Agent]:
     investigator = Agent[AddressContext](
         name=f"Investigator[{threat}]",
         instructions=compose_guidance(INVESTIGATOR_ROLE + brief, notes, physics=ADDRESS_PHYSICS),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         tools=ADDRESS_TOOLS,
         output_type=InvestigatorOutput,
     )
     skeptic = Agent[AddressContext](
         name=f"Skeptic[{threat}]",
         instructions=compose_guidance(SKEPTIC_ROLE + brief, notes, physics=ADDRESS_PHYSICS),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         tools=ADDRESS_TOOLS,
         output_type=SkepticOutput,
     )
     adjudicator = Agent[AddressContext](
         name=f"Adjudicator[{threat}]",
         instructions=compose_guidance(ADJUDICATOR_ROLE + brief, notes, physics=ADDRESS_PHYSICS),
-        model=REASONING_MODEL,
+        model=model_for("reasoning"),
         output_type=ThreatRuling,
     )
     return investigator, skeptic, adjudicator
@@ -218,7 +217,7 @@ def build_triage_agent(con) -> Agent:
     return Agent[AddressContext](
         name="Triage",
         instructions=compose_guidance(TRIAGE_ROLE, load_calibration_notes(con), physics=ADDRESS_PHYSICS),
-        model=TRIAGE_MODEL,
+        model=model_for("triage"),
         output_type=AddressTriageOutput,
     )
 

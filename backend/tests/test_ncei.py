@@ -78,6 +78,6 @@ def test_a_failing_noaa_does_not_strand_a_paid_analysis(monkeypatch):
     plan = analyze.AnalysisPlan(
         location_id=1, query_text="x", label="x", lat=30.0, lon=-97.0,
         region_key="USW00000001", station_name="test", station_distance_m=0.0,
-        samples=[], fields=[], quoted_credits=0, quote_raw={},
+        samples=[], fields=[], lookups_needed=0, lookups_left=0, lookups_limit=0,
     )
     assert analyze.ensure_moisture(plan) == -1, "reports the failure rather than raising or hiding it"

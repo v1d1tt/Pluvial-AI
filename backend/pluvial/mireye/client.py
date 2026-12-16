@@ -1,9 +1,9 @@
 """Thin REST client for Mireye's fetch/quote/batch endpoints.
 
-Used for bulk pre-profiling (Phase 2 — run once, cached forever) and by the
-wrapper (pluvial.mireye.wrapper) for the rare cache-miss at agent
-runtime. Every fetch is preceded by a quote, unconditionally, per design
-spec §5.2 and the build brief's "quote before you fetch, every time."
+Every fetch reserves its locations in the monthly LookupLedger before the
+request is sent (see pluvial.mireye.lookups). That check lives here, in the
+one class that sends fetches, so no caller (address run, chat, region
+search, bulk profiler, reprofile) can skip it.
 """
 from __future__ import annotations
 
@@ -14,20 +14,26 @@ from typing import Any
 
 import httpx
 
+from pluvial.mireye.lookups import LookupLedger
+
 BASE_URL = "https://api.mireye.com"
 BATCH_MAX_LOCATIONS = 25
-RATE_LIMIT_PER_MINUTE = 20  # Free-plan ceiling; Build-plan accounts (60/min) can override
+RATE_LIMIT_PER_MINUTE = 20  # Free-plan ceiling
+FREE_LOOKUPS_EXHAUSTED = "free_lookups_exhausted"
 
 
 class MireyeError(RuntimeError):
     pass
 
 
-class QuoteExceedsCeilingError(MireyeError):
-    def __init__(self, quoted_credits: int, ceiling: int):
-        super().__init__(f"quote {quoted_credits} credits exceeds per-run ceiling {ceiling}")
-        self.quoted_credits = quoted_credits
-        self.ceiling = ceiling
+class FreeLookupsExhausted(MireyeError):
+    """Mireye refused: this month's free lookups are used up."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Mireye refused the fetch: this month's free lookups are used up "
+            f"({FREE_LOOKUPS_EXHAUSTED}). They reset on the 1st (UTC)."
+        )
 
 
 @dataclass
@@ -37,11 +43,15 @@ class MireyeAccount:
 
 
 class MireyeClient:
-    """One client per sharded account (design spec §9: accounts sharded
-    geographically, one super-neighbourhood group each)."""
+    """One client per Mireye account. `ledger` defaults to the Postgres
+    ledger from DATABASE_URL; tests pass their own."""
 
-    def __init__(self, account: MireyeAccount, base_url: str = BASE_URL, timeout: float = 30.0):
+    def __init__(
+        self, account: MireyeAccount, base_url: str = BASE_URL, timeout: float = 30.0,
+        ledger: LookupLedger | None = None,
+    ):
         self.account = account
+        self.ledger = ledger if ledger is not None else LookupLedger()
         self._client = httpx.Client(
             base_url=base_url,
             headers={"Authorization": f"Bearer {account.api_key}"},
@@ -87,6 +97,8 @@ class MireyeClient:
                 )
                 time.sleep(5)
                 continue
+            if r.status_code >= 400 and FREE_LOOKUPS_EXHAUSTED in r.text:
+                raise FreeLookupsExhausted()
             if r.status_code == 422:
                 raise MireyeError(f"validation error on {path}: {r.text}")
             if r.status_code == 429:
@@ -109,43 +121,23 @@ class MireyeClient:
     def quote(self, fields: list[str], locations: int = 1) -> dict[str, Any]:
         return self._post("/v1/fetch/quote", {"fields": fields, "locations": locations})
 
-    def fetch_one(self, fields: list[str], lat: float, lng: float) -> dict[str, Any]:
+    def fetch_one(self, fields: list[str], lat: float, lng: float, purpose: str = "fetch") -> dict[str, Any]:
+        self.ledger.reserve(1, purpose)
         return self._post("/v1/fetch", {"fields": fields, "lat": lat, "lng": lng})
 
     def fetch_batch(
-        self, fields: list[str], locations: list[tuple[float, float]], idempotency_key: str | None = None
+        self, fields: list[str], locations: list[tuple[float, float]], idempotency_key: str | None = None,
+        purpose: str = "fetch",
     ) -> dict[str, Any]:
         if len(locations) > BATCH_MAX_LOCATIONS:
             raise ValueError(f"batch max is {BATCH_MAX_LOCATIONS} locations, got {len(locations)}")
+        self.ledger.reserve(len(locations), purpose)
         body = {
             "fields": fields,
             "locations": [{"lat": lat, "lng": lng} for lat, lng in locations],
         }
         headers = {"Idempotency-Key": idempotency_key or str(uuid.uuid4())}
         return self._post("/v1/fetch/batch", body, headers=headers)
-
-    def quote_then_fetch_batch(
-        self,
-        fields: list[str],
-        locations: list[tuple[float, float]],
-        credit_ceiling: int,
-        idempotency_key: str | None = None,
-    ) -> dict[str, Any]:
-        """Quote first, always. Refuses to fetch if the quote exceeds the
-        caller's ceiling — the guard from design spec §5.2 against
-        unpredictable agent-driven spend."""
-        q = self.quote(fields, locations=len(locations))
-        quoted = _extract_credits(q)
-        if quoted is not None and quoted > credit_ceiling:
-            raise QuoteExceedsCeilingError(quoted, credit_ceiling)
-        return self.fetch_batch(fields, locations, idempotency_key=idempotency_key)
-
-
-def _extract_credits(quote_response: dict[str, Any]) -> int | None:
-    for key in ("credits", "total_credits", "cost_credits", "price_credits"):
-        if key in quote_response:
-            return int(quote_response[key])
-    return None
 
 
 def chunk_locations(

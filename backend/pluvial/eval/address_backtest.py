@@ -25,8 +25,6 @@ frozen_at leak in that tool does not apply here.
 """
 from __future__ import annotations
 
-import asyncio
-import json
 from dataclasses import dataclass
 
 import psycopg

@@ -1,0 +1,44 @@
+data: {"choices":[{"delta":{"content":"{\n  \"threat\": \"","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"foundation\",\n  \"severity\": \"low\",\n  \"decisive_evidence\": [\n    {\n      ","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"SSURGO\",\n      \"interpretation\": \"The soil shrink-swell class is Low across all sampled points","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":", indicating minimal volume change through wet-dry cycles.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample point 2 confirms Low","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" shrink-swell potential matching the property point.\",\n      \"sample_id\": 2\n    },\n    {","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      ","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample point 3 confirms Low shrink-","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"swell potential across the lot boundary.\",\n      \"sample_id\": 3\n    },\n    {\n      ","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"SSURGO\",\n      \"interpretation\": \"Neighbourhood sample point 9 confirms complete uniformity across the broader area","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" with Low shrink-swell potential.\",\n      \"sample_id\": 9\n    }\n  ],\n  ","role":"assistant"},"index":0}],"created":1797403234,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"rejected_counter_argument\": \"There are no counter arguments from the Skeptic as both the Investigator and Skeptic agree completely","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" that the ground is uniform and poses minimal threat.\",\n  \"invalidation_condition\": {\n    \"reopen_if_","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"trigger_state_in\": [\n      \"rewetting\"\n    ],\n    \"plain_english\": \"Re","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"open if moisture trigger state enters rewetting.\"\n  },\n  \"unknowns\": [],\n  \"explanation","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"All nine sampled points across the property, frontage, and neighbourhood consistently demonstrate a Low soil_shrink_swell_class under","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" the Klump loamy sand map unit. Because differential movement requires spatial variation and high clay expansiveness to induce structural stress, absolute","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" uniformity and low shrink-swell potential eliminate the physical mechanism necessary for foundation damage.\"\n}","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqMBCqABAVjVB3vEHiJNu9h7IM+PCTT7KFbUYH1yjx9wwvJuClAwxBfRI5Osb8FgfqhWJhCf7cNMnvIxcralE/MB/TryYCXq6H8Tv6LT6q32DIsbe4qlbauXEJgP3AA5cm2UxAxT1Bilj3QK1E/LUU4agV/nenx6RekJDEiKr5cHFkQlBYMYlKwZh6qnE+Tbo2xa1FjMYsCrPEytnq2Yl80vqoxkDQ=="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403235,"id":"YTIia66fD424694Py6LxiAo","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

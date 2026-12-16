@@ -1,0 +1,71 @@
+# Runs on every push and pull request. Needs no keys: Mireye and model
+# replies used by the tests are recorded in backend/tests/fixtures.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pluvial_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pluvial_test
+      PLUVIAL_REQUIRE_DB: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -v -p no:cacheprovider
+      - name: Dependency audit
+        run: uv run pip-audit --skip-editable
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build with canary keys in the environment
+        env:
+          LLM_API_KEY: ci-canary-llm-0b7e4c91d2a6
+          MIREYE_API_KEY_1: ci-canary-mireye-5f13a8c0e7b2
+        run: npm run build
+      - name: No key in the browser bundle
+        env:
+          LLM_API_KEY: ci-canary-llm-0b7e4c91d2a6
+          MIREYE_API_KEY_1: ci-canary-mireye-5f13a8c0e7b2
+        run: npm run check:secrets
+      - name: Dependency audit
+        run: npm audit --audit-level=high

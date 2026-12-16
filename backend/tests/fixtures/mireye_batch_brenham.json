@@ -1,0 +1,904 @@
+{
+ "_note": "Mireye /v1/fetch/batch response for the 9 planned points of this address, rebuilt from the live run of 2026-12-16 (values and sources as Mireye returned them).",
+ "address": "100 W Alamo St, Brenham, TX",
+ "geocoded": {
+  "lat": 30.166633,
+  "lon": -96.398677,
+  "label": "100, West Alamo Street, Brenham Downtown Historic District, Brenham, Washington County, Texas, 77833, United States"
+ },
+ "response": {
+  "results": [
+   {
+    "ok": true,
+    "lat": 30.166633,
+    "lng": -96.398677,
+    "fields": {
+     "elevation": {
+      "value": 101.83367156982422,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2071,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 359.43597326238404,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 459.16451039405734,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.166902796481775,
+    "lng": -96.398677,
+    "fields": {
+     "elevation": {
+      "value": 102.06198120117188,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3600.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2068,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 330.2413693621956,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 460.87410136961506,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.166363203518227,
+    "lng": -96.398677,
+    "fields": {
+     "elevation": {
+      "value": 101.21651458740234,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 6990,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2182,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 388.739108649372,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 459.39980155867664,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.166633,
+    "lng": -96.39836494055781,
+    "fields": {
+     "elevation": {
+      "value": 102.0631332397461,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2146,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 354.40083333783156,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 489.21492944903184,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.166633,
+    "lng": -96.3989890594422,
+    "fields": {
+     "elevation": {
+      "value": 101.35485076904297,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2061,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 366.87261983285487,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 429.11529899645376,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.16758687460902,
+    "lng": -96.39757370326146,
+    "fields": {
+     "elevation": {
+      "value": 104.3436279296875,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3600.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2197,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 247.82549742552982,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 577.2958535589598,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.16567912539098,
+    "lng": -96.39757370326146,
+    "fields": {
+     "elevation": {
+      "value": 98.8838882446289,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 6990,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2409,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 418.4226056672285,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 573.1280188920608,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.16567912539098,
+    "lng": -96.39978029673856,
+    "fields": {
+     "elevation": {
+      "value": 101.24915313720703,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3500.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 6990,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2098,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 485.9473295227131,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 365.1617570899929,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   },
+   {
+    "ok": true,
+    "lat": 30.16758687460902,
+    "lng": -96.39978029673856,
+    "fields": {
+     "elevation": {
+      "value": 99.28376770019531,
+      "source": "USGS_3DEP_COG"
+     },
+     "in_karst_area": {
+      "value": false,
+      "source": "USGS_KARST"
+     },
+     "bedrock_depth_cm": {
+      "value": 3600.0,
+      "source": "PELLETIER_DTB"
+     },
+     "drought_category": {
+      "value": "D1",
+      "source": "USDM_CURRENT"
+     },
+     "tract_population": {
+      "value": 3573,
+      "source": "CENSUS_TRACT_WORKFORCE"
+     },
+     "water_system_name": {
+      "value": "CITY OF BRENHAM",
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "soil_map_unit_name": {
+      "value": "Klump loamy sand, 1 to 3 percent slopes",
+      "source": "NRCS_gNATSGO"
+     },
+     "soil_drainage_class": {
+      "value": "Well drained",
+      "source": "NRCS_gNATSGO"
+     },
+     "karst_exposure_class": {
+      "value": null,
+      "source": "USGS_KARST"
+     },
+     "soil_hydrologic_group": {
+      "value": "B",
+      "source": "NRCS_gNATSGO"
+     },
+     "nearest_usgs_gage_name": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_shrink_swell_class": {
+      "value": "Low",
+      "source": "NRCS_gNATSGO"
+     },
+     "housing_units_within_1km": {
+      "value": 2180,
+      "source": "CENSUS_TIGERWEB"
+     },
+     "nearest_major_road_class": {
+      "value": "secondary",
+      "source": "OVERTURE_TRANSPORTATION"
+     },
+     "nearest_school_distance_m": {
+      "value": 305.32164749873493,
+      "source": "OVERTURE_PLACES"
+     },
+     "soil_erodibility_k_factor": {
+      "value": 0.17,
+      "source": "NRCS_gNATSGO"
+     },
+     "within_water_service_area": {
+      "value": true,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     },
+     "nearest_hospital_distance_m": {
+      "value": 371.67410830703614,
+      "source": "OVERTURE_PLACES"
+     },
+     "nearest_usgs_gage_distance_m": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "soil_available_water_capacity": {
+      "value": 0.08,
+      "source": "NRCS_gNATSGO"
+     },
+     "county_median_household_income": {
+      "value": 75085,
+      "source": "CENSUS_ACS"
+     },
+     "nearest_usgs_gage_daily_discharge_cfs": {
+      "value": null,
+      "source": "USGS_NWIS_OGC"
+     },
+     "public_water_system_population_served": {
+      "value": 18469,
+      "source": "EPA_CWS_SERVICE_AREAS"
+     }
+    }
+   }
+  ]
+ }
+}

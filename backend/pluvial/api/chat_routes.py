@@ -18,19 +18,19 @@ from typing import Any, AsyncIterator
 
 from agents import Runner
 from agents.items import ToolCallItem
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from pluvial import analyze
 from pluvial.agents.address_stream import merge_to_queue
 from pluvial.agents.orchestrator import OrchestratorContext, PendingSpend, build_orchestrator
 from pluvial.api.analyze_routes import SSE_HEADERS
 from pluvial.api.events import EventStream
 from pluvial.memory import dal
 from pluvial.mireye.accounts import MireyeClientPool, NoMireyeAccountConfigured
-from pluvial.mireye.fields import ALL_FIELDS, is_soil_usable
-from pluvial.mireye.profile_job import extract_batch_result
+from pluvial.mireye.fields import is_soil_usable
+from pluvial.mireye.lookups import fetch_points
+from pluvial.mireye.profile_job import BatchLocationFailed
 
 router = APIRouter()
 
@@ -68,21 +68,15 @@ def _session(session_id: str, location_id: int) -> Session:
 
 
 class ChatRequest(BaseModel):
-    session_id: str
+    session_id: str = Field(min_length=1, max_length=100)
     location_id: int
-    message: str
+    message: str = Field(min_length=1, max_length=2000)
 
 
 async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
     stream = EventStream()
 
-    try:
-        pool = MireyeClientPool()
-    except NoMireyeAccountConfigured as e:
-        yield stream.make("error", {"message": str(e)}).to_sse()
-        return
-
-    with dal.connect(autocommit=True) as con, pool as client:
+    with dal.connect(autocommit=True) as con:
         location = dal.get_location(con, req.location_id)
         if location is None:
             yield stream.make("error", {"message": "unknown location"}).to_sse()
@@ -97,7 +91,6 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
             region_key=location["region_key"],
             stream=stream,
             emit=lambda event: None,   # replaced below, once the queue exists
-            client=client,
             pending=session.pending,
         )
         agent = build_orchestrator(con, ctx.location, ctx.samples, ctx.rulings)
@@ -127,13 +120,13 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
             yield stream.make("error", {"message": str(exc)}).to_sse()
             return
 
-        yield stream.make("done", {"credits_spent": stream.credits_spent}, lane="chat").to_sse()
+        yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="chat").to_sse()
 
 
 @router.post("/chat")
 async def chat(req: ChatRequest) -> StreamingResponse:
-    """One turn. Spends nothing by itself — a turn that wants to buy ground
-    emits a `quote` and stops there."""
+    """One turn. Uses no Mireye lookup by itself — a turn that wants more
+    ground emits a `quote` and stops there."""
     return StreamingResponse(_chat_events(req), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
@@ -164,7 +157,7 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
 
             async def produce(emit) -> None:
                 result = await run_region_search(
-                    con, client, pending.payload["query"], pending.payload["credit_budget"],
+                    con, client, pending.payload["query"], pending.payload["lookup_budget"],
                     stream, emit,
                 )
                 if result is None:
@@ -174,7 +167,7 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
                     "side": "system",
                     "text": (
                         f"Top {len(summary)} areas adjudicated. "
-                        f"Spent {result.credits_spent} of a {result.credit_budget} ceiling"
+                        f"Spent {result.lookups_spent} of a {result.lookup_budget} ceiling"
                         + (" — budget exhausted, partial results." if result.exhausted_budget else ".")
                     ),
                     "areas": summary,
@@ -187,7 +180,7 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
             except Exception as exc:
                 yield stream.make("error", {"message": str(exc)}).to_sse()
                 return
-        yield stream.make("done", {"credits_spent": stream.credits_spent}, lane="region").to_sse()
+        yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="region").to_sse()
         return
 
     if pending.kind == "analyze_location":
@@ -206,25 +199,26 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
     lat, lon = pending.payload["lat"], pending.payload["lon"]
 
     with dal.connect(autocommit=True) as con, pool as client:
-        def fetch() -> dict[str, Any]:
-            resp = client.fetch_batch(ALL_FIELDS, [(lat, lon)],
-                                      idempotency_key=f"chat-sample-{sample_id}")
-            results = resp.get("results") or resp.get("locations") or []
-            if not results:
-                raise RuntimeError("Mireye returned no result for that point")
-            return extract_batch_result(results[0], strict=True)
+        def fetch():
+            point = fetch_points(client, [(lat, lon)], purpose="chat",
+                                 idempotency_key=f"chat-sample-{sample_id}")[0]
+            if point.error is not None:
+                raise BatchLocationFailed(point.error)
+            return point
 
         try:
-            values = await asyncio.to_thread(fetch)
+            point = await asyncio.to_thread(fetch)
         except Exception as exc:
             yield stream.make("error", {"message": f"fetch failed: {exc}"}).to_sse()
             return
 
+        values = point.values
         soil_usable = is_soil_usable(values)
-        dal.record_sample_profile(con, sample_id, values, soil_usable, client.account.label)
+        dal.record_sample_profile(con, sample_id, values, soil_usable,
+                                  "cache" if point.cached else client.account.label)
         con.commit()
 
-        stream.spend(len(values))
+        stream.spend(0 if point.cached else 1)
         yield stream.make("point_profiled", {
             "sample_id": sample_id, "lat": lat, "lon": lon,
             "soil_usable": soil_usable, "profile": values,
@@ -238,7 +232,7 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
                    else "The dominant component here is Urban land — no soil answer at this point.")
             ),
         }, lane="chat").to_sse()
-        yield stream.make("done", {"credits_spent": stream.credits_spent}, lane="chat").to_sse()
+        yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="chat").to_sse()
 
 
 @router.post("/chat/confirm")
@@ -247,7 +241,3 @@ async def chat_confirm(session_id: str, pending_id: str) -> StreamingResponse:
         _confirm_events(session_id, pending_id), media_type="text/event-stream", headers=SSE_HEADERS
     )
 
-
-@router.get("/chat/confirm")
-async def chat_confirm_get(session_id: str, pending_id: str) -> StreamingResponse:
-    return await chat_confirm(session_id, pending_id)

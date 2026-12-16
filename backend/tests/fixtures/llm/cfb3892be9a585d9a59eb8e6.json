@@ -1,0 +1,64 @@
+data: {"choices":[{"delta":{"content":"{\n  \"claims\": [\n    {\n      \"field\": \"soil","role":"assistant"},"index":0}],"created":1797403230,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_usable\",\n      \"value\": \"true\",\n      \"source\": \"SSURGO\",\n      \"","role":"assistant"},"index":0}],"created":1797403230,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"interpretation\": \"Soil data is usable across all points, allowing direct evaluation of the soil properties.\",\n      \"sample_id\":","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" 1\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      ","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"The soil","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" shrink-swell class is Low, indicating minimal volume change potential.\",\n      \"sample_id\": 1\n    ","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"},\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample 2 confirms","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" Low shrink-swell potential matching the property.\",\n      \"sample_id\": 2\n    },\n    {","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      ","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample 3 confirms Low shrink-swell","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" potential.\",\n      \"sample_id\": 3\n    },\n    {\n      \"field\": \"soil_shrink","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample 4 shows Low shrink-swell potential.\",\n      \"sample_id\": 4\n    },","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage sample 5 shows Low","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" shrink-swell potential.\",\n      \"sample_id\": 5\n    },\n    {\n      \"field","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"","role":"assistant"},"index":0}],"created":1797403231,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"SSURGO\",\n      \"interpretation\": \"Neighbourhood sample 6 shows Low shrink-swell potential.\",\n      \"sample_id\": 6\n    },\n    {\n      \"field\": \"soil_shrink_","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      ","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"interpretation\": \"Neighbourhood sample 7 shows Low shrink-swell potential.\",\n      \"sample_id\":","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" 7\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      ","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Neighbour","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"hood sample 8 shows Low shrink-swell potential.\",\n      \"sample_id\": 8\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Neighbourhood sample 9 confirms absolute","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" uniformity across the entire area with Low shrink-swell potential.\",\n      \"sample_id\": 9\n    }","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n  ],\n  \"argument\": \"The ground at this location does not pose a foundation movement threat because all nine","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" sampled points exhibit complete uniformity, consistently reporting a Low soil_shrink_swell_class under the Klump loamy sand map","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" unit. Because differential movement requires spatial variation in soil properties to induce structural stress, absolute uniformity across the property, frontage, and neighbourhood eliminates","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" the mechanical driver necessary for seasonal soil-induced foundation damage.\",\n  \"soil_claim_vetoed\": false,\n  \"veto","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_reason\": null,\n  \"vetoed_sample_ids\": []\n}","role":"assistant"},"index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3sbWUs8/Lg6869e/Gm0slt/eRWR4KRvzn/c7j63GtIQTftv84xttUecDU4lhqtbJB03LqLntW03LyiQ7q5ljq5wgY9WhboyZXOc6Amucn2SonAhpAGdcUApNVPxQYpG1fbbJEgYXcY4y0R+f+6MW+Co8ugFT2hLBP0aYGVgUm5cmc1SeizFEAmMTlYwuqnBD2uHU2HiXcMPlnnKG3w="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403232,"id":"WjIia8D3N_-84t4P7YTYoQc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

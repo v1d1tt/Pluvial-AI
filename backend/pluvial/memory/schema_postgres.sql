@@ -199,3 +199,37 @@ CREATE TABLE IF NOT EXISTS region_cells (
     subdivided      BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE INDEX IF NOT EXISTS idx_region_cells_search ON region_cells(search_id);
+
+-- mireye_lookups: one row per Mireye fetch request, written BEFORE the
+-- request is sent. Mireye bills per location against 500 free lookups a
+-- UTC calendar month and has no balance endpoint, so the app counts them
+-- itself. Rows are never deleted: the count is a sum of events, not a
+-- number anyone can reset by clearing other tables.
+CREATE TABLE IF NOT EXISTS mireye_lookups (
+    lookup_id   BIGSERIAL PRIMARY KEY,
+    at          TIMESTAMPTZ NOT NULL,
+    locations   INTEGER NOT NULL CHECK (locations > 0),
+    purpose     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mireye_lookups_at ON mireye_lookups(at);
+
+-- mireye_point_cache: the last fetched values per rounded point. A point is
+-- reused only while every field is younger than that field's ttl_seconds
+-- from /v1/meta/fields (expires_at = fetched_at + the smallest TTL).
+CREATE TABLE IF NOT EXISTS mireye_point_cache (
+    lat_r       NUMERIC(8, 4) NOT NULL,
+    lon_r       NUMERIC(9, 4) NOT NULL,
+    profile_json JSONB NOT NULL,
+    fetched_at  TIMESTAMPTZ NOT NULL,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (lat_r, lon_r)
+);
+
+-- geocode_cache: Nominatim answers, so a repeated address sends no request.
+CREATE TABLE IF NOT EXISTS geocode_cache (
+    query_key   TEXT PRIMARY KEY,
+    lat         DOUBLE PRECISION NOT NULL,
+    lon         DOUBLE PRECISION NOT NULL,
+    label       TEXT NOT NULL,
+    fetched_at  TIMESTAMPTZ NOT NULL
+);

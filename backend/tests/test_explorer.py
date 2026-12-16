@@ -176,13 +176,12 @@ class _FakeClient:
 
 def test_budget_stops_the_traversal_before_the_request_not_after():
     from pluvial.agents.region_search import _fetch_cells
-    from pluvial.mireye.fields import ALL_FIELDS
     from pluvial.mireye.wrapper import RunBudget
 
     cells = initial_grid(AUSTIN, divisions=6)          # 36 cells -> two chunks
     client = _FakeClient()
     # Enough for the first chunk of 25 and nowhere near enough for the second.
-    budget = RunBudget(ceiling=len(ALL_FIELDS) * 25 + 5)
+    budget = RunBudget(ceiling=25 + 5)  # lookups: one chunk fits, the second does not
 
     fetched, exhausted, upstream_error = _fetch_cells(client, cells, budget, search_id=1)
 
@@ -244,7 +243,6 @@ def test_a_mireye_timeout_returns_what_was_already_found():
     partial, rather than losing it to a traceback."""
     from pluvial.agents.region_search import _fetch_cells
     from pluvial.mireye.client import MireyeError
-    from pluvial.mireye.fields import ALL_FIELDS
     from pluvial.mireye.wrapper import RunBudget
 
     class _SlowThenDeadClient:
@@ -267,5 +265,5 @@ def test_a_mireye_timeout_returns_what_was_already_found():
     assert len(fetched) == 25, "the first chunk's results survive"
     assert exhausted is False, "the budget was fine; Mireye was slow"
     assert upstream_error and "still not resolved" in upstream_error
-    assert budget.spent == len(ALL_FIELDS) * 25, "the chunk that never arrived is not charged"
+    assert budget.spent == 25, "the chunk that never arrived is not charged"
 

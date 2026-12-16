@@ -1,6 +1,8 @@
 # Pluvial-AI
 
-> Status: this project is under upgrade. Some parts may not run until the upgrade is done.
+> Status: under upgrade. Slice 1 is done: the app runs on a Mac at $0 with one
+> command (`./demo.sh`), on Gemini's free tier and Mireye's free lookups. The
+> saved-runs replay (slice 2) and the Houston backtest (slice 3) come next.
 
 Enter any US address. Real ground data is fetched from Mireye at the moment
 you ask, three pairs of agents argue over it, and every claim they make is
@@ -9,10 +11,12 @@ anchored to a specific sampled point on a map.
 Two surfaces share one codebase:
 
 - **Address mode** (`/address`) is the product. Nine points are planned
-  around a geocoded address, quoted, and — only after you confirm — fetched
-  live. Three independent adversarial cascades (foundation, service lines,
-  subsidence) then argue over them and stream their reasoning as it happens.
-  Nothing is precomputed and nothing is cached.
+  around a geocoded address, counted against the month's Mireye lookups, and
+  — only after you confirm — fetched live. Three independent adversarial
+  cascades (foundation, service lines, subsidence) then argue over them and
+  stream their reasoning as it happens. Fetched points are cached only for
+  as long as Mireye says each value stays valid (one day for the river-gauge
+  fields, so one day per point).
 - **The Houston 311 board** (`/board`, `/lookup`, `/case/{id}`) is the
   evaluation proving ground: 395,783 real complaints, snapped to streets,
   with recorded verdicts and a backtest against escalation labels. It is how
@@ -21,9 +25,9 @@ Two surfaces share one codebase:
 ## Address mode
 
 ```
-address → geocode → 9-point sample plan → quote  (spends nothing)
+address → geocode → 9-point sample plan → lookups needed / left  (uses none)
                                             ↓ you confirm
-                       live Mireye batch fetch → map paints
+          cache, then one Mireye batch for the rest → map paints
                                             ↓
                  Triage → 3 × (Investigator ⇄ Skeptic → Adjudicator)
                                             ↓
@@ -55,10 +59,16 @@ resolves in urban cores, because karst fields come from USGS mapping rather
 than SSURGO components and survive the gate.
 
 **Nothing spends without a click.** `POST /analyze/plan` geocodes, plans and
-quotes, and has no code path that can fetch. `GET /analyze/run` is the only
-path that spends, and it needs a `location_id` only the plan endpoint mints.
-The conversational layer follows the same rule: its two spending tools quote
-and stop, and confirmation lives behind an endpoint the agent cannot reach.
+counts the lookups, and has no code path that can fetch. `POST /analyze/run`
+is the only path that fetches, and it needs a `location_id` only the plan
+endpoint mints. No GET route fetches. The conversational layer follows the
+same rule: its spending tools quote and stop, and confirmation lives behind
+`POST /chat/confirm`, which the agent cannot reach.
+
+**A monthly lookup limit the app enforces itself.** Mireye's free plan gives
+500 lookups a UTC month, counted per location, and has no balance endpoint.
+Every fetch reserves its locations in a Postgres ledger first (under a lock)
+and is refused if it would pass `MIREYE_MONTHLY_LIMIT` (450 by default).
 
 **Ask it questions.** Once the rulings land, an orchestrator agent answers
 from the evidence already fetched — why a point was vetoed, how two points
@@ -68,9 +78,9 @@ and the map updates.
 
 **Regional search.** `search_region` traverses a metro adaptively: a sparse
 grid, then subdivision only where the ground scores well or where neighbours
-disagree, up to three levels and a credit ceiling. The scoring objective is
+disagree, up to three levels and a lookup ceiling (at most 100). The scoring objective is
 a search heuristic and never a verdict — it decides only where to spend the
-next credit, and every ruling still comes from the adversarial cascade with
+next lookup, and every ruling still comes from the adversarial cascade with
 cited evidence. A grid returns *areas*, not addresses; the honest journey is
 screen the metro, shortlist a neighbourhood, then analyse a specific address.
 
@@ -88,7 +98,7 @@ Ingestor (ETL)  →  Triage  →  Investigator ⇄ Skeptic  →  Adjudicator  �
 
 - **Data**: Mireye (soil, drainage, karst, consequence fields) + Houston 311 CRIS extracts + NOAA NCEI daily precipitation (the moisture trigger) + US Drought Monitor (coarse corroborator).
 - **Enrichment**: Soil Movement Potential (spatial) × Movement Trigger State (temporal, requires memory) × Void Formation Likelihood, kept separate from a Consequence surface. No formula combines them — the agents argue over thresholded facts.
-- **Memory**: Neon Postgres. Segment dossiers fetched once from Mireye, cached forever. Every verdict carries an invalidation condition; the weekly Calibrator re-opens closed cases when the ground's physical state changes, unprompted.
+- **Memory**: local Postgres 18 (Homebrew). Mireye points are cached per field TTL; Houston segment dossiers are kept once fetched. Every verdict carries an invalidation condition; the weekly Calibrator re-opens closed cases when the ground's physical state changes, unprompted.
 
 ## Repo layout
 
@@ -121,75 +131,62 @@ frontend/src/
 provably never called Mireye — it re-reasoned over a profile fetched months
 earlier at build time.
 
-## Setup
+## Run it locally
 
-```bash
-cd backend
-uv sync
-cp .env.example .env   # fill in DATABASE_URL, OPENAI_API_KEY, MIREYE_API_KEY_1/2/3
+Runs on macOS with Homebrew. Cost: $0 (Gemini free tier, Mireye free lookups).
 
-cd ../frontend
-npm install
-```
+1. Install the tools once (Homebrew 7.0.21, formula `postgresql@18` 18.7):
 
-`.env` (backend):
+   ```bash
+   brew install postgresql@18 uv node
+   brew services start postgresql@18
+   ```
 
-```
-DATABASE_URL=postgresql://...   # Neon Postgres connection string (memory store)
-OPENAI_API_KEY=...
-MIREYE_API_KEY_1=...   # sharded accounts, one per team member (design spec §9)
-MIREYE_API_KEY_2=...
-MIREYE_API_KEY_3=...
-```
+2. Put two keys in `backend/.env` (git-ignored; `./demo.sh` makes the file from
+   `.env.example`). Copy each key, then paste the matching line:
 
-The memory store (segments, complaints, verdicts, moisture history,
-calibration, precedents) lives in Neon Postgres, not a local file — every
-`pluvial` command that touches it reads `DATABASE_URL` and applies the
-schema (`pluvial/memory/schema_postgres.sql`) automatically on first use, so
-no separate migrate/init step is needed for a fresh database. If you're
-pointing at a database that already has data in a local `pluvial.db` SQLite
-file from an older setup, `uv run python -m pluvial.cli_migrate` copies it
-over once, verifying row counts match before reporting success.
+   ```bash
+   printf 'MIREYE_API_KEY_1=%s\n' "$(pbpaste)" >> backend/.env   # mireye.com, free plan
+   printf 'LLM_API_KEY=%s\n' "$(pbpaste)" >> backend/.env        # aistudio.google.com/apikey
+   ```
 
-## Running address mode
+3. Start it:
 
-Address mode needs nothing ingested and nothing pre-profiled — that is the
-point of it. Two processes:
+   ```bash
+   ./demo.sh            # checks, starts backend :8811 and frontend :3000, opens /address
+   ./demo.sh --check    # checks only
+   ```
 
-```bash
-cd backend && uv run python -m pluvial.cli serve     # API on :8811
-cd frontend && npm run dev                           # UI on :3000, then open /address
-```
+`./demo.sh` checks Postgres, uv, Node and the keys (one fix line for each
+missing item), makes the `pluvial` and `pluvial_test` databases on first
+run, installs packages, runs a model check (a streamed run with two tool calls in one turn and a typed answer, like the agents use), prints this month's Mireye lookups, then starts both servers.
+Ctrl+C stops both.
+
+Settings in `backend/.env` (all optional except the two keys):
+
+| Name | Default | Meaning |
+|---|---|---|
+| `LLM_BASE_URL` | Google AI Studio's OpenAI-compatible endpoint | any OpenAI-compatible endpoint |
+| `LLM_MODEL_TRIAGE`, `LLM_MODEL_REASONING`, `LLM_MODEL_ORCHESTRATOR` | `gemini-3.5-flash-lite` | model per agent role (triage; the cascades; chat) |
+
+Why Flash-Lite: on the free tier each Flash model allows only 20 requests a
+day, and one address run makes about 14-30. The app waits out the
+per-minute limits by itself. A per-day limit stops the run with Gemini's
+message; it resets at midnight Pacific time.
+| `MIREYE_MONTHLY_LIMIT` | 450 | Mireye lookups allowed per UTC month (500 are free) |
+| `DATABASE_URL` | `postgresql://localhost:5432/pluvial` | the local database |
 
 From the command line, with the same two-step gate the UI uses:
 
 ```bash
 cd backend
-
-# Geocode, plan nine points, quote. Spends nothing.
-uv run python -m pluvial.cli analyze-address "100 W Alamo St, Brenham, TX"
-
-# Fetch live and run the three cascades. Spends the quoted credits.
-uv run python -m pluvial.cli analyze-address "100 W Alamo St, Brenham, TX" --confirm
-
-# Adaptive regional search, bounded by a credit ceiling it will not exceed.
-uv run python -m pluvial.cli search-region "Where near Austin is the ground better?" \
-    --credit-budget 2500 --confirm
+uv run pluvial lookups                                            # used / left this month
+uv run pluvial analyze-address "100 W Alamo St, Brenham, TX"      # plan only, uses no lookup
+uv run pluvial analyze-address "100 W Alamo St, Brenham, TX" --confirm   # fetch and run
 ```
 
-A single address costs 207 credits (9 points × 23 fields). A metro search
-costs whatever ceiling you give it and stops there, returning partial
-results labelled as partial rather than overspending or silently truncating.
-
-**Credits and accounts.** Mireye's Build plan allows 25,000 credits a month
-per account, which is about 120 address queries or a handful of metro
-searches. Configure as many keys as you have (`MIREYE_API_KEY_1..3`):
-interactive paths fail over automatically when one account's allowance runs
-out, and remember which are spent for the life of the process. When every
-account is spent, they raise — a fetch that could not be paid for is never
-recorded as ground with nothing under it. The bulk ETL profiler still takes
-an explicit account, because its sharding is by longitude band and
-deliberate.
+One address uses up to 9 lookups (points still in the cache use none), so
+450 lookups is about 50 new addresses a month.
 
 ## Running the Houston evaluation pipeline
 
@@ -216,7 +213,7 @@ uv run python -m pluvial.cli sync-moisture
 #    Postgres memory store (agents/backtest/reawaken query this, not DuckDB)
 uv run python -m pluvial.cli sync-complaints
 
-# 5. Bulk-profile the study area through Mireye (spends credits — quotes first, see §9 budget)
+# 5. Bulk-profile the study area through Mireye (one lookup per segment, inside the monthly limit)
 uv run python -m pluvial.cli profile-study-area
 
 # 6. Serve the API
@@ -238,11 +235,21 @@ uv run python -m pluvial.cli reawaken     # re-open closed verdicts whose ground
 ## Tests
 
 ```bash
-cd backend
-uv run pytest tests/ -v
+cd backend && uv run pytest -v      # needs the local pluvial_test database
+cd frontend && npm run lint && npm run build && npm run check:secrets
 ```
 
-81 tests cover the moisture trigger-state classification, the `Urban land` soil-usability gate, the 311 parser's real-world edge cases (paginated re-inserted headers), the Calibrator's outcome-harvesting and guidance-drafting logic, the nine-point sampling geometry, national station resolution, the regional-search scoring and subdivision rules, credit-ceiling enforcement, and the handling of a location Mireye refuses — all run without API keys. The Calibrator tests exercise real Postgres queries against a `pluvial_test` schema created and torn down automatically in the same Neon database (`DATABASE_URL` must be set); every other test is a pure-function test with no database at all.
+The backend tests need no keys. They cover the monthly lookup limit (refusal
+before any request, the UTC month reset, two runs racing for the last
+lookups), the point cache and its TTL, the removed GET routes, CORS, input
+caps, and keys never showing in logs or errors. One test runs a whole
+address run through the real routes and the real Agents SDK loop, with a
+recorded Mireye batch and recorded Gemini replies. `check:secrets` fails if
+any key value is in the browser bundle.
+
+CI (GitHub Actions) runs all of this on every push and pull request,
+against a Postgres 18 service, plus `pip-audit` and `npm audit`. Dependabot
+opens weekly updates; patch and minor updates merge themselves once CI passes.
 
 ## Current status
 
