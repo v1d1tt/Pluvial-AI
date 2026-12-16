@@ -33,6 +33,7 @@ MEMORY_TABLES = [
     "locations", "location_samples", "threat_rulings",
     "region_searches", "region_cells",
     "mireye_lookups", "mireye_point_cache", "geocode_cache",
+    "location_plans", "saved_runs",
 ]
 
 _schema_ready = False

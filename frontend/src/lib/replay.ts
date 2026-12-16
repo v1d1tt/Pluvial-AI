@@ -1,0 +1,135 @@
+/** Saved runs and the replay player.
+ *
+ *  A saved run is the event stream of a past live run, each event with its
+ *  time offset from the start. The player hands the events back on the same
+ *  schedule (faster with `speed`), and the screen feeds them to the same
+ *  reducer as a live run. So a replay cannot look different from the run it
+ *  recorded: there is no second code path that draws it.
+ */
+import { AnalysisPlan, StreamEvent } from "./address-types";
+
+export interface SavedEvent {
+  t_ms: number;
+  event: StreamEvent;
+}
+
+export interface SavedRunSummary {
+  run_id: number;
+  location_id: number;
+  label: string;
+  query_text: string;
+  model: string;
+  started_at: string;
+  duration_ms: number;
+  status: "done" | "error" | "incomplete";
+  lookups_spent: number;
+  n_events: number;
+}
+
+export interface SavedRun extends SavedRunSummary {
+  /** The plan the live screen started from. Null only for a run whose plan
+   *  was made before plans were saved. */
+  plan: AnalysisPlan | null;
+  events: SavedEvent[];
+}
+
+export const SPEEDS = [1, 2, 4, 8] as const;
+
+/** Index of the first event after `from` that is not yet due at `cursorMs`. */
+export function dueUntil(events: SavedEvent[], from: number, cursorMs: number): number {
+  let i = from;
+  while (i < events.length && events[i].t_ms <= cursorMs) i += 1;
+  return i;
+}
+
+export interface ReplayHandlers {
+  /** Called before the first event, and again on restart: reset the screen. */
+  onStart: () => void;
+  onEvent: (event: StreamEvent) => void;
+  onEnd: () => void;
+  /** Run time reached, in ms, after each tick. */
+  onTick?: (cursorMs: number) => void;
+}
+
+export class ReplayPlayer {
+  private index = 0;
+  private cursorMs = 0;
+  private speed = 1;
+  private last = 0;
+  private started = false;
+  private timer: ReturnType<typeof setInterval> | null = null;
+
+  constructor(
+    private readonly events: SavedEvent[],
+    private readonly handlers: ReplayHandlers,
+    private readonly tickMs = 50,
+  ) {}
+
+  get playing(): boolean {
+    return this.timer !== null;
+  }
+
+  get ended(): boolean {
+    return this.index >= this.events.length;
+  }
+
+  play(): void {
+    if (this.playing) return;
+    if (this.ended && this.started) {
+      this.restart();
+      return;
+    }
+    if (!this.started) {
+      this.started = true;
+      this.handlers.onStart();
+    }
+    this.last = Date.now();
+    this.timer = setInterval(() => this.tick(), this.tickMs);
+    this.tick();
+  }
+
+  pause(): void {
+    if (!this.playing) return;
+    this.tick();
+    this.stop();
+  }
+
+  setSpeed(speed: number): void {
+    if (this.playing) this.tick(); // time so far counts at the old speed
+    this.speed = speed;
+  }
+
+  restart(): void {
+    this.stop();
+    this.index = 0;
+    this.cursorMs = 0;
+    this.started = false;
+    this.play();
+  }
+
+  /** Stop the timer for good, for example when the screen unmounts. */
+  dispose(): void {
+    this.stop();
+  }
+
+  private stop(): void {
+    if (this.timer !== null) clearInterval(this.timer);
+    this.timer = null;
+  }
+
+  private tick(): void {
+    const now = Date.now();
+    this.cursorMs += (now - this.last) * this.speed;
+    this.last = now;
+    const end = dueUntil(this.events, this.index, this.cursorMs);
+    while (this.index < end) {
+      this.handlers.onEvent(this.events[this.index].event);
+      this.index += 1;
+    }
+    this.handlers.onTick?.(this.cursorMs);
+    if (this.ended) {
+      this.stop();
+      this.handlers.onEnd();
+    }
+  }
+}

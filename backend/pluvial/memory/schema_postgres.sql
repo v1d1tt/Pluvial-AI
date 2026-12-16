@@ -168,6 +168,32 @@ CREATE TABLE IF NOT EXISTS threat_rulings (
 );
 CREATE INDEX IF NOT EXISTS idx_threat_rulings_location ON threat_rulings(location_id);
 
+-- location_plans: the plan /analyze/plan returned, so a saved run can start
+-- its replay from the same plan the live screen started from.
+CREATE TABLE IF NOT EXISTS location_plans (
+    location_id INTEGER PRIMARY KEY REFERENCES locations(location_id),
+    plan_json   JSONB NOT NULL,
+    planned_at  TIMESTAMPTZ NOT NULL
+);
+
+-- saved_runs: every live run's event stream, for replay with no network.
+-- events_json is a list of {"t_ms": offset from the start, "event": the
+-- envelope exactly as it was sent}. status: done, error or incomplete
+-- (the browser left before the end).
+CREATE TABLE IF NOT EXISTS saved_runs (
+    run_id        SERIAL PRIMARY KEY,
+    location_id   INTEGER NOT NULL REFERENCES locations(location_id),
+    label         TEXT NOT NULL,
+    query_text    TEXT NOT NULL,
+    model         TEXT NOT NULL,
+    started_at    TIMESTAMPTZ NOT NULL,
+    duration_ms   INTEGER NOT NULL,
+    status        TEXT NOT NULL CHECK (status IN ('done', 'error', 'incomplete')),
+    lookups_spent INTEGER NOT NULL,
+    plan_json     JSONB,
+    events_json   JSONB NOT NULL
+);
+
 -- region_searches: one adaptive traversal. exhausted_budget records whether
 -- the search stopped because it converged or because it ran out of credits,
 -- so a partial result is always labelled as partial.

@@ -6,9 +6,11 @@ import { ChatComposer, ChatTurn, PendingQuote } from "@/components/ChatComposer"
 import { GroundMap } from "@/components/GroundMap";
 import { SampleInspector } from "@/components/SampleInspector";
 import { THREAT_LABEL, ThreatLane } from "@/components/ThreatLane";
-import { chatConfirmPath, chatPath, fetchAnalysis, PlanError, planAnalysis, runPath } from "@/lib/address-api";
+import { formatDate, formatDuration } from "@/components/SavedRunList";
+import { chatConfirmPath, chatPath, fetchAnalysis, getRun, PlanError, planAnalysis, runPath } from "@/lib/address-api";
 import { Threat, THREATS } from "@/lib/address-types";
 import { AnalysisState, initialState, reduce, StoredAnalysis } from "@/lib/analysis-state";
+import { ReplayPlayer, SavedRun, SPEEDS } from "@/lib/replay";
 import { streamEvents } from "@/lib/stream";
 
 /* Every one of these has actually been run, and the note says what came
@@ -37,8 +39,86 @@ function LookupCounter({ spent, needed }: { spent: number; needed: number | null
   );
 }
 
-export function AddressConsole({ locationId }: { locationId?: number }) {
+/* The saved-run bar takes the place of the address box. The label says
+   plainly that this is a recording, when it was made and with which model,
+   so a replay is never mistaken for a live run. */
+function ReplayBar({
+  run,
+  playing,
+  ended,
+  cursorMs,
+  speed,
+  onPlayPause,
+  onRestart,
+  onSpeed,
+}: {
+  run: SavedRun;
+  playing: boolean;
+  ended: boolean;
+  cursorMs: number;
+  speed: number;
+  onPlayPause: () => void;
+  onRestart: () => void;
+  onSpeed: (speed: number) => void;
+}) {
+  const exportRun = () => {
+    const blob = new Blob([JSON.stringify(run, null, 1)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pluvial-run-${run.run_id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const button =
+    "rounded border border-ground-700 px-3 py-1.5 text-[13px] text-bone transition-colors hover:bg-ground-800";
+  return (
+    <div className="border-b border-ground-700 bg-ground-900/95 px-5 py-4 sm:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="eyebrow">
+            saved run · {formatDate(run.started_at)} · {run.model}
+            {run.status !== "done" && <span className="text-clay-light"> · {run.status}</span>}
+          </p>
+          <p className="mt-1 text-[15px] text-bone">{run.label || run.query_text}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onPlayPause} className={button}>
+            {playing ? "Pause" : ended ? "Play again" : "Play"}
+          </button>
+          <button type="button" onClick={onRestart} className={button}>
+            Restart
+          </button>
+          <div role="group" aria-label="Speed" className="flex items-center gap-1">
+            {SPEEDS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={speed === s}
+                onClick={() => onSpeed(s)}
+                className={`data rounded px-2 py-1.5 text-[12px] ${speed === s ? "bg-bone text-ground-900" : "text-bone-dim hover:text-bone"}`}
+              >
+                {s}×
+              </button>
+            ))}
+          </div>
+          <span className="data tabular-nums text-[12px] text-bone-faint">
+            {formatDuration(Math.min(cursorMs, run.duration_ms))} / {formatDuration(run.duration_ms)}
+          </span>
+          <button type="button" onClick={exportRun} className={button}>
+            Export JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AddressConsole({ locationId, runId }: { locationId?: number; runId?: number }) {
   const [state, dispatch] = useReducer(reduce, undefined, initialState);
+  const [savedRun, setSavedRun] = useState<SavedRun | null>(null);
+  const [replay, setReplay] = useState({ playing: false, ended: false, cursorMs: 0, speed: 1 });
+  const player = useRef<ReplayPlayer | null>(null);
   const [address, setAddress] = useState("");
   const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
@@ -203,6 +283,71 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
     };
   }, [locationId]);
 
+  /* ?run=N plays a saved run. The player feeds the recorded events to the
+     same reducer a live run uses, on their recorded schedule. Nothing here
+     calls Mireye or a model: the run comes from the local backend's
+     Postgres, so it plays with the internet off. */
+  useEffect(() => {
+    if (runId == null) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const run = await getRun(runId);
+        if (cancelled) return;
+        setSavedRun(run);
+        const sync = () =>
+          setReplay((r) => ({ ...r, playing: p.playing, ended: p.ended }));
+        const p = new ReplayPlayer(run.events, {
+          onStart: () => {
+            setSelected(null);
+            dispatch(run.plan ? { kind: "plan", plan: run.plan } : { kind: "reset" });
+            dispatch({ kind: "running", running: true });
+          },
+          onEvent: (event) => dispatch({ kind: "event", event }),
+          onEnd: () => {
+            dispatch({ kind: "running", running: false });
+            sync();
+          },
+          onTick: (cursorMs) => setReplay((r) => (r.cursorMs === cursorMs ? r : { ...r, cursorMs })),
+        });
+        player.current = p;
+        p.play();
+        sync();
+      } catch (e) {
+        if (!cancelled) setPlanError(e instanceof Error ? e.message : "Could not load that saved run.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      player.current?.dispose();
+      player.current = null;
+    };
+  }, [runId]);
+
+  const replayControls = useMemo(() => {
+    const sync = () => {
+      const p = player.current;
+      if (p) setReplay((r) => ({ ...r, playing: p.playing, ended: p.ended }));
+    };
+    return {
+      playPause: () => {
+        const p = player.current;
+        if (!p) return;
+        if (p.playing) p.pause();
+        else p.play();
+        sync();
+      },
+      restart: () => {
+        player.current?.restart();
+        sync();
+      },
+      speed: (speed: number) => {
+        player.current?.setSpeed(speed);
+        setReplay((r) => ({ ...r, speed }));
+      },
+    };
+  }, []);
+
   const selectedSample = useMemo(
     () => state.samples.find((s) => s.sample_id === selected) ?? null,
     [state.samples, selected],
@@ -244,8 +389,23 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* ── the ask ──────────────────────────────────────────────────── */}
-      <div className="border-b border-ground-700 bg-ground-900/95 px-5 py-4 sm:px-8">
+      {/* ── a saved run, or the ask ──────────────────────────────────── */}
+      {savedRun && (
+        <ReplayBar
+          run={savedRun}
+          playing={replay.playing}
+          ended={replay.ended}
+          cursorMs={replay.cursorMs}
+          speed={replay.speed}
+          onPlayPause={replayControls.playPause}
+          onRestart={replayControls.restart}
+          onSpeed={replayControls.speed}
+        />
+      )}
+      {runId != null && planError && (
+        <p className="mx-auto mt-3 w-full max-w-7xl px-5 text-[13px] text-oxide-bright sm:px-8">{planError}</p>
+      )}
+      <div hidden={runId != null} className="border-b border-ground-700 bg-ground-900/95 px-5 py-4 sm:px-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -296,7 +456,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
       </div>
 
       {/* ── the quote gate ───────────────────────────────────────────── */}
-      {plan && !state.restored && !state.running && !state.finished && (
+      {plan && runId == null && !state.restored && !state.running && !state.finished && (
         <div className="border-b border-ground-700 bg-ground-850 px-5 py-3.5 sm:px-8">
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
             <div>
@@ -406,6 +566,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
       {/* ── chat + summary (full width, below the map/lanes grid) ──── */}
       <div className="border-t border-ground-700 p-3 sm:p-5 lg:px-8">
         <div className="mx-auto max-w-4xl space-y-4">
+          {runId == null && (
           <ChatComposer
             turns={turns}
             quote={quote}
@@ -415,6 +576,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
             onConfirm={confirmQuote}
             onDismissQuote={() => setQuote(null)}
           />
+          )}
 
           {state.finished && (
             <p className="data text-center text-[11.5px] text-bone-faint">
