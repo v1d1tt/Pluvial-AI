@@ -1,0 +1,6 @@
+data: {"choices":[{"delta":{"content":"{\n  \"city\": \"Houston\",\n  \"doubled\": 42\n}","role":"assistant"},"index":0}],"created":1797403216,"id":"TjIia4OFLKre694Pt9nR2AY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3uWGnqRl2AThg5VG/UOYgdUTdQqLR38bf3dfA9Vf49K1f262dNRFsONTvkGyYg9d1bjaMIMeTWCWabDK41BW09qvauRjCvxF3rryKgoA4X0IKuyUOb2sdJMQhnxig8B6OisnUe8i2X8Uz+WqXq9DTQ3TOYGXxH0lZkRxlE+1MwoJ5YSN206jKX2965l4S+b5yS8kqOVXEOtSVV6pzk="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403216,"id":"TjIia4OFLKre694Pt9nR2AY","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

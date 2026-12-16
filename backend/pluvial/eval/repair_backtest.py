@@ -23,17 +23,16 @@ interval) to detect seasonal bias and ensure results are stable.
 """
 from __future__ import annotations
 
-import asyncio
 import json
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import psycopg
 
 from pluvial.agents.cascade import run_cascade
 from pluvial.agents.context import CascadeContext
-from pluvial.eval.backtest import frozen_guidance_version, score_results
+from pluvial.eval.backtest import frozen_guidance_version
 from pluvial.eval.repair_labels import (
     LABEL_CONFIRMED_REPAIR,
     LABEL_NO_EVIDENCE,

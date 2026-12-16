@@ -18,7 +18,7 @@ import httpx
 from pluvial.agents.cascade import run_cascade
 from pluvial.agents.context import CascadeContext
 from pluvial.memory import dal
-from pluvial.mireye.client import MireyeAccount, MireyeClient, QuoteExceedsCeilingError, chunk_locations
+from pluvial.mireye.client import MireyeAccount, MireyeClient, chunk_locations
 from pluvial.mireye.fields import ALL_FIELDS, is_soil_usable
 from pluvial.mireye.profile_job import extract_batch_result
 from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget
@@ -79,12 +79,8 @@ def profile_nyc_sample(
     profiles: list[dict] = []
     with MireyeClient(account) as client:
         chunks = chunk_locations(points, size=25)
-        quoted = 0
-        for chunk in chunks:
-            q = client.quote(ALL_FIELDS, locations=len(chunk))
-            quoted += int(q.get("credits") or q.get("total_credits") or len(ALL_FIELDS) * len(chunk))
-        if quoted > credit_ceiling:
-            raise QuoteExceedsCeilingError(quoted, credit_ceiling)
+        if len(points) > credit_ceiling:
+            raise RuntimeError(f"{len(points)} lookups exceed the ceiling {credit_ceiling}")
 
         for chunk in chunks:
             locs = [(lat, lon) for _, lat, lon in chunk]
@@ -123,7 +119,7 @@ async def run_negative_control(
                 con=con,
                 # profile already stored above so this hits cache; ceiling=0
                 # means any *other* segment the agent tries (e.g. usgs_gage's
-                # synthetic point) fails cleanly via CreditCeilingExceeded
+                # synthetic point) fails cleanly via RunBudgetExceeded
                 # rather than spending against this account mid-eval.
                 mireye=MireyeToolWrapper(con, client, RunBudget(ceiling=0)),
                 run_budget=RunBudget(ceiling=0),

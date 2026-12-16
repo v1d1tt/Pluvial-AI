@@ -74,15 +74,13 @@ def run_profiling_shard(
         to_fetch = [(s[0], s[1], s[2]) for s in segments if s[0] not in already_profiled]
         chunks = chunk_locations(to_fetch, size=batch_size)
 
-        total_quoted = 0
-        for chunk in chunks:
-            q = client.quote(ALL_FIELDS, locations=len(chunk))
-            total_quoted += int(q.get("credits") or q.get("total_credits") or len(ALL_FIELDS) * len(chunk))
-        print(f"[{account.label}] quoted total for {len(to_fetch)} segments: {total_quoted} credits", flush=True)
-        if total_quoted > monthly_ceiling:
+        # One lookup per location. The client's LookupLedger also refuses
+        # any chunk that would pass the monthly limit.
+        print(f"[{account.label}] {len(to_fetch)} segments need {len(to_fetch)} lookups", flush=True)
+        if len(to_fetch) > monthly_ceiling:
             raise RuntimeError(
-                f"[{account.label}] quoted {total_quoted} credits exceeds ceiling {monthly_ceiling}; "
-                "reduce n_target or split further before spending anything"
+                f"[{account.label}] {len(to_fetch)} lookups exceed ceiling {monthly_ceiling}; "
+                "reduce n_target or split further before fetching anything"
             )
 
         for i, chunk in enumerate(chunks):
@@ -92,7 +90,8 @@ def run_profiling_shard(
             print(f"[{account.label}] fetching chunk {i + 1}/{len(chunks)} ({len(chunk)} locations)...", flush=True)
             try:
                 resp = client.fetch_batch(
-                    ALL_FIELDS, locs, idempotency_key=f"{account.label}-profile{idempotency_salt}-{digest}"
+                    ALL_FIELDS, locs, idempotency_key=f"{account.label}-profile{idempotency_salt}-{digest}",
+                    purpose="profile",
                 )
             except MireyeError as e:
                 # One pathological batch (e.g. a location Mireye can't

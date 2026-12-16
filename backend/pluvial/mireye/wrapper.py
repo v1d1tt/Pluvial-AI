@@ -16,28 +16,29 @@ from dataclasses import dataclass
 from typing import Any
 
 from pluvial.memory import dal
-from pluvial.mireye.client import MireyeAccount, MireyeClient, QuoteExceedsCeilingError
+from pluvial.mireye.client import MireyeClient
 from pluvial.mireye.fields import ALL_FIELDS, is_soil_usable
 
 
-class CreditCeilingExceeded(RuntimeError):
+class RunBudgetExceeded(RuntimeError):
     pass
 
 
 @dataclass
 class RunBudget:
-    """Tracks credit spend for a single agent run (one cascade pass over one
-    complaint). Reset per run, never shared across runs."""
+    """Mireye lookups (locations) one run may use. Reset per run, never
+    shared across runs. The monthly limit is separate and enforced by the
+    client's LookupLedger; this is the smaller per-run ceiling."""
 
     ceiling: int
     spent: int = 0
 
-    def charge(self, credits: int) -> None:
-        if self.spent + credits > self.ceiling:
-            raise CreditCeilingExceeded(
-                f"run would spend {self.spent + credits} credits, ceiling is {self.ceiling}"
+    def charge(self, lookups: int) -> None:
+        if self.spent + lookups > self.ceiling:
+            raise RunBudgetExceeded(
+                f"run would use {self.spent + lookups} Mireye lookups, ceiling is {self.ceiling}"
             )
-        self.spent += credits
+        self.spent += lookups
 
 
 class MireyeToolWrapper:
@@ -52,8 +53,8 @@ class MireyeToolWrapper:
         """Cache-first physical profile for a segment. Never bypassed by
         agents: this is the only path an agent has to Mireye.
         force_refresh=True (admin reprofile only, never set by an agent)
-        skips the cache read but still goes through quote-then-charge-then-
-        fetch, so the ceiling guard still applies."""
+        skips the cache read but still goes through charge-then-fetch, so the
+        run ceiling and the monthly limit still apply."""
         cached = dal.get_segment(self.con, segment_id)
         if not force_refresh and cached and cached.get("profile"):
             return {
@@ -64,15 +65,10 @@ class MireyeToolWrapper:
                 "profiled_at": cached["profiled_at"],
             }
 
-        # Cache miss: quote, charge against this run's budget, then fetch.
-        quote = self.client.quote(ALL_FIELDS, locations=1)
-        credits = quote.get("credits") or quote.get("total_credits") or len(ALL_FIELDS)
-        try:
-            self.run_budget.charge(int(credits))
-        except CreditCeilingExceeded:
-            raise
-
-        result = self.client.fetch_one(ALL_FIELDS, lat, lng)
+        # Cache miss: one location is one lookup. Charge this run, then fetch
+        # (the client also reserves it against the monthly limit).
+        self.run_budget.charge(1)
+        result = self.client.fetch_one(ALL_FIELDS, lat, lng, purpose="segment")
         values = _extract_field_values(result)
         soil_usable = is_soil_usable(values)
 

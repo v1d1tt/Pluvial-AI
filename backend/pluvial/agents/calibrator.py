@@ -20,9 +20,7 @@ from datetime import timedelta
 
 import psycopg
 
-from pluvial.agents.context import CascadeContext
 from pluvial.memory import dal
-from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget
 
 
 def harvest_outcomes(con: psycopg.Connection, escalation_case_types: list[str], recurrence_days: int = 30) -> int:
@@ -165,7 +163,7 @@ def _num(v) -> float | None:
 
 
 def run_calibration(con: psycopg.Connection, escalation_case_types: list[str]) -> int:
-    n_new = harvest_outcomes(con, escalation_case_types)
+    harvest_outcomes(con, escalation_case_types)
     metrics = compute_stratified_metrics(con)
     diff = draft_guidance_diff(metrics)
     bias = compute_reporting_bias(con)

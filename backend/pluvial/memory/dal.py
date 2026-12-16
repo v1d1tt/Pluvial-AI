@@ -1,4 +1,4 @@
-"""Data access layer for the Pluvial-AI memory store (Neon Postgres).
+"""Data access layer for the Pluvial-AI memory store (local Postgres).
 
 All reads/writes to memory go through here — no raw SQL anywhere else in
 the codebase, per the implementation plan. Keeping it typed and centralised
@@ -27,8 +27,17 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+DEFAULT_DATABASE_URL = "postgresql://localhost:5432/pluvial"
+
+
+def database_url() -> str:
+    """DATABASE_URL from the environment, else the local Homebrew database
+    that ./demo.sh creates."""
+    return os.environ.get("DATABASE_URL") or DEFAULT_DATABASE_URL
+
+
 def init_db(database_url: str | None = None) -> None:
-    url = database_url or os.environ["DATABASE_URL"]
+    url = database_url or globals()["database_url"]()
     con = psycopg.connect(url, row_factory=dict_row)
     with con.cursor() as cur:
         cur.execute(SCHEMA_PATH.read_text())
@@ -65,7 +74,7 @@ def connect(
     # endpoint. Session-level state like search_path can leak across
     # logical connections there, so pin it explicitly on every connect
     # rather than trusting whatever a pooled backend was left with.
-    url = database_url or os.environ["DATABASE_URL"]
+    url = database_url or globals()["database_url"]()
     con = psycopg.connect(url, row_factory=dict_row, autocommit=autocommit)
     con.execute("SET search_path TO public")
     try:

@@ -60,8 +60,10 @@ export interface AnalysisPlan {
   samples: PlannedSample[];
   n_points: number;
   n_fields: number;
-  quoted_credits: number;
-  credits_spent: number;
+  lookups_needed: number;
+  lookups_left: number;
+  lookups_limit: number;
+  lookups_spent: number;
 }
 
 export type StreamEventType =
@@ -88,7 +90,7 @@ export interface StreamEvent<P = Record<string, unknown>> {
   type: StreamEventType;
   lane: Threat | "system" | string;
   payload: P;
-  credits_spent: number;
+  lookups_spent: number;
   seq: number;
 }
 

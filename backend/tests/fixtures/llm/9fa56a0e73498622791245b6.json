@@ -1,0 +1,48 @@
+data: {"choices":[{"delta":{"content":"{\n  \"threat\": \"","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"subsidence\",\n  \"severity\": \"low\",\n  \"decisive_evidence\": [\n    {\n      \"field\": \"in_karst_area\",\n      \"value\": \"false\",\n      \"source","role":"assistant"},"index":0}],"created":1797403235,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"USGS\",\n      \"interpretation\": \"Absence of karst terrain eliminates void-prone geological risks at this","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" location.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"soil","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_erodibility_k_factor\",\n      \"value\": \"0.17\",\n      \"source","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"SSURGO\",\n      \"interpretation\": \"Low erodibility factor reduces the risk of rapid internal piping","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" and subsurface cavity formation.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": \"soil_drainage_class\",\n      \"value\": \"Well drained\",\n      \"source\": \"","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"SSURGO\",\n      \"interpretation\": \"Well-drained soil conditions prevent prolonged water accumulation and subsurface saturation pockets.\",\n      \"","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"sample_id\": 1\n    },\n    {\n      \"field\": \"soil_map_unit_name\",\n      \"","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"value\": \"Klump loamy sand, 1 to 3 percent slopes\",\n      \"source\": \"SS","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"URGO\",\n      \"interpretation\": \"Uniform soil mapping across the entire property and neighbourhood guarantees no localized geological discontinuities that could drive ground","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" failure.\",\n      \"sample_id\": 2\n    }\n  ],\n  \"rejected_counter_","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"argument\": \"The skeptic acknowledged all supporting physical evidence showing stable conditions, but one could argue that unmeasured micro-hydrological variations might","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" exist; however, the complete uniformity of well-drained loamy sand and absence of karst across all sampled points overrides this hypothetical","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" concern.\",\n  \"invalidation_condition\": {\n    \"reopen_if_trigger_state_in","role":"assistant"},"index":0}],"created":1797403236,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": [\n      \"rewetting\",\n      \"drying\"\n    ],\n    \"plain_english\": \"","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"Reopen if regional moisture trigger state transitions to rewetting or drying.\"\n  },\n  \"unknowns\":","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" [],\n  \"explanation\": \"The ground at this location shows no credible indicators of subsidence. USGS mapping confirms it is not in a karst area","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":", eliminating subterranean void collapse. Furthermore, SSURGO data indicates well-drained loamy sand with a low er","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"odibility k-factor of 0.17 across all sampled points, ensuring that internal piping and subsurface scouring risks","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" are minimal.\"\n}","role":"assistant"},"index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3tigdBNomkLSN0Ryqbg42cVBc4wbI2Uh3qz505BXvUj1Fx/dkkgZHYAF2AGewyZ6H5Bu8sQhSO4irFfo7L5DuIESoO0KLyaAvMKv1gsdzL2yrGImEkBodKiQlL38hkRf4C7G+6ItrZXnQjGg3WYHPDG9e8/TXG7NbWvr6HgYvg5jRXEQKxKEyWk02w9O8WufVtHwOaFsJ+lwAJB+sM="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403237,"id":"YTIia4DSJL_84-EPqO34yAc","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

@@ -1,7 +1,14 @@
-"""Shared test fixtures. Tests that touch the memory store run against a
-dedicated `pluvial_test` schema in the same Neon database (not a separate
-service to stand up, not the production `public` schema) — created once per
-session and truncated before each test so tests never see each other's data.
+"""Shared test fixtures.
+
+Tests that touch the memory store use their own database, TEST_DATABASE_URL
+(default: the local `pluvial_test` database that ./demo.sh --check creates),
+never the app's database. For the whole test session DATABASE_URL points at
+it too, so code that opens its own connection (the lookup ledger, the point
+cache) lands in the test database.
+
+Without a reachable test database the database tests are skipped, unless
+PLUVIAL_REQUIRE_DB=1 (set in CI), where they fail instead: a skipped test
+is not a passed test.
 """
 from __future__ import annotations
 
@@ -9,59 +16,59 @@ import os
 
 import psycopg
 import pytest
-from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
+from pluvial.memory import migrations
 from pluvial.memory.dal import SCHEMA_PATH
 
-load_dotenv()
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or "postgresql://localhost:5432/pluvial_test"
 
-TEST_SCHEMA = "pluvial_test"
+# Tests never read backend/.env: no real key can reach a test or a recording.
+for _name in ("LLM_API_KEY", "MIREYE_API_KEY_1", "MIREYE_API_KEY_2", "MIREYE_API_KEY_3", "OPENAI_API_KEY"):
+    os.environ.pop(_name, None)
 
 MEMORY_TABLES = [
     "segments", "moisture_history", "complaints", "verdicts",
     "outcomes", "calibration", "precedents",
     "locations", "location_samples", "threat_rulings",
     "region_searches", "region_cells",
+    "mireye_lookups", "mireye_point_cache", "geocode_cache",
 ]
 
+_schema_ready = False
 
-@pytest.fixture(scope="session", autouse=True)
-def _test_schema():
-    # DATABASE_URL is Neon's pooled (PgBouncer transaction-mode) endpoint —
-    # `SET search_path` is session state that can leak onto a pooled
-    # backend a later, unrelated connection then picks up. Every connection
-    # that touches TEST_SCHEMA here must RESET it before closing, or the
-    # next real request (e.g. `dal.connect()` in the API) can inherit a
-    # search_path pointing at a schema this fixture is about to drop.
-    url = os.environ["DATABASE_URL"]
-    con = psycopg.connect(url)
-    with con.cursor() as cur:
-        cur.execute(f"DROP SCHEMA IF EXISTS {TEST_SCHEMA} CASCADE")
-        cur.execute(f"CREATE SCHEMA {TEST_SCHEMA}")
-        cur.execute(f"SET search_path TO {TEST_SCHEMA}")
-        cur.execute(SCHEMA_PATH.read_text())
-    con.execute("RESET search_path")
-    con.commit()
-    con.close()
-    yield
-    con = psycopg.connect(url)
-    con.execute(f"DROP SCHEMA IF EXISTS {TEST_SCHEMA} CASCADE")
-    con.execute("RESET search_path")
-    con.commit()
-    con.close()
+
+def _database_or_skip() -> None:
+    global _schema_ready
+    if _schema_ready:
+        return
+    try:
+        con = psycopg.connect(TEST_DATABASE_URL, connect_timeout=3)
+    except psycopg.OperationalError as e:
+        if os.environ.get("PLUVIAL_REQUIRE_DB") == "1":
+            pytest.fail(f"test database not reachable: {e}")
+        pytest.skip("no test database (set TEST_DATABASE_URL or run ./demo.sh --check)")
+    with con:
+        con.execute("DROP SCHEMA public CASCADE")
+        con.execute("CREATE SCHEMA public")
+        con.execute(SCHEMA_PATH.read_text())
+        migrations.apply_all(con)
+    _schema_ready = True
 
 
 @pytest.fixture()
-def db():
-    url = os.environ["DATABASE_URL"]
-    con = psycopg.connect(url, row_factory=dict_row)
-    con.execute(f"SET search_path TO {TEST_SCHEMA}")
-    con.execute(f"TRUNCATE {', '.join(MEMORY_TABLES)} RESTART IDENTITY CASCADE")
-    con.commit()
+def database_url(monkeypatch):
+    _database_or_skip()
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    with psycopg.connect(TEST_DATABASE_URL) as con:
+        con.execute(f"TRUNCATE {', '.join(MEMORY_TABLES)} RESTART IDENTITY CASCADE")
+    return TEST_DATABASE_URL
+
+
+@pytest.fixture()
+def db(database_url):
+    con = psycopg.connect(database_url, row_factory=dict_row)
     try:
         yield con
     finally:
-        con.execute("RESET search_path")
-        con.commit()
         con.close()

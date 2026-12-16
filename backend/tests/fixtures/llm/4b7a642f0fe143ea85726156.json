@@ -1,0 +1,38 @@
+data: {"choices":[{"delta":{"content":"{\n  \"claims\": [\n    {\n      \"field\": \"soil","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\",\n      \"interpretation\": \"Low shrink-swell potential indicates minimal volume change with moisture fluctuations at the property point.\",","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"soil_drain","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"age_class\",\n      \"value\": \"Well drained\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Well drained soil prevents severe water retention and localized saturation anomalies.\",\n      \"sample_id\": 1\n    },","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n    {\n      \"field\": \"soil_erodibility_k_factor\",\n      \"value\":","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"0.17\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Low er","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"odibility factor reduces the risk of rapid internal piping and subsurface cavity formation.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\": \"in_karst_area\",\n      \"value\": \"","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"false\",\n      \"source\": \"USGS\",\n      \"interpretation\": \"Absence of karst terrain eliminates void","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"-prone geological risks at this location.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\":","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SS","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"URGO\",\n      \"interpretation\": \"Uniformly low shrink-swell class across all frontage and neighbourhood points indicates no","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" differential soil movement across boundaries.\",\n      \"sample_id\": 2\n    }\n  ],\n  \"argument\": \"The evidence","role":"assistant"},"index":0}],"created":1797403225,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" across all sampled points demonstrates stable soil conditions with a low shrink-swell class, well-drained loamy sand,","role":"assistant"},"index":0}],"created":1797403226,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" low erodibility k-factor, and an absence of karst terrain. Because the sampled points are consistent and show negligible","role":"assistant"},"index":0}],"created":1797403226,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" movement potential or subsidence risk, there is no physical basis for an imminent ground failure threat at this location.\",\n  \"","role":"assistant"},"index":0}],"created":1797403226,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"signals_referenced\": [\n    \"soil_movement_potential\",\n    \"void_formation_likelihood\"\n  ]\n}","role":"assistant"},"index":0}],"created":1797403226,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3seVbp5/0s2tC89kUBdOyrIjqDkdWnXj1HR9ubtAnaHnbX6EiTqG9o9N5bP5daGKFnDWCbycG3a2MmyDYsGlTPsd8AAzJseRD+653dWdvMQhqISP3iCHrYItkv9LO0S9378yFHaHaa2YrILpLkDSyYWqGUACT+xY9zGfGfcVSNNQuZz/FEEYG8tIDYf1KF1mqsulnLWOLkerBdxtEs="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403226,"id":"WDIia7W3EbOy4t4PpMCp8QU","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

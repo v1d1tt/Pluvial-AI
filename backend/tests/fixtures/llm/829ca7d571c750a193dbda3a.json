@@ -1,0 +1,44 @@
+data: {"choices":[{"delta":{"content":"{\n  \"claims\": [\n    {\n      \"field\": \"soil","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\",\n      \"interpretation\": \"The soil at the property point exhibits low shrink-swell potential.\",\n      \"sample_id","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\": 1\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Front","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"age point confirms uniform low shrink-swell soil along the service corridor.\",\n      \"sample_id\": 2\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage point confirms uniform low shrink-swell soil.\",","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"sample_id\": 3\n    },\n    {\n      \"field\": \"soil_shrink","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"_swell_class\",\n      \"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage point confirms uniform low shrink-swell soil.\",\n      \"sample_id\": ","role":"assistant"},"index":0}],"created":1797403228,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"4\n    },\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"value\": \"Low\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage point","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" confirms uniform low shrink-swell soil.\",\n      \"sample_id\": 5\n    },\n    {\n      \"field\": \"soil_drainage_class\",\n      \"value\": \"Well drained\",\n      \"","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"source\": \"SSURGO\",\n      \"interpretation\": \"Well drained conditions across the frontage prevent pooling and saturation.\",\n      \"sample_","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"id\": 2\n    },\n    {\n      \"field\": \"soil_erodibility_k_","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"factor\",\n      \"value\": \"0.17\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Low erodibility across the service corridor points demonstrates resistance to scouring.\",\n      \"sample_","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"id\": 2\n    }\n  ],\n  \"argument\": \"The Investigator's own evidence demonstrates that the service line corridor enjoys","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" complete uniformity across all sampled points, featuring uniformly Low soil_shrink_swell_class, Well drained soil_drainage_class, and low","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" soil_erodibility_k_factor of 0.17. Because the ground does not vary across the property or frontage points","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":", differential movement — the primary mechanism of service line shear and failure — is entirely absent. The native Klump loamy sand provides","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" a stable, well-drained, and erosion-resistant environment.\",\n  \"soil_claim_vetoed\": false,","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n  \"veto_reason\": null,\n  \"vetoed_sample_ids\": []\n}","role":"assistant"},"index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3tKO0X/SRxqUixl5qwWY9M+7xp1x1dJN48k9ONH8w9J3JwXPlB92bXdFlgzGRaBED7IJqa1Mwr6FPi+W+LFTD9llSnMBFlGpKdmfezs+9pXL9v2C+VNGpp6vWMr8X7xRu2wq56Bg00DW+KlPDgGZPi4yHyd1Q9vSFHsKyrhf10ByQNvcnHAsG4jHhQlu8outeQU91f3vCht91dQguM="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403229,"id":"WzIia9j_J82S3LUPn5SY8Q8","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

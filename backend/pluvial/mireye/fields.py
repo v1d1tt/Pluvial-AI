@@ -1,8 +1,7 @@
 """The fixed field selection Pluvial-AI fetches per segment.
 
 This list is deliberately small and named, not "everything Mireye has" —
-credits are metered per field per location (see design spec §9) and every
-field here maps to one of the four derived signals or the consequence
+every field here maps to one of the four derived signals or the consequence
 surface. No field is fetched speculatively.
 """
 
@@ -85,3 +84,29 @@ def is_soil_usable(field_values: dict[str, object]) -> bool:
         return False
     unit_name = str(raw).lower()
     return not any(marker in unit_name for marker in URBAN_LAND_MARKERS)
+
+
+# ttl_seconds per field, from GET /v1/meta/fields (read 2026-12-16). Mireye
+# says how long each value stays valid; the point cache uses the smallest
+# TTL of the fields it holds, because a refetch is billed per location, not
+# per field, so refreshing one stale field costs the same as all of them.
+FIELD_TTL_SECONDS: dict[str, int] = {
+    **{f: 31_536_000 for f in SOIL_MOVEMENT_FIELDS + VOID_FORMATION_FIELDS},  # 1 year
+    "drought_category": 604_800,                                          # 7 days
+    "nearest_school_distance_m": 2_592_000,                               # 30 days
+    "nearest_hospital_distance_m": 2_592_000,
+    "nearest_major_road_class": 2_592_000,
+    "housing_units_within_1km": 31_536_000,
+    "public_water_system_population_served": 2_592_000,
+    "tract_population": 2_592_000,
+    "county_median_household_income": 2_592_000,
+    "elevation": 31_536_000,
+    "water_system_name": 2_592_000,
+    "within_water_service_area": 2_592_000,
+    **{f: 86_400 for f in GAGE_FIELDS},                                   # 1 day
+}
+DEFAULT_TTL_SECONDS = 86_400
+
+
+def point_ttl_seconds(fields: list[str]) -> int:
+    return min(FIELD_TTL_SECONDS.get(f, DEFAULT_TTL_SECONDS) for f in fields)

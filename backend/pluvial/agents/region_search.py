@@ -12,7 +12,7 @@ Two halves, deliberately split:
   it with model calls would be dozens of round trips to make choices a
   variance heuristic makes better and instantly.
 
-BUDGET-BOUNDED, NOT TARGET-BOUNDED. The caller sets a credit ceiling; the
+BUDGET-BOUNDED, NOT TARGET-BOUNDED. The caller sets a lookup ceiling; the
 traversal spends up to it and returns the best ground found within it,
 reporting what it spent. A search that runs out returns partial results
 labelled `exhausted_budget=True`. It never silently overspends and it never
@@ -39,14 +39,14 @@ from pluvial.geo.explorer import (
     subdivide,
     top_survivors,
 )
+from pluvial.llm import model_for
 from pluvial.memory import dal
 from pluvial.mireye.client import MireyeClient, MireyeError, chunk_locations
 from pluvial.mireye.fields import ALL_FIELDS, is_soil_usable
 from pluvial.mireye.accounts import AllAccountsExhausted
 from pluvial.mireye.profile_job import BatchLocationFailed, extract_batch_result
-from pluvial.mireye.wrapper import CreditCeilingExceeded, RunBudget
+from pluvial.mireye.wrapper import RunBudgetExceeded, RunBudget
 
-PARSER_MODEL = "gpt-4o-mini"
 
 MAX_LEVELS = 3
 GRID_DIVISIONS = 4
@@ -87,7 +87,7 @@ def build_query_parser() -> Agent:
     return Agent(
         name="RegionQueryParser",
         instructions=PARSER_ROLE,
-        model=PARSER_MODEL,
+        model=model_for("triage"),
         output_type=RegionQuery,
     )
 
@@ -104,8 +104,8 @@ class RegionSearchResult:
     bbox: BBox
     scored: list[ScoredCell]
     survivors: list[ScoredCell]
-    credits_spent: int
-    credit_budget: int
+    lookups_spent: int
+    lookup_budget: int
     exhausted_budget: bool
     levels_completed: int
 
@@ -127,10 +127,10 @@ def _fetch_cells(
     exhausted = False
 
     for chunk in chunk_locations([(i, c.lat, c.lon) for i, c in enumerate(cells)], size=25):
-        cost = len(ALL_FIELDS) * len(chunk)
+        cost = len(chunk)  # one lookup per location
         try:
             budget.charge(cost)
-        except CreditCeilingExceeded:
+        except RunBudgetExceeded:
             exhausted = True
             break
         try:
@@ -155,7 +155,7 @@ def _fetch_cells(
                 # one location (an exhausted allowance, most likely) will
                 # refuse the rest, and spending the remaining ceiling to
                 # confirm that helps nobody.
-                budget.spent = max(0, budget.spent - len(ALL_FIELDS) * (len(chunk) - len(fetched)))
+                budget.spent = max(0, budget.spent - (len(chunk) - len(fetched)))
                 return fetched, exhausted, str(failure)
             fetched.append((cells[index], values))
 
@@ -166,7 +166,7 @@ async def run_region_search(
     con,
     client: MireyeClient,
     question: str,
-    credit_budget: int,
+    lookup_budget: int,
     stream: EventStream,
     emit: Callable[[Event], Any],
     lane: str = "region",
@@ -186,10 +186,10 @@ async def run_region_search(
     )
     bbox = BBox(parsed.min_lat, parsed.min_lon, parsed.max_lat, parsed.max_lon)
 
-    search_id = dal.create_region_search(con, question, objective.as_dict(), bbox.as_dict(), credit_budget)
+    search_id = dal.create_region_search(con, question, objective.as_dict(), bbox.as_dict(), lookup_budget)
     con.commit()
 
-    budget = RunBudget(ceiling=credit_budget)
+    budget = RunBudget(ceiling=lookup_budget)
     scored: list[ScoredCell] = []
     frontier = initial_grid(bbox, GRID_DIVISIONS)
     exhausted = False
@@ -198,7 +198,7 @@ async def run_region_search(
     await emit(stream.make("message", {
         "side": "system",
         "text": f"Searching {parsed.region_name} for {objective.label}. "
-                f"Budget {credit_budget} credits; {len(frontier)} cells at level 0.",
+                f"Budget {lookup_budget} lookups; {len(frontier)} cells at level 0.",
     }, lane=lane))
 
     try:
@@ -219,7 +219,7 @@ async def run_region_search(
     await emit(stream.make("message", {
         "side": "system",
         "text": (
-            f"Searched {len(scored)} cells across {levels_completed} level(s) for {budget.spent} credits"
+            f"Searched {len(scored)} cells across {levels_completed} level(s) for {budget.spent} lookups"
             + (" — budget exhausted, these results are partial." if exhausted else ".")
         ),
     }, lane=lane))
@@ -230,8 +230,8 @@ async def run_region_search(
         bbox=bbox,
         scored=scored,
         survivors=survivors,
-        credits_spent=budget.spent,
-        credit_budget=credit_budget,
+        lookups_spent=budget.spent,
+        lookup_budget=lookup_budget,
         exhausted_budget=exhausted,
         levels_completed=levels_completed,
     )
@@ -253,7 +253,7 @@ async def _traverse(
         fetched, exhausted, upstream_error = await asyncio.to_thread(
             _fetch_cells, client, frontier, budget, search_id, level
         )
-        stream.credits_spent = budget.spent
+        stream.lookups_spent = budget.spent
         if upstream_error:
             await emit(stream.make("error", {
                 "message": f"Mireye refused the fetch at level {level}: {upstream_error}",

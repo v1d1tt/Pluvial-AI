@@ -11,14 +11,14 @@ export interface ChatTurn {
 export interface PendingQuote {
   pending_id: string;
   kind: "sample_point" | "analyze_location";
-  quoted_credits: number;
+  lookups_needed: number;
   label: string;
   location_id?: number;
   sample_id?: number;
 }
 
-/* The chat can propose a purchase; it can never make one. A `quote` event
-   renders this, and the credits leave the account when — and only when —
+/* The chat can propose a fetch; it can never make one. A `quote` event
+   renders this, and Mireye lookups are used when — and only when —
    someone presses the button. Identical to the address box's gate, because
    it is the same gate: an agent may ask, a person authorises. */
 function QuoteGate({
@@ -34,7 +34,7 @@ function QuoteGate({
 }) {
   return (
     <div className="rounded border border-moisture/45 bg-moisture/8 px-3 py-2.5">
-      <p className="eyebrow">quote · nothing spent yet</p>
+      <p className="eyebrow">quote · no lookup used yet</p>
       <p className="mt-1 text-[13px] leading-snug text-bone">{quote.label}</p>
       <div className="mt-2 flex items-center gap-2">
         <button
@@ -43,7 +43,7 @@ function QuoteGate({
           disabled={busy}
           className="rounded bg-moisture px-3 py-1.5 text-[12.5px] font-medium text-ground-900 transition-opacity hover:opacity-90 disabled:opacity-40"
         >
-          {busy ? "Fetching…" : `Confirm ${quote.quoted_credits} credits`}
+          {busy ? "Fetching…" : `Confirm ${quote.lookups_needed} lookup${quote.lookups_needed === 1 ? "" : "s"}`}
         </button>
         <button
           type="button"

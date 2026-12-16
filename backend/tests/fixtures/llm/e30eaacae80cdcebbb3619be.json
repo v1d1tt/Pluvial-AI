@@ -1,0 +1,52 @@
+data: {"choices":[{"delta":{"content":"{\n  \"threat\": \"","role":"assistant"},"index":0}],"created":1797403233,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"service_lines\",\n  \"severity\": \"low\",\n  \"decisive_evidence\": [\n    {","role":"assistant"},"index":0}],"created":1797403233,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low\",\n      ","role":"assistant"},"index":0}],"created":1797403233,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"source\": \"SSURGO\",\n      \"interpretation\": \"The soil exhibits low shrink-swell potential, indicating","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" minimal volume change across wet-dry cycles.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\":","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"soil_drainage_class\",\n      \"value\": \"Well drained\",\n      \"source\": \"SS","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"URGO\",\n      \"interpretation\": \"The soil is well drained, reducing the likelihood of water stagnation and localized scouring","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" around buried infrastructure.\",\n      \"sample_id\": 1\n    },\n    {\n      \"field\":","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"soil_erodibility_k_factor\",\n      \"value\": \"0.17\",\n      ","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"source\": \"SSURGO\",\n      \"interpretation\": \"Low erodibility factor indicates that the soil is","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" less prone to rapid washing or cavity formation from minor leaks.\",\n      \"sample_id\": 1\n    },","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n    {\n      \"field\": \"soil_shrink_swell_class\",\n      \"value\": \"Low","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\",\n      \"source\": \"SSURGO\",\n      \"interpretation\": \"Frontage points show consistent low shrink","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"-swell behaviour along the service line corridor.\",\n      \"sample_id\": 2\n    },\n    {","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\n      \"field\": \"soil_drainage_class\",\n      \"value\": \"Well drained\",\n      ","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"\"source\": \"SSURGO\",\n      \"interpretation\": \"Well drained conditions across the frontage prevent pooling and saturation","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":".\",\n      \"sample_id\": 2\n    }\n  ],\n  \"rejected_counter_argument\":","role":"assistant"},"index":0}],"created":1797403234,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" \"There is no opposing counter argument of concern, as both the Investigator and Skeptic agree on the uniform low risk characteristics","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" of the soil.\",\n  \"invalidation_condition\": {\n    \"reopen_if_trigger_state_in\":","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" [\n      \"rewetting\",\n      \"drying\"\n    ],\n    \"plain_english\": \"Reopen if moisture trigger state","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" shifts to drying or rewetting.\"\n  },\n  \"unknowns\": [],\n  \"explanation\": \"The ground across","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" all property and frontage points uniformly consists of Klump loamy sand featuring a Low shrink-swell class, a Well drained drainage","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" class, and a low erodibility k-factor of 0.17. Physical mechanisms driving service line displacement or rapid","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":" void scouring are entirely absent, supporting a low severity ruling.\"\n}","role":"assistant"},"index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"EqQBCqEBAVjVB3u34siuq/K1JXQxKuYaZoT0AF2zgOxxNb69EnegtiVc7JbrgeQT+Kphe73yf8rQfGcD93F5M5H38e/+PttRO35eYla+o/l2HNSIat4MWpr88GsGUaaeSobmmjNz9As3nj9eThlbV0LmI5w7Ps+f9JNcCIGf8jY0IEVCyMgih4A5FkkZA6p4nNGPjvYUyFPLwHSs/Ouo91glOKN1f+Y="}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1797403235,"id":"XTIia4jWOPXP4t4P87SwoQ0","model":"gemini-3.5-flash-lite","object":"chat.completion.chunk"}
+
+data: [DONE]
+

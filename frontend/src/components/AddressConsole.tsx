@@ -27,12 +27,12 @@ const EXAMPLES = [
   { label: "Kingwood, TX", value: "1000 Kingwood Drive, Kingwood, TX", note: "suburban but mapped Urban land" },
 ];
 
-function CreditCounter({ spent, quoted }: { spent: number; quoted: number | null }) {
+function LookupCounter({ spent, needed }: { spent: number; needed: number | null }) {
   return (
     <div className="data flex items-baseline gap-1.5 text-[12px]">
-      <span className="text-bone-faint">credits</span>
+      <span className="text-bone-faint">lookups</span>
       <span className="text-[15px] text-moisture tabular-nums">{spent}</span>
-      {quoted !== null && <span className="text-bone-faint">/ {quoted} quoted</span>}
+      {needed !== null && <span className="text-bone-faint">/ {needed} needed</span>}
     </div>
   );
 }
@@ -97,6 +97,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
     dispatch({ kind: "running", running: true });
     try {
       for await (const event of streamEvents(runPath(plan.location_id), {
+        method: "POST",
         signal: controller.signal,
       })) {
         dispatch({ kind: "event", event });
@@ -128,7 +129,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
             if (handoff.handoff === "analyze_run" && handoff.location_id != null) {
               // A confirmed new address re-enters the primary flow rather
               // than getting a parallel implementation inside chat.
-              for await (const runEvent of streamEvents(runPath(handoff.location_id))) {
+              for await (const runEvent of streamEvents(runPath(handoff.location_id), { method: "POST" })) {
                 dispatch({ kind: "event", event: runEvent });
               }
             }
@@ -302,7 +303,10 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
               <p className="text-[13.5px] text-bone">{plan.label}</p>
               <p className="data mt-0.5 text-[12px] text-bone-faint">
                 {plan.n_points} points × {plan.n_fields} fields ·{" "}
-                <span className="text-clay-light">{plan.quoted_credits} credits</span> · moisture from{" "}
+                <span className="text-clay-light">
+                  {plan.lookups_needed} lookups ({plan.lookups_left} of {plan.lookups_limit} left this month)
+                </span>{" "}
+                · moisture from{" "}
                 {plan.station.name} ({(plan.station.distance_m / 1000).toFixed(1)} km away)
               </p>
             </div>
@@ -311,7 +315,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
               onClick={doRun}
               className="rounded bg-moisture px-5 py-2.5 text-[14px] font-medium text-ground-900 transition-opacity duration-200 hover:opacity-90"
             >
-              Fetch {plan.quoted_credits} credits & run
+              Use {plan.lookups_needed} lookups & run
             </button>
           </div>
         </div>
@@ -335,7 +339,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
             {state.restored ? (
               <p className="eyebrow">restored from memory</p>
             ) : (
-              <CreditCounter spent={state.creditsSpent} quoted={plan?.quoted_credits ?? null} />
+              <LookupCounter spent={state.lookupsSpent} needed={plan?.lookups_needed ?? null} />
             )}
             {state.samples.length > 0 && (
               <p className="data mt-1 text-[11px] text-bone-faint">
@@ -417,7 +421,7 @@ export function AddressConsole({ locationId }: { locationId?: number }) {
               {THREATS.map((t) => `${THREAT_LABEL[t]}: ${state.lanes[t].ruling?.severity ?? "—"}`).join(
                 " · ",
               )}{" "}
-              · {state.creditsSpent} credits spent
+              · {state.lookupsSpent} lookups used
             </p>
           )}
         </div>

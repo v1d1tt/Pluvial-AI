@@ -5,9 +5,8 @@ logic from eval/repair_labels.py against hand-crafted complaint dicts.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
-import pytest
 
 from pluvial.eval.repair_labels import (
     LABEL_CONFIRMED_REPAIR,

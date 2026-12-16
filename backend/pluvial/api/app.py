@@ -9,13 +9,16 @@ GET /queue        — today's Triage-promoted cases with their verdicts, for
 GET /segments/{id} — a segment's physical profile + complaint history, for
                      both the dispatcher card expansion and the public view.
 POST /reprofile/{id} — force a fresh Mireye fetch for a segment (admin use;
-                     still goes through the wrapper's quote-then-fetch path).
+                     counts against the run ceiling and the monthly limit).
 
 `POST /cascade/run` used to live here and is deliberately gone. It pinned
 the Mireye wrapper at ceiling=0, so the flagship "prove it's real" path
 provably never called Mireye — it re-reasoned over a profile fetched months
-earlier at build time. `POST /analyze/plan` + `GET /analyze/run` replace it
+earlier at build time. `POST /analyze/plan` + `POST /analyze/run` replace it
 and fetch live ground for whatever address is typed.
+
+The app runs only on the owner's Mac: uvicorn binds to 127.0.0.1 and CORS
+allows only the local frontend.
 """
 from __future__ import annotations
 
@@ -25,28 +28,47 @@ import os
 from pathlib import Path
 
 import httpx
+from contextlib import asynccontextmanager
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
-from pluvial.memory import dal
-from pluvial.mireye.client import MireyeAccount, MireyeClient, QuoteExceedsCeilingError
-from pluvial.mireye.wrapper import CreditCeilingExceeded, MireyeToolWrapper, RunBudget
+from pluvial import llm  # noqa: E402
+from pluvial.memory import dal  # noqa: E402
+from pluvial.mireye.client import MireyeAccount, MireyeClient  # noqa: E402
+from pluvial.mireye.lookups import LookupLedger, MonthlyLimitReached  # noqa: E402
+from pluvial.mireye.wrapper import RunBudgetExceeded, MireyeToolWrapper, RunBudget  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org/search"
 
-from pluvial.api.analyze_routes import router as analyze_router
-from pluvial.api.chat_routes import router as chat_router
+from pluvial.api.analyze_routes import router as analyze_router  # noqa: E402
+from pluvial.api.chat_routes import router as chat_router  # noqa: E402
 
-app = FastAPI(title="Pluvial-AI API")
+FRONTEND_ORIGIN = "http://localhost:3000"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    dal.init_db()
+    try:
+        llm.configure()
+    except llm.LLMNotConfigured as e:
+        # The Houston board and saved data still work without a model key;
+        # a live run reports this through its model check.
+        print(f"[llm] {e}; live runs will refuse until it is set", flush=True)
+    yield
+
+
+app = FastAPI(title="Pluvial-AI API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tightened before public deployment
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[FRONTEND_ORIGIN],
+    allow_methods=["GET", "POST"],
+    allow_headers=["content-type"],
 )
 
 
@@ -54,14 +76,15 @@ app.include_router(analyze_router)
 app.include_router(chat_router)
 
 
-@app.on_event("startup")
-def _ensure_schema() -> None:
-    dal.init_db()
-
-
 @app.get("/healthz")
 def healthz():
     return {"ok": True}
+
+
+@app.get("/lookups")
+def lookups():
+    """This month's Mireye lookup count: used, limit, left."""
+    return LookupLedger().summary()
 
 
 @app.get("/queue")
@@ -114,7 +137,7 @@ def reprofile(segment_id: int):
                 result = wrapper.mireye_profile(
                     segment_id, seg["centroid_lat"], seg["centroid_lon"], force_refresh=True
                 )
-            except (CreditCeilingExceeded, QuoteExceedsCeilingError) as e:
+            except (RunBudgetExceeded, MonthlyLimitReached) as e:
                 raise HTTPException(status_code=402, detail=str(e))
     return result
 

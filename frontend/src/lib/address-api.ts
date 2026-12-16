@@ -7,10 +7,9 @@ export class PlanError extends Error {
   }
 }
 
-/** Geocode, lay out the nine sample points, and quote them. Spends nothing —
- *  this is the half of the flow that is safe to run on every keystroke of
- *  intent, and the number it returns is Mireye's own quote, not an estimate
- *  computed here that could later diverge from the bill. */
+/** Geocode, lay out the nine sample points, and count the Mireye lookups
+ *  they need (uncached points) and how many are left this month. Uses no
+ *  lookup. */
 export async function planAnalysis(address: string): Promise<AnalysisPlan> {
   const res = await fetch(`${API_BASE}/analyze/plan`, {
     method: "POST",
@@ -24,6 +23,7 @@ export async function planAnalysis(address: string): Promise<AnalysisPlan> {
   return res.json();
 }
 
+/** POST only: the backend has no GET route that fetches from Mireye. */
 export function runPath(locationId: number): string {
   return `/analyze/run?location_id=${locationId}`;
 }
