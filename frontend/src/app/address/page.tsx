@@ -9,9 +9,15 @@ export const metadata = {
 export default async function AddressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ location?: string }>;
+  searchParams: Promise<{ location?: string; run?: string }>;
 }) {
-  const { location } = await searchParams;
+  const { location, run } = await searchParams;
   const locationId = location ? Number(location) : undefined;
-  return <AddressConsole locationId={Number.isFinite(locationId) ? locationId : undefined} />;
+  const runId = run ? Number(run) : undefined;
+  return (
+    <AddressConsole
+      locationId={Number.isFinite(locationId) ? locationId : undefined}
+      runId={Number.isInteger(runId) ? runId : undefined}
+    />
+  );
 }

@@ -84,6 +84,23 @@ next lookup, and every ruling still comes from the adversarial cascade with
 cited evidence. A grid returns *areas*, not addresses; the honest journey is
 screen the metro, shortlist a neighbourhood, then analyse a specific address.
 
+## Saved runs and replay
+
+Every live run is saved as it streams: the plan, each event with its time
+offset (points and their values, agent claims, rulings), the model and the
+date. The **Saved runs** page (`/runs`) lists them; **Play** opens the run on
+the same address screen, labelled "saved run" with its date and model, with
+play, pause, restart and 1×-8× speed. The player feeds the recorded events
+to the same reducer a live run uses, so a replay cannot draw anything the
+live run did not. A replay uses no Mireye lookup, no model call and no
+internet (only the street tiles behind the map need the internet; the
+points, lanes and rulings draw without them). **Export JSON** saves the run
+to a file, for the demo video or as a test fixture.
+
+```bash
+cd frontend && npm test   # replay gives the same final screen as the live stream
+```
+
 ## Why Houston (for the evaluation)
 
 Houston sits on Vertisol clay that moves 1–4 inches through a wet–dry cycle. That movement — not the soil's mere existence — is what breaks pipes, and 311 complaints are the earliest, noisiest signal the city already has. Verified during design: Houston SSURGO returns usable soil data at 11/12 sampled points (vs. NYC's 3/12, where the dominant component is `Urban land` with no drainage or shrink-swell data at all).

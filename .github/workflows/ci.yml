@@ -57,6 +57,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Unit tests (replay player and reducer)
+        run: npm test
       - name: Build with canary keys in the environment
         env:
           LLM_API_KEY: ci-canary-llm-0b7e4c91d2a6

@@ -21,7 +21,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from pluvial import analyze, llm
+from pluvial import analyze, llm, saved_runs
 from pluvial.agents.address_stream import merge_to_queue, stream_all_threats
 from pluvial.agents.context import AddressContext
 from pluvial.api.events import EventStream
@@ -54,7 +54,9 @@ def analyze_plan(req: PlanRequest) -> dict[str, Any]:
             plan = analyze.plan(con, req.address)
         except analyze.GeocodeFailed as e:
             raise HTTPException(status_code=404, detail=str(e))
-    return {**plan.as_dict(), "lookups_spent": 0}
+        body = {**plan.as_dict(), "lookups_spent": 0}
+        saved_runs.save_plan(con, body)  # a saved run replays from this plan
+    return body
 
 
 # One model check per server process, before the first live run: a run that
@@ -242,9 +244,11 @@ async def analyze_run(location_id: int) -> StreamingResponse:
     """The confirmed run: fetch the planned points (cache first) and argue
     over them. Calling this IS the confirmation; `/analyze/plan` never
     fetches, and this is the only path that does. POST only: the frontend
-    reads the stream with fetch(), so it does not need EventSource's GET."""
+    reads the stream with fetch(), so it does not need EventSource's GET.
+    The stream is also saved (`saved_runs.record`) for replay."""
     return StreamingResponse(
-        _analysis_events(location_id),
+        # Every run is saved as it streams, so it can be replayed later.
+        saved_runs.record(_analysis_events(location_id), model=llm.model_for("reasoning")),
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )

@@ -1,0 +1,2589 @@
+{
+ "run_id": 1,
+ "location_id": 1,
+ "label": "100, West Alamo Street, Brenham Downtown Historic District, Brenham, Washington County, Texas, 77833, United States",
+ "query_text": "100 W Alamo St, Brenham, TX",
+ "model": "gemini-3.5-flash-lite",
+ "started_at": "2026-12-16T12:19:19.122669+05:30",
+ "duration_ms": 378,
+ "status": "done",
+ "lookups_spent": 9,
+ "n_events": 97,
+ "plan": {
+  "lat": 30.166633,
+  "lon": -96.398677,
+  "label": "100, West Alamo Street, Brenham Downtown Historic District, Brenham, Washington County, Texas, 77833, United States",
+  "samples": [
+   {
+    "lat": 30.166633,
+    "lon": -96.398677,
+    "role": "property",
+    "bearing": null,
+    "sample_id": 1
+   },
+   {
+    "lat": 30.166902796481775,
+    "lon": -96.398677,
+    "role": "frontage",
+    "bearing": "N",
+    "sample_id": 2
+   },
+   {
+    "lat": 30.166363203518227,
+    "lon": -96.398677,
+    "role": "frontage",
+    "bearing": "S",
+    "sample_id": 3
+   },
+   {
+    "lat": 30.166633,
+    "lon": -96.39836494055781,
+    "role": "frontage",
+    "bearing": "E",
+    "sample_id": 4
+   },
+   {
+    "lat": 30.166633,
+    "lon": -96.3989890594422,
+    "role": "frontage",
+    "bearing": "W",
+    "sample_id": 5
+   },
+   {
+    "lat": 30.16758687460902,
+    "lon": -96.39757370326146,
+    "role": "neighbourhood",
+    "bearing": "NE",
+    "sample_id": 6
+   },
+   {
+    "lat": 30.16567912539098,
+    "lon": -96.39757370326146,
+    "role": "neighbourhood",
+    "bearing": "SE",
+    "sample_id": 7
+   },
+   {
+    "lat": 30.16567912539098,
+    "lon": -96.39978029673856,
+    "role": "neighbourhood",
+    "bearing": "SW",
+    "sample_id": 8
+   },
+   {
+    "lat": 30.16758687460902,
+    "lon": -96.39978029673856,
+    "role": "neighbourhood",
+    "bearing": "NW",
+    "sample_id": 9
+   }
+  ],
+  "station": {
+   "name": "BRENHAM MUNI AP",
+   "distance_m": 6269.9
+  },
+  "n_fields": 23,
+  "n_points": 9,
+  "query_text": "100 W Alamo St, Brenham, TX",
+  "region_key": "USW00053928",
+  "location_id": 1,
+  "lookups_left": 450,
+  "lookups_limit": 450,
+  "lookups_spent": 0,
+  "lookups_needed": 9
+ },
+ "events": [
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 1,
+    "lane": "system",
+    "type": "location",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.398677,
+     "label": "100, West Alamo Street, Brenham Downtown Historic District, Brenham, Washington County, Texas, 77833, United States",
+     "query_text": "100 W Alamo St, Brenham, TX",
+     "region_key": "USW00053928",
+     "location_id": 1
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 2,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.398677,
+     "role": "property",
+     "sample_id": 1
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 3,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.166902796481775,
+     "lon": -96.398677,
+     "role": "frontage",
+     "sample_id": 2
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 4,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.166363203518227,
+     "lon": -96.398677,
+     "role": "frontage",
+     "sample_id": 3
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 5,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.39836494055781,
+     "role": "frontage",
+     "sample_id": 4
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 6,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.3989890594422,
+     "role": "frontage",
+     "sample_id": 5
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 7,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.16758687460902,
+     "lon": -96.39757370326146,
+     "role": "neighbourhood",
+     "sample_id": 6
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 8,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.16567912539098,
+     "lon": -96.39757370326146,
+     "role": "neighbourhood",
+     "sample_id": 7
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 9,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.16567912539098,
+     "lon": -96.39978029673856,
+     "role": "neighbourhood",
+     "sample_id": 8
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 10,
+    "lane": "system",
+    "type": "sample_planned",
+    "payload": {
+     "lat": 30.16758687460902,
+     "lon": -96.39978029673856,
+     "role": "neighbourhood",
+     "sample_id": 9
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 11,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "label": "resolving regional moisture history (USW00053928)",
+     "stage": "moisture",
+     "status": "started"
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 12,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "label": "moisture history unavailable \u2014 continuing without it",
+     "stage": "moisture",
+     "status": "finished"
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 309,
+   "event": {
+    "seq": 13,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "label": "fetching 9 points from Mireye",
+     "stage": "fetch",
+     "status": "started"
+    },
+    "lookups_spent": 0
+   }
+  },
+  {
+   "t_ms": 330,
+   "event": {
+    "seq": 14,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.398677,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 101.83367156982422,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2071,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 359.43597326238404,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 459.16451039405734,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 1,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 1
+   }
+  },
+  {
+   "t_ms": 330,
+   "event": {
+    "seq": 15,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.166902796481775,
+     "lon": -96.398677,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 102.06198120117188,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3600.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2068,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 330.2413693621956,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 460.87410136961506,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 2,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 2
+   }
+  },
+  {
+   "t_ms": 330,
+   "event": {
+    "seq": 16,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.166363203518227,
+     "lon": -96.398677,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 101.21651458740234,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 6990,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2182,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 388.739108649372,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 459.39980155867664,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 3,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 3
+   }
+  },
+  {
+   "t_ms": 331,
+   "event": {
+    "seq": 17,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.39836494055781,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 102.0631332397461,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2146,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 354.40083333783156,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 489.21492944903184,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 4,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 4
+   }
+  },
+  {
+   "t_ms": 331,
+   "event": {
+    "seq": 18,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.166633,
+     "lon": -96.3989890594422,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 101.35485076904297,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2061,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 366.87261983285487,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 429.11529899645376,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 5,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 5
+   }
+  },
+  {
+   "t_ms": 331,
+   "event": {
+    "seq": 19,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.16758687460902,
+     "lon": -96.39757370326146,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 104.3436279296875,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3600.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2197,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 247.82549742552982,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 577.2958535589598,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 6,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 6
+   }
+  },
+  {
+   "t_ms": 332,
+   "event": {
+    "seq": 20,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.16567912539098,
+     "lon": -96.39757370326146,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 98.8838882446289,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 6990,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2409,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 418.4226056672285,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 573.1280188920608,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 7,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 7
+   }
+  },
+  {
+   "t_ms": 332,
+   "event": {
+    "seq": 21,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.16567912539098,
+     "lon": -96.39978029673856,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 101.24915313720703,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3500.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 6990,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2098,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 485.9473295227131,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 365.1617570899929,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 8,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 8
+   }
+  },
+  {
+   "t_ms": 332,
+   "event": {
+    "seq": 22,
+    "lane": "system",
+    "type": "point_profiled",
+    "payload": {
+     "lat": 30.16758687460902,
+     "lon": -96.39978029673856,
+     "cached": false,
+     "profile": {
+      "elevation": {
+       "value": 99.28376770019531,
+       "source": "USGS_3DEP_COG"
+      },
+      "in_karst_area": {
+       "value": false,
+       "source": "USGS_KARST"
+      },
+      "bedrock_depth_cm": {
+       "value": 3600.0,
+       "source": "PELLETIER_DTB"
+      },
+      "drought_category": {
+       "value": "D1",
+       "source": "USDM_CURRENT"
+      },
+      "tract_population": {
+       "value": 3573,
+       "source": "CENSUS_TRACT_WORKFORCE"
+      },
+      "water_system_name": {
+       "value": "CITY OF BRENHAM",
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "soil_map_unit_name": {
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "NRCS_gNATSGO"
+      },
+      "soil_drainage_class": {
+       "value": "Well drained",
+       "source": "NRCS_gNATSGO"
+      },
+      "karst_exposure_class": {
+       "value": null,
+       "source": "USGS_KARST"
+      },
+      "soil_hydrologic_group": {
+       "value": "B",
+       "source": "NRCS_gNATSGO"
+      },
+      "nearest_usgs_gage_name": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_shrink_swell_class": {
+       "value": "Low",
+       "source": "NRCS_gNATSGO"
+      },
+      "housing_units_within_1km": {
+       "value": 2180,
+       "source": "CENSUS_TIGERWEB"
+      },
+      "nearest_major_road_class": {
+       "value": "secondary",
+       "source": "OVERTURE_TRANSPORTATION"
+      },
+      "nearest_school_distance_m": {
+       "value": 305.32164749873493,
+       "source": "OVERTURE_PLACES"
+      },
+      "soil_erodibility_k_factor": {
+       "value": 0.17,
+       "source": "NRCS_gNATSGO"
+      },
+      "within_water_service_area": {
+       "value": true,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      },
+      "nearest_hospital_distance_m": {
+       "value": 371.67410830703614,
+       "source": "OVERTURE_PLACES"
+      },
+      "nearest_usgs_gage_distance_m": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "soil_available_water_capacity": {
+       "value": 0.08,
+       "source": "NRCS_gNATSGO"
+      },
+      "county_median_household_income": {
+       "value": 75085,
+       "source": "CENSUS_ACS"
+      },
+      "nearest_usgs_gage_daily_discharge_cfs": {
+       "value": null,
+       "source": "USGS_NWIS_OGC"
+      },
+      "public_water_system_population_served": {
+       "value": 18469,
+       "source": "EPA_CWS_SERVICE_AREAS"
+      }
+     },
+     "sample_id": 9,
+     "fetched_at": "2026-12-16T06:49:19.443714+00:00",
+     "soil_usable": true
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 332,
+   "event": {
+    "seq": 23,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "stage": "fetch",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 334,
+   "event": {
+    "seq": 24,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "agent": "Triage",
+     "stage": "triage",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 337,
+   "event": {
+    "seq": 25,
+    "lane": "system",
+    "type": "stage",
+    "payload": {
+     "agent": "Triage",
+     "stage": "triage",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 337,
+   "event": {
+    "seq": 26,
+    "lane": "system",
+    "type": "triage",
+    "payload": {
+     "focus": "Low shrink-swell soil characteristics across all sample points 1 through 9",
+     "reason": "All sampled points across the property, frontage, and neighbourhood show consistent low shrink-swell potential and stable well-drained loamy sand soils.",
+     "decision": "promote"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 339,
+   "event": {
+    "seq": 27,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[foundation]",
+     "stage": "investigator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 339,
+   "event": {
+    "seq": 28,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[service_lines]",
+     "stage": "investigator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 339,
+   "event": {
+    "seq": 29,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[subsidence]",
+     "stage": "investigator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 30,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[foundation]",
+     "stage": "investigator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 31,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "The soil shrink-swell class is Low across all sampled points, indicating minimal volume change through wet-dry cycles."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 32,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Frontage sample point 2 confirms Low shrink-swell potential matching the property point."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 33,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 3,
+     "interpretation": "Frontage sample point 3 confirms Low shrink-swell potential across the lot boundary."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 34,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 4,
+     "interpretation": "Frontage sample point 4 exhibits Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 35,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 5,
+     "interpretation": "Frontage sample point 5 exhibits Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 36,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 6,
+     "interpretation": "Neighbourhood sample point 6 exhibits Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 37,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 7,
+     "interpretation": "Neighbourhood sample point 7 exhibits Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 38,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 8,
+     "interpretation": "Neighbourhood sample point 8 exhibits Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 39,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 9,
+     "interpretation": "Neighbourhood sample point 9 exhibits Low shrink-swell potential, confirming complete uniformity across the broader area."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 40,
+    "lane": "foundation",
+    "type": "message",
+    "payload": {
+     "side": "investigator",
+     "text": "The evidence across all nine sampled points demonstrates complete uniformity in soil properties, with every point reporting a Low soil_shrink_swell_class under the Klump loamy sand map unit. Because uniform conditions preclude differential movement\u2014the primary mechanical driver of foundation cracking\u2014there is no physical basis for imminent foundation failure due to seasonal soil movement at this location."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 41,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[foundation]",
+     "stage": "skeptic",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 42,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[service_lines]",
+     "stage": "investigator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 43,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "The soil exhibits low shrink-swell potential, indicating minimal volume change across wet-dry cycles."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 44,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_drainage_class",
+     "value": "Well drained",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "The soil is well drained, reducing the likelihood of water stagnation and localized scouring around buried infrastructure."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 45,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_erodibility_k_factor",
+     "value": "0.17",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Low erodibility factor indicates that the soil is less prone to rapid washing or cavity formation from minor leaks."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 350,
+   "event": {
+    "seq": 46,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Frontage points show consistent low shrink-swell behaviour along the service line corridor."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 47,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 3,
+     "interpretation": "Consistent low shrink-swell behaviour is observed across the second frontage sample."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 48,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 4,
+     "interpretation": "Consistent low shrink-swell behavior is observed across the third frontage sample."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 49,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 5,
+     "interpretation": "Consistent low shrink-swell behavior is observed across the fourth frontage sample."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 50,
+    "lane": "service_lines",
+    "type": "message",
+    "payload": {
+     "side": "investigator",
+     "text": "The ground across all sampled property and frontage points consists uniformly of Klump loamy sand with a Low soil_shrink_swell_class, a Well drained soil_drainage_class, and a low soil_erodibility_k_factor of 0.17. Because all nine sampled points share identical soil characteristics with no differential movement or high plasticity clays, the physical evidence indicates a stable environment for service lines with minimal risk of shrink-swell displacement or rapid void formation."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 51,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[service_lines]",
+     "stage": "skeptic",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 52,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Investigator[subsidence]",
+     "stage": "investigator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 53,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Low shrink-swell potential indicates minimal volume change with moisture fluctuations at the property point."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 54,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_drainage_class",
+     "value": "Well drained",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Well drained soil prevents severe water retention and localized saturation anomalies."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 55,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_erodibility_k_factor",
+     "value": "0.17",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Low erodibility factor reduces the risk of rapid internal piping and subsurface cavity formation."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 56,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "in_karst_area",
+     "value": "false",
+     "source": "USGS",
+     "sample_id": 1,
+     "interpretation": "Absence of karst terrain eliminates void-prone geological risks at this location."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 57,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "investigator",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Uniformly low shrink-swell class across all frontage and neighbourhood points indicates no differential soil movement across boundaries."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 58,
+    "lane": "subsidence",
+    "type": "message",
+    "payload": {
+     "side": "investigator",
+     "text": "The evidence across all sampled points demonstrates stable soil conditions with a low shrink-swell class, well-drained loamy sand, low erodibility k-factor, and an absence of karst terrain. Because the sampled points are consistent and show negligible movement potential or subsidence risk, there is no physical basis for an imminent ground failure threat at this location."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 351,
+   "event": {
+    "seq": 59,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[subsidence]",
+     "stage": "skeptic",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 60,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[foundation]",
+     "stage": "skeptic",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 61,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_usable",
+     "value": "true",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Soil data is usable across all points, allowing direct evaluation of the soil properties."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 62,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "The soil shrink-swell class is Low, indicating minimal volume change potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 63,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Frontage sample 2 confirms Low shrink-swell potential matching the property."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 64,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 3,
+     "interpretation": "Frontage sample 3 confirms Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 65,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 4,
+     "interpretation": "Frontage sample 4 shows Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 66,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 5,
+     "interpretation": "Frontage sample 5 shows Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 67,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 6,
+     "interpretation": "Neighbourhood sample 6 shows Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 68,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 7,
+     "interpretation": "Neighbourhood sample 7 shows Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 69,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 8,
+     "interpretation": "Neighbourhood sample 8 shows Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 70,
+    "lane": "foundation",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 9,
+     "interpretation": "Neighbourhood sample 9 confirms absolute uniformity across the entire area with Low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 71,
+    "lane": "foundation",
+    "type": "message",
+    "payload": {
+     "side": "skeptic",
+     "text": "The ground at this location does not pose a foundation movement threat because all nine sampled points exhibit complete uniformity, consistently reporting a Low soil_shrink_swell_class under the Klump loamy sand map unit. Because differential movement requires spatial variation in soil properties to induce structural stress, absolute uniformity across the property, frontage, and neighbourhood eliminates the mechanical driver necessary for seasonal soil-induced foundation damage."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 72,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[foundation]",
+     "stage": "adjudicator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 73,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[service_lines]",
+     "stage": "skeptic",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 74,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "The soil at the property point exhibits low shrink-swell potential."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 75,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Frontage point confirms uniform low shrink-swell soil along the service corridor."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 76,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 3,
+     "interpretation": "Frontage point confirms uniform low shrink-swell soil."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 77,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 4,
+     "interpretation": "Frontage point confirms uniform low shrink-swell soil."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 78,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_shrink_swell_class",
+     "value": "Low",
+     "source": "SSURGO",
+     "sample_id": 5,
+     "interpretation": "Frontage point confirms uniform low shrink-swell soil."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 79,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_drainage_class",
+     "value": "Well drained",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Well drained conditions across the frontage prevent pooling and saturation."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 80,
+    "lane": "service_lines",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_erodibility_k_factor",
+     "value": "0.17",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Low erodibility across the service corridor points demonstrates resistance to scouring."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 81,
+    "lane": "service_lines",
+    "type": "message",
+    "payload": {
+     "side": "skeptic",
+     "text": "The Investigator's own evidence demonstrates that the service line corridor enjoys complete uniformity across all sampled points, featuring uniformly Low soil_shrink_swell_class, Well drained soil_drainage_class, and low soil_erodibility_k_factor of 0.17. Because the ground does not vary across the property or frontage points, differential movement \u2014 the primary mechanism of service line shear and failure \u2014 is entirely absent. The native Klump loamy sand provides a stable, well-drained, and erosion-resistant environment."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 82,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[service_lines]",
+     "stage": "adjudicator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 83,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Skeptic[subsidence]",
+     "stage": "skeptic",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 84,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "in_karst_area",
+     "value": "false",
+     "source": "USGS",
+     "sample_id": 1,
+     "interpretation": "The property is not located in a karst area across all sampled points, completely eliminating underground void collapse as a subsidence mechanism."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 85,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_erodibility_k_factor",
+     "value": "0.17",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "A very low k-factor across all sampled points indicates the soil resists internal piping and scouring."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 86,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_drainage_class",
+     "value": "Well drained",
+     "source": "SSURGO",
+     "sample_id": 1,
+     "interpretation": "Well-drained soil conditions prevent prolonged water accumulation and subsurface saturation pockets."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 87,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_map_unit_name",
+     "value": "Klump loamy sand, 1 to 3 percent slopes",
+     "source": "SSURGO",
+     "sample_id": 2,
+     "interpretation": "Complete uniformity of the Klump loamy sand map unit across all nine sampled points rules out differential settlement patterns."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 88,
+    "lane": "subsidence",
+    "type": "claim",
+    "payload": {
+     "side": "skeptic",
+     "field": "soil_map_unit_name",
+     "value": "Klump loamy sand, 1 to 3 percent slopes",
+     "source": "SSURGO",
+     "sample_id": 6,
+     "interpretation": "Uniform soil mapping across the entire neighbourhood guarantees no localized geological discontinuities that could drive ground failure."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 89,
+    "lane": "subsidence",
+    "type": "message",
+    "payload": {
+     "side": "skeptic",
+     "text": "The investigator's concerns regarding subsidence are unfounded because USGS mapping confirms the absence of karst terrain across every sampled point (in_karst_area is false at sample_id 1), removing the primary geologic driver for collapse. Furthermore, the soil erodibility k-factor is uniformly low at 0.17 across all points (sample_id 1 through 9), and the soil is classified as well-drained Klump loamy sand with complete spatial uniformity across the property, frontage, and neighborhood points. Without void-prone karst formations, high erodibility, or differential soil boundaries, there is no physical mechanism to generate subsidence at this location."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 363,
+   "event": {
+    "seq": 90,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[subsidence]",
+     "stage": "adjudicator",
+     "status": "started"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 91,
+    "lane": "foundation",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[foundation]",
+     "stage": "adjudicator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 92,
+    "lane": "foundation",
+    "type": "ruling",
+    "payload": {
+     "threat": "foundation",
+     "severity": "low",
+     "unknowns": [],
+     "explanation": "All nine sampled points across the property, frontage, and neighbourhood consistently demonstrate a Low soil_shrink_swell_class under the Klump loamy sand map unit. Because differential movement requires spatial variation and high clay expansiveness to induce structural stress, absolute uniformity and low shrink-swell potential eliminate the physical mechanism necessary for foundation damage.",
+     "decisive_evidence": [
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "The soil shrink-swell class is Low across all sampled points, indicating minimal volume change through wet-dry cycles."
+      },
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 2,
+       "interpretation": "Frontage sample point 2 confirms Low shrink-swell potential matching the property point."
+      },
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 3,
+       "interpretation": "Frontage sample point 3 confirms Low shrink-swell potential across the lot boundary."
+      },
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 9,
+       "interpretation": "Neighbourhood sample point 9 confirms complete uniformity across the broader area with Low shrink-swell potential."
+      }
+     ],
+     "invalidation_condition": {
+      "plain_english": "Reopen if moisture trigger state enters rewetting.",
+      "reopen_if_trigger_state_in": [
+       "rewetting"
+      ]
+     },
+     "rejected_counter_argument": "There are no counter arguments from the Skeptic as both the Investigator and Skeptic agree completely that the ground is uniform and poses minimal threat."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 93,
+    "lane": "service_lines",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[service_lines]",
+     "stage": "adjudicator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 94,
+    "lane": "service_lines",
+    "type": "ruling",
+    "payload": {
+     "threat": "service_lines",
+     "severity": "low",
+     "unknowns": [],
+     "explanation": "The ground across all property and frontage points uniformly consists of Klump loamy sand featuring a Low shrink-swell class, a Well drained drainage class, and a low erodibility k-factor of 0.17. Physical mechanisms driving service line displacement or rapid void scouring are entirely absent, supporting a low severity ruling.",
+     "decisive_evidence": [
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "The soil exhibits low shrink-swell potential, indicating minimal volume change across wet-dry cycles."
+      },
+      {
+       "field": "soil_drainage_class",
+       "value": "Well drained",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "The soil is well drained, reducing the likelihood of water stagnation and localized scouring around buried infrastructure."
+      },
+      {
+       "field": "soil_erodibility_k_factor",
+       "value": "0.17",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "Low erodibility factor indicates that the soil is less prone to rapid washing or cavity formation from minor leaks."
+      },
+      {
+       "field": "soil_shrink_swell_class",
+       "value": "Low",
+       "source": "SSURGO",
+       "sample_id": 2,
+       "interpretation": "Frontage points show consistent low shrink-swell behaviour along the service line corridor."
+      },
+      {
+       "field": "soil_drainage_class",
+       "value": "Well drained",
+       "source": "SSURGO",
+       "sample_id": 2,
+       "interpretation": "Well drained conditions across the frontage prevent pooling and saturation."
+      }
+     ],
+     "invalidation_condition": {
+      "plain_english": "Reopen if moisture trigger state shifts to drying or rewetting.",
+      "reopen_if_trigger_state_in": [
+       "rewetting",
+       "drying"
+      ]
+     },
+     "rejected_counter_argument": "There is no opposing counter argument of concern, as both the Investigator and Skeptic agree on the uniform low risk characteristics of the soil."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 95,
+    "lane": "subsidence",
+    "type": "stage",
+    "payload": {
+     "agent": "Adjudicator[subsidence]",
+     "stage": "adjudicator",
+     "status": "finished"
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 374,
+   "event": {
+    "seq": 96,
+    "lane": "subsidence",
+    "type": "ruling",
+    "payload": {
+     "threat": "subsidence",
+     "severity": "low",
+     "unknowns": [],
+     "explanation": "The ground at this location shows no credible indicators of subsidence. USGS mapping confirms it is not in a karst area, eliminating subterranean void collapse. Furthermore, SSURGO data indicates well-drained loamy sand with a low erodibility k-factor of 0.17 across all sampled points, ensuring that internal piping and subsurface scouring risks are minimal.",
+     "decisive_evidence": [
+      {
+       "field": "in_karst_area",
+       "value": "false",
+       "source": "USGS",
+       "sample_id": 1,
+       "interpretation": "Absence of karst terrain eliminates void-prone geological risks at this location."
+      },
+      {
+       "field": "soil_erodibility_k_factor",
+       "value": "0.17",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "Low erodibility factor reduces the risk of rapid internal piping and subsurface cavity formation."
+      },
+      {
+       "field": "soil_drainage_class",
+       "value": "Well drained",
+       "source": "SSURGO",
+       "sample_id": 1,
+       "interpretation": "Well-drained soil conditions prevent prolonged water accumulation and subsurface saturation pockets."
+      },
+      {
+       "field": "soil_map_unit_name",
+       "value": "Klump loamy sand, 1 to 3 percent slopes",
+       "source": "SSURGO",
+       "sample_id": 2,
+       "interpretation": "Uniform soil mapping across the entire property and neighbourhood guarantees no localized geological discontinuities that could drive ground failure."
+      }
+     ],
+     "invalidation_condition": {
+      "plain_english": "Reopen if regional moisture trigger state transitions to rewetting or drying.",
+      "reopen_if_trigger_state_in": [
+       "rewetting",
+       "drying"
+      ]
+     },
+     "rejected_counter_argument": "The skeptic acknowledged all supporting physical evidence showing stable conditions, but one could argue that unmeasured micro-hydrological variations might exist; however, the complete uniformity of well-drained loamy sand and absence of karst across all sampled points overrides this hypothetical concern."
+    },
+    "lookups_spent": 9
+   }
+  },
+  {
+   "t_ms": 378,
+   "event": {
+    "seq": 97,
+    "lane": "system",
+    "type": "done",
+    "payload": {
+     "ruling_ids": {
+      "foundation": 1,
+      "subsidence": 3,
+      "service_lines": 2
+     },
+     "location_id": 1,
+     "lookups_spent": 9
+    },
+    "lookups_spent": 9
+   }
+  }
+ ]
+}

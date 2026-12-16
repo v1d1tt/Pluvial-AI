@@ -47,6 +47,7 @@ NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org/search"
 
 from pluvial.api.analyze_routes import router as analyze_router  # noqa: E402
 from pluvial.api.chat_routes import router as chat_router  # noqa: E402
+from pluvial.api.runs_routes import router as runs_router  # noqa: E402
 
 FRONTEND_ORIGIN = "http://localhost:3000"
 
@@ -74,6 +75,7 @@ app.add_middleware(
 
 app.include_router(analyze_router)
 app.include_router(chat_router)
+app.include_router(runs_router)
 
 
 @app.get("/healthz")
