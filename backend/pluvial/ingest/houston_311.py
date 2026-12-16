@@ -8,7 +8,9 @@ different column set and are out of scope (documented in the design spec).
 """
 from __future__ import annotations
 
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import duckdb
 
@@ -30,6 +32,29 @@ WATER_CASE_TYPES = [
     "Drainage System Violation",
     "Poor Drainage",
 ]
+
+# The extract's "Created Date Local" and "Closed Date" are Houston wall-clock
+# times with no offset. They are tagged with this zone when they leave
+# DuckDB, so Postgres stores the right instant whatever the machine's zone.
+HOUSTON_TZ = ZoneInfo("America/Chicago")
+
+
+def houston_date(ts: str | datetime | None) -> str | None:
+    """The Houston calendar day of an instant: what a daily series (NOAA
+    rain, USDM) means by "that day"."""
+    if ts is None:
+        return None
+    dt = datetime.fromisoformat(str(ts))
+    if dt.tzinfo is None:
+        return dt.date().isoformat()  # already Houston wall-clock
+    return dt.astimezone(HOUSTON_TZ).date().isoformat()
+
+
+def houston_midnight(day: str | date) -> datetime:
+    """'2026-07-15' as 00:00 in Houston (aware)."""
+    d = date.fromisoformat(str(day)[:10])
+    return datetime(d.year, d.month, d.day, tzinfo=HOUSTON_TZ)
+
 
 RAW_TABLE = "raw_complaints"
 CLEAN_TABLE = "complaints"

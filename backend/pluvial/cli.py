@@ -1,4 +1,5 @@
 import asyncio
+import csv
 import json
 import os
 from pathlib import Path
@@ -100,40 +101,35 @@ def sync_complaints(duckdb_path: Path = DEFAULT_DUCKDB, batch_size: int = 5000) 
     as unprofiled stubs) from the DuckDB warehouse into the Postgres memory
     store, so agents/backtest/reawaken can query them. Never touches a
     segment's Mireye profile if one is already cached."""
+    from pluvial.ingest.rebuild import sync_duckdb_to_postgres
+
     dal.init_db()
     duck = duckdb.connect(str(duckdb_path))
     duck.execute("INSTALL spatial"); duck.execute("LOAD spatial")
+    sync_duckdb_to_postgres(duck, batch_size=batch_size, log=typer.echo)
 
-    seg_rows = duck.execute(
-        """
-        SELECT segment_id, name, highway_class,
-               (ST_YMin(geom) + ST_YMax(geom)) / 2 AS lat,
-               (ST_XMin(geom) + ST_XMax(geom)) / 2 AS lon
-        FROM street_segments
-        """
-    ).fetchall()
-    with dal.connect() as con:
-        for i in range(0, len(seg_rows), batch_size):
-            dal.upsert_segment_stubs_bulk(con, seg_rows[i : i + batch_size])
-    typer.echo(f"synced {len(seg_rows)} street segment stubs")
 
-    complaint_rows = duck.execute(
-        """
-        SELECT case_number, segment_id, incident_case_type, title, status,
-               latitude, longitude, CAST(created_at AS VARCHAR), CAST(closed_at AS VARCHAR)
-        FROM complaints
-        """
-    ).fetchall()
-    with dal.connect() as con:
-        for i in range(0, len(complaint_rows), batch_size):
-            dal.upsert_complaints_bulk(con, complaint_rows[i : i + batch_size])
-    typer.echo(f"synced {len(complaint_rows)} complaints")
+@app.command()
+def rebuild_data(
+    data_dir: Path = DEFAULT_DATA_DIR,
+    years: str = typer.Option("2026", help="Comma-separated 311 extract years, e.g. 2024,2026"),
+) -> None:
+    """Rebuild the free Houston data from scratch: download the 311 extracts
+    (about 300 MB a year) and the Texas OSM file (about 730 MB), parse, snap,
+    copy into Postgres, sync NOAA rain and USDM drought, print row counts.
+    Spends no Mireye lookups and no model calls."""
+    from pluvial.ingest.rebuild import rebuild
+
+    rebuild(data_dir, tuple(int(y) for y in years.split(",")), log=typer.echo)
 
 
 @app.command()
 def sync_moisture(lookback_days: int = 120) -> None:
-    """Pull NOAA NCEI daily precipitation and the current USDM class into memory."""
-    n = moisture_sync.sync(lookback_days)
+    """Pull NOAA NCEI daily precipitation and the weekly USDM class (Harris
+    County) into memory."""
+    from pluvial.ingest.usdm import HARRIS_COUNTY_FIPS
+
+    n = moisture_sync.sync(lookback_days, usdm_fips=HARRIS_COUNTY_FIPS)
     typer.echo(f"synced {n} days of moisture history")
 
 
@@ -237,77 +233,123 @@ def reawaken(
     typer.echo(f"reawakened {len(new_ids)} verdicts: {new_ids}")
 
 
-@app.command()
-def backtest(
-    frozen_at: str = typer.Option(..., help="ISO date/time: only complaints on/before this are fed to the cascade"),
-    label_window_days: int = 30,
-    run_budget_ceiling: int = 200,
-    max_cases: int | None = None,
-    ablation: str = typer.Option(None, help="None, 'no_moisture', or 'no_memory' (design spec §8)"),
-    mode: str = typer.Option(
-        "triage",
-        help="'triage' scores the 311 cascade as shipped originally; 'address' feeds the same "
-             "cases only their ground physics and scores the service_lines ruling. The gap "
-             "between them is what complaint evidence contributes.",
-    ),
-    account_label: str = "shard-1",
-    rescore: Path = typer.Option(
-        None,
-        help="Path to a prior backtest JSON; re-runs that run's exact cases instead of "
-             "the first --max-cases. Use this to compare two runs like for like.",
-    ),
-) -> None:
-    """Phase 5: backtest the cascade against frozen historical complaints,
-    scoring precision/recall against the escalation/recurrence proxy label."""
-    from pluvial.eval.backtest import run_backtest
+BACKTEST_FROZEN_AT = "2026-07-15"  # the hackathon's freeze date
+REPORT_DATA_DIR = Path("../docs/report/data")
 
-    only_cases = None
-    if rescore:
-        prior = json.loads(rescore.read_text())
-        only_cases = [c for r in prior["results"] for c in r["case_numbers"]]
-        typer.echo(f"re-scoring {len(only_cases)} cases pinned from {rescore}")
 
+BACKTEST_CASE_LIST = REPORT_DATA_DIR / "backtest_cases_2026-07-15.txt"
+
+
+def _backtest_cases(con, frozen_at: str, n_cases: int, seed: int, lookback_days: int, label_window_days: int):
+    """The committed case list when it exists (the published run's exact
+    cases), else a fresh seeded sample."""
+    from pluvial.eval.backtest import pinned_cases, read_case_list, sample_cases
+
+    if BACKTEST_CASE_LIST.exists() and frozen_at == BACKTEST_FROZEN_AT:
+        return pinned_cases(con, read_case_list(BACKTEST_CASE_LIST), label_window_days, ESCALATION_CASE_TYPES)
+    return sample_cases(
+        con, frozen_at, n_cases, seed, lookback_days, label_window_days, ESCALATION_CASE_TYPES,
+    )
+
+
+def _mireye_account(label: str = "shard-1") -> MireyeAccount:
     key = os.environ.get("MIREYE_API_KEY_1")
     if not key:
         typer.echo("MIREYE_API_KEY_1 not set", err=True)
         raise typer.Exit(1)
-    account = MireyeAccount(label=account_label, api_key=key)
+    return MireyeAccount(label=label, api_key=key)
 
-    if mode not in ("triage", "address"):
-        raise typer.BadParameter("mode must be 'triage' or 'address'")
-    if mode == "address" and ablation:
-        raise typer.BadParameter("ablations are defined against the triage cascade only")
+
+@app.command()
+def profile_backtest_cases(
+    frozen_at: str = BACKTEST_FROZEN_AT,
+    n_cases: int = 50,
+    seed: int = 7,
+    lookback_days: int = 30,
+    label_window_days: int = 30,
+    confirm: bool = typer.Option(False, help="Actually use the lookups. Without it this prints the count and a free quote."),
+) -> None:
+    """Fetch the Mireye profile of each backtest case's street segment (one
+    lookup per segment not cached yet). The backtest itself then runs
+    cache-only."""
+    from pluvial.mireye.client import MireyeClient
+    from pluvial.mireye.fields import ALL_FIELDS
+    from pluvial.mireye.lookups import LookupLedger
 
     with dal.connect() as con:
-        if mode == "address":
-            from pluvial.eval.address_backtest import run_address_backtest
+        cases = _backtest_cases(con, frozen_at, n_cases, seed, lookback_days, label_window_days)
+        segs = []
+        for c in cases:
+            seg = dal.get_segment(con, c.segment_id)
+            if not (seg and seg.get("profile")):
+                segs.append((c.segment_id, seg["centroid_lat"], seg["centroid_lon"], seg.get("name"), seg.get("highway_class")))
+    summary = LookupLedger().summary()
+    typer.echo(f"{len(cases)} cases, {len(segs)} segments need a lookup; "
+               f"{summary['used']} used this month, {summary['left']} left")
+    if not segs:
+        return
+    account = _mireye_account()
+    if not confirm:
+        with MireyeClient(account) as client:
+            quote = client.quote(ALL_FIELDS, locations=min(len(segs), 25))  # the quote takes at most 25
+        typer.echo(f"free quote: {quote.get('price_per_location_usd')} USD per location, {len(segs)} locations "
+                   "(the quote does not count free lookups). Re-run with --confirm to fetch.")
+        return
+    run_profiling_shard(account, segs, monthly_ceiling=len(segs), batch_size=25)
 
-            result = asyncio.run(run_address_backtest(
-                con, account, frozen_at, label_window_days, ESCALATION_CASE_TYPES,
-                max_cases=max_cases, only_cases=only_cases,
-            ))
-        else:
+
+@app.command()
+def backtest(
+    frozen_at: str = typer.Option(BACKTEST_FROZEN_AT, help="Cases come from the lookback days up to this date"),
+    n_cases: int = 50,
+    seed: int = 7,
+    lookback_days: int = 30,
+    label_window_days: int = 30,
+    run_budget_ceiling: int = typer.Option(0, help="0 = cache only: no Mireye lookup during the run"),
+    ablation: str = typer.Option(None, help="None, 'no_moisture', or 'no_memory' (design spec §8)"),
+    out_dir: Path = REPORT_DATA_DIR,
+    publish: bool = typer.Option(True, help="Write the verdicts to the board after the run"),
+) -> None:
+    """Backtest the 311 cascade on a seeded sample of complaints, each judged
+    as of its own time, scored against the escalation/repeat label in the
+    30 days after it. Resumable: finished cases are kept in a checkpoint
+    file, so a run stopped by the model's daily limit continues where it
+    stopped."""
+    from pluvial import llm
+    from pluvial.eval.backtest import DailyLimitReached, publish_verdicts, run_backtest, write_outputs
+
+    account = _mireye_account()
+    tag = ablation or "full"
+    stem = f"backtest_{tag}_{frozen_at}"
+    checkpoint = DEFAULT_DATA_DIR / f"{stem}.checkpoint.jsonl"
+    with dal.connect() as con:
+        cases = _backtest_cases(con, frozen_at, n_cases, seed, lookback_days, label_window_days)
+        missing = [c.segment_id for c in cases if not (dal.get_segment(con, c.segment_id) or {}).get("profile")]
+        if missing and run_budget_ceiling == 0:
+            typer.echo(f"{len(missing)} case segments have no Mireye profile; run profile-backtest-cases first", err=True)
+            raise typer.Exit(1)
+        try:
             result = asyncio.run(run_backtest(
-                con, account, frozen_at, label_window_days, ESCALATION_CASE_TYPES,
-                run_budget_ceiling, max_cases=max_cases, ablation=ablation,
-                only_cases=only_cases,
+                con, account, cases, run_budget_ceiling, ablation=ablation,
+                checkpoint=checkpoint, log=typer.echo,
             ))
-
+        except DailyLimitReached as e:
+            typer.echo(f"stopped: {e}\nFinished cases are saved in {checkpoint}; run the same command again later.", err=True)
+            raise typer.Exit(2)
+        config = {
+            "frozen_at": frozen_at, "n_cases": n_cases, "seed": seed, "lookback_days": lookback_days,
+            "label_window_days": label_window_days, "escalation_case_types": ESCALATION_CASE_TYPES,
+            "ablation": ablation, "model_triage": llm.model_for("triage"),
+            "model_reasoning": llm.model_for("reasoning"), "llm_base_url": os.environ.get("LLM_BASE_URL"),
+            "data": "Houston 311 2026 YTD extract, OSM Geofabrik Texas, NOAA NCEI, USDM, Mireye",
+        }
+        json_path, csv_path = write_outputs(result, config, out_dir, stem)
+        if publish and not ablation:
+            n = publish_verdicts(con, result["results"], agent_version=f"backtest-{frozen_at}")
+            typer.echo(f"published {n} verdicts to the board")
     summary = {k: v for k, v in result.items() if k != "results"}
     typer.echo(json.dumps(summary, indent=2))
-
-    # A re-score reads its case list from a prior run's file, so it must never
-    # write back over that file: doing so destroys the very baseline it is
-    # being compared against, and these results are expensive to reproduce.
-    tag = "address" if mode == "address" else (ablation or "full")
-    stem = f"backtest_{tag}_{frozen_at.replace(':', '-')}"
-    if rescore:
-        stem = f"backtest_rescore_{tag}_{frozen_at.replace(':', '-')}"
-    out_path = DEFAULT_DATA_DIR / f"{stem}.json"
-    if rescore and out_path.resolve() == rescore.resolve():
-        raise typer.BadParameter("refusing to overwrite the --rescore baseline")
-    out_path.write_text(json.dumps(result, indent=2, default=str))
-    typer.echo(f"full per-case results (including failures) written to {out_path}")
+    typer.echo(f"wrote {json_path} and {csv_path}")
 
 
 @app.command()
@@ -386,8 +428,8 @@ def repair_backtest(
 def negative_control(
     sample_size: int = 200,
     run_full: bool = False,
-    profile_limit: int = 25,
-    lookup_ceiling: int = 1000,
+    profile_limit: int = 10,
+    lookup_ceiling: int = 10,
     account_label: str = "shard-1",
 ) -> None:
     """Phase 5 (design spec §8). Default: sanity-check the premise without
@@ -411,26 +453,38 @@ def negative_control(
 
     from pluvial.eval.negative_control import profile_nyc_sample, run_negative_control
 
-    key = os.environ.get("MIREYE_API_KEY_1")
-    if not key:
-        typer.echo("MIREYE_API_KEY_1 not set", err=True)
-        raise typer.Exit(1)
-    account = MireyeAccount(label=account_label, api_key=key)
+    account = _mireye_account(account_label)
 
-    subset = sample[:profile_limit]
-    profiled = profile_nyc_sample(account, subset, lookup_ceiling)
-    typer.echo(f"profiled {len(profiled)} NYC points through Mireye")
+    # The profiles are saved before any model call, so a failed cascade never
+    # makes us pay for the same NYC points twice.
+    profiles_path = DEFAULT_DATA_DIR / "nyc_profiles.json"
+    if profiles_path.exists():
+        profiled = json.loads(profiles_path.read_text())
+        typer.echo(f"reusing {len(profiled)} saved NYC profiles from {profiles_path}")
+    else:
+        subset = sample[:profile_limit]
+        profiled = profile_nyc_sample(account, subset, lookup_ceiling)
+        profiles_path.write_text(json.dumps(profiled, indent=2, default=str))
+        typer.echo(f"profiled {len(profiled)} NYC points through Mireye")
 
     usable_rate = expected_soil_usable_rate([p["profile"] for p in profiled])
-    typer.echo(f"soil-usable rate: {usable_rate:.0%} (Houston bulk sample: ~14%)")
+    typer.echo(f"soil-usable rate: {usable_rate:.0%}")
 
     with dal.connect() as con:
         guidance_version = dal.latest_guidance_version(con)
         result = asyncio.run(run_negative_control(con, account, profiled, guidance_version))
 
     typer.echo(json.dumps({k: v for k, v in result.items() if k != "results"}, indent=2))
-    out_path = DEFAULT_DATA_DIR / "negative_control_nyc.json"
-    out_path.write_text(json.dumps(result, indent=2, default=str))
+    REPORT_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = REPORT_DATA_DIR / "negative_control_nyc.json"
+    out_path.write_text(json.dumps(result, indent=2, default=str) + "\n")
+    with (REPORT_DATA_DIR / "negative_control_nyc.csv").open("w", newline="") as f:
+        cols = ["unique_key", "soil_usable", "disposition", "false_soil_claim",
+                "soil_claim_vetoed", "verdict_soil_cited", "gate_failure", "error"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        for r in result["results"]:
+            w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in cols})
     typer.echo(f"full per-case results written to {out_path}")
 
 

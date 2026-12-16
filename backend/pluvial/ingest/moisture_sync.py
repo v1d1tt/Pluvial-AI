@@ -15,31 +15,43 @@ def sync(
     lat: float | None = None,
     lon: float | None = None,
     init: bool = True,
+    usdm_fips: str | None = None,
 ) -> int:
     """Pull one station's series into moisture_history under region_key=station.
 
     lat/lon are only used for the USDM point query; they default to the
     Houston representative point, which is right for the original study area
     and wrong for anywhere else, so address mode passes the real coordinate.
+
+    usdm_fips: give a county and every day gets the USDM class of its own
+    week (the backtest needs past days as they were). Without it only the
+    latest day gets a class: today's map.
     """
     end = date.today()
     start = end - timedelta(days=lookback_days)
     raw = ncei.fetch_daily(start, end, station=station)
     series = ncei.compute_series(raw, station=station)
-    current_dm = (
-        usdm.current_usdm_class(lat, lon) if lat is not None and lon is not None
-        else usdm.current_usdm_class()
-    )
+    weeks = usdm.county_weekly_classes(usdm_fips, start, end) if usdm_fips else None
+    current_dm = None
+    if weeks is None:
+        current_dm = (
+            usdm.current_usdm_class(lat, lon) if lat is not None and lon is not None
+            else usdm.current_usdm_class()
+        )
 
     if init:
         dal.init_db()
     with dal.connect() as con:
         for i, day in enumerate(series):
             is_latest = i == len(series) - 1
+            if weeks is not None:
+                dm = usdm.class_on(weeks, date.fromisoformat(str(day["date"])))
+            else:
+                dm = current_dm if is_latest else None
             dal.upsert_moisture_day(
                 con, day["date"], day["station_id"], day["precip_mm"], day["tmax_c"],
                 day["antecedent_30d_mm"], day["antecedent_60d_mm"], day["antecedent_90d_mm"],
-                day["trigger_state"], current_dm if is_latest else None,
+                day["trigger_state"], dm,
                 region_key=station,
             )
     return len(series)

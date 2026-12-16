@@ -10,8 +10,7 @@ Texas extract removes that live dependency entirely — the weekly Calibrator
 never needs fresh street geometry (roads don't move), so a local extract is
 strictly better here, not just a workaround.
 
-Download once (not automated — a 715MB state-wide file shouldn't be an
-unattended side effect of running a CLI command):
+`rebuild-data` downloads it (about 730 MB) and says so; by hand:
     curl -sL -o data/raw/osm/texas-latest.osm.pbf \\
       https://download.geofabrik.de/north-america/us/texas-latest.osm.pbf
 """

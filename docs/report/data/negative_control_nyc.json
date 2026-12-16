@@ -1,0 +1,109 @@
+{
+  "n": 10,
+  "n_errors": 0,
+  "n_soil_usable": 0,
+  "n_false_soil_claims": 0,
+  "n_gate_failures": 0,
+  "results": [
+    {
+      "segment_id": -1000000,
+      "unique_key": "71472617",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000001,
+      "unique_key": "71468253",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000002,
+      "unique_key": "71468254",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000003,
+      "unique_key": "71451093",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000004,
+      "unique_key": "71451097",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000005,
+      "unique_key": "71457584",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000006,
+      "unique_key": "71442471",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000007,
+      "unique_key": "71448525",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000008,
+      "unique_key": "71440987",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    },
+    {
+      "segment_id": -1000009,
+      "unique_key": "71440993",
+      "soil_usable": false,
+      "disposition": "discarded_at_triage",
+      "false_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "gate_failure": false
+    }
+  ]
+}

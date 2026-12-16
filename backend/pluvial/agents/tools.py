@@ -8,6 +8,7 @@ import json
 from agents import RunContextWrapper, function_tool
 
 from pluvial.agents.context import CascadeContext
+from pluvial.ingest.houston_311 import houston_date
 from pluvial.memory import dal
 
 
@@ -29,7 +30,7 @@ def dossier_lookup(wrapper: RunContextWrapper[CascadeContext], segment_id: int) 
     it tells you what has already been decided about this ground."""
     ctx = wrapper.context
     seg = dal.get_segment(ctx.con, segment_id)
-    verdicts = dal.recent_verdicts(ctx.con, segment_id, limit=10)
+    verdicts = dal.recent_verdicts(ctx.con, segment_id, limit=10, as_of=ctx.frozen_at)
     return json.dumps({
         "segment": seg,
         "prior_verdicts": verdicts,
@@ -42,7 +43,7 @@ def neighbourhood_complaints(wrapper: RunContextWrapper[CascadeContext], segment
     N days. Use this to check for clustering (multiple independent reports)
     and for innocent explanations (e.g. a hydrant-flush complaint nearby)."""
     ctx = wrapper.context
-    rows = dal.neighbourhood_complaints(ctx.con, segment_id, days=days)
+    rows = dal.neighbourhood_complaints(ctx.con, segment_id, days=days, as_of=ctx.frozen_at)
     return json.dumps(rows, default=str)
 
 
@@ -53,7 +54,9 @@ def moisture_history(wrapper: RunContextWrapper[CascadeContext], as_of_date: str
     USDM drought corroborator. This is city-wide, not per-segment — it
     tells you WHEN the ground is moving, soil tells you WHERE it moves a lot."""
     ctx = wrapper.context
-    state = dal.current_trigger_state(ctx.con, as_of=as_of_date or ctx.frozen_at)
+    # The series is by Houston calendar day; a backtest case's own time is
+    # turned into its Houston date, not compared in the machine's zone.
+    state = dal.current_trigger_state(ctx.con, as_of=as_of_date or houston_date(ctx.frozen_at))
     return json.dumps(state, default=str)
 
 
@@ -68,7 +71,7 @@ def precedent_search(
     symptom class, and how they turned out. Use to ground a claim in
     precedent rather than first-principles reasoning alone."""
     ctx = wrapper.context
-    rows = dal.precedent_search(ctx.con, shrink_swell_class, trigger_state, symptom_class)
+    rows = dal.precedent_search(ctx.con, shrink_swell_class, trigger_state, symptom_class, as_of=ctx.frozen_at)
     return json.dumps(rows, default=str)
 
 

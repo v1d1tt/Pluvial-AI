@@ -29,6 +29,8 @@ yarn-error.log*
 
 # Data (raw downloads, generated DBs — large and regenerable, see README)
 data/
+# The backtest results the R report reads are committed.
+!docs/report/data/
 *.db
 *.db-journal
 *.duckdb
