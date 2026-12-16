@@ -1,0 +1,239 @@
+---
+title: "Pluvial-AI backtest: Gemini against the hackathon gpt-4o run"
+format:
+  gfm:
+    fig-width: 7
+    fig-height: 3.6
+    fig-dpi: 110
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+run_stem <- "backtest_full_2026-07-15"
+cases_all <- read.csv(file.path("data", paste0(run_stem, ".csv")), stringsAsFactors = FALSE)
+cfg_rows <- read.csv(file.path("data", paste0(run_stem, "_config.csv")), stringsAsFactors = FALSE)
+cfg <- setNames(cfg_rows$value, cfg_rows$key)
+
+as_flag <- function(x) !is.na(x) & toupper(as.character(x)) == "TRUE"
+# An empty column reads back as NA, and nzchar(NA) is TRUE, so test both.
+has_error <- function(x) !is.na(x) & nzchar(as.character(x))
+errors <- cases_all[has_error(cases_all$error), ]
+cases <- cases_all[!has_error(cases_all$error), ]
+cases$flagged <- as_flag(cases$flagged)
+cases$positive <- cases$label == "confirmed_failure"
+cases$soil_usable <- as_flag(cases$soil_usable)
+
+tp <- sum(cases$flagged & cases$positive)
+fp <- sum(cases$flagged & !cases$positive)
+fn <- sum(!cases$flagged & cases$positive)
+tn <- sum(!cases$flagged & !cases$positive)
+n <- nrow(cases)
+
+# Clopper-Pearson exact 95% interval: right for small n, never outside [0, 1].
+ci <- function(x, m) if (m == 0) c(NA, NA) else binom.test(x, m)$conf.int[1:2]
+pct <- function(x, digits = 1) ifelse(is.na(x), "n/a", sprintf(paste0("%.", digits, "f%%"), 100 * x))
+fmt_ci <- function(x, m) { b <- ci(x, m); sprintf("%s (95%% CI %s to %s)", pct(x / m), pct(b[1]), pct(b[2])) }
+
+# The hackathon run (docs/eval-report-2026-08-24.md): gpt-4o, n = 50.
+old <- list(tp = 11, fp = 3, fn = 25, tn = 11)
+```
+
+## Summary
+
+```{r}
+#| label: headline
+prevalence <- mean(cases$positive)
+```
+
+The cascade ran on `r n` Houston 311 complaints with
+`r cfg[["model_reasoning"]]`. Precision is `r fmt_ci(tp, tp + fp)` and
+recall is `r fmt_ci(tp, tp + fn)`. The hackathon run with gpt-4o had
+78.6% precision and 30.6% recall on its own 50 cases. `r nrow(errors)`
+case(s) failed with an error and are left out of the scores.
+
+**Read this first: the two runs are not the same test.** The model, the
+data date, the case sample and one rule changed:
+
+| | Hackathon (Aug 2026) | This run |
+|---|---|---|
+| Model | gpt-4o (OpenAI, paid) | `r cfg[["model_reasoning"]]` (Google AI Studio free tier) |
+| Cases | 50 oldest complaints of the 2022-2026 corpus, on the 990 bulk-profiled segments | `r n` complaints sampled at random (seed `r cfg[["seed"]]`) from the `r cfg[["lookback_days"]]` days before `r cfg[["frozen_at"]]`, one per street segment; the list is pinned in `data/backtest_cases_2026-07-15.txt` |
+| 311 data | 2022 to Aug 2026 extracts | 2026 extract, downloaded Dec 2026 |
+| Time rule | every tool saw data up to the run day | each case sees only data up to its own complaint time |
+| Memory | prior verdicts from earlier runs | empty: no prior verdicts or calibration |
+
+The time rule matters most. In the hackathon code the
+`neighbourhood_complaints` tool counted back from *today*, not from the
+complaint, so a case could see the very repeat complaints its label is
+built from. That makes the old recall and precision look better than a
+fair test would. This run fixes it (`dal.neighbourhood_complaints(as_of=...)`).
+
+## Confusion matrix
+
+```{r}
+#| label: confusion
+knitr::kable(matrix(c(tp, fp, fn, tn), nrow = 2, byrow = TRUE,
+                    dimnames = list(c("Flagged", "Not flagged"),
+                                    c("Real escalation", "No escalation"))))
+```
+
+A case counts as a real escalation (the label) when, within 30 days after
+the complaint, the same street segment gets a Major Water Leak or Water
+Main Valve case, or any other complaint. The label is never shown to the
+agents.
+
+## Precision and recall with intervals
+
+```{r}
+#| label: metrics
+f1 <- function(d) {
+  tp <- sum(d$flagged & d$positive); fp <- sum(d$flagged & !d$positive); fn <- sum(!d$flagged & d$positive)
+  if (2 * tp + fp + fn == 0) NA else 2 * tp / (2 * tp + fp + fn)
+}
+set.seed(2026)
+boot <- replicate(2000, f1(cases[sample(n, n, replace = TRUE), ]))
+f1_ci <- quantile(boot, c(0.025, 0.975), na.rm = TRUE)
+
+rows <- data.frame(
+  Metric = c("Precision", "Recall", "Prevalence (share of real escalations)"),
+  `This run` = c(fmt_ci(tp, tp + fp), fmt_ci(tp, tp + fn), fmt_ci(sum(cases$positive), n)),
+  Hackathon = c(fmt_ci(old$tp, old$tp + old$fp), fmt_ci(old$tp, old$tp + old$fn),
+                fmt_ci(old$tp + old$fn, 50)),
+  check.names = FALSE
+)
+knitr::kable(rows)
+```
+
+F1 is `r sprintf("%.2f", f1(cases))` (bootstrap 95% CI
+`r sprintf("%.2f", f1_ci[1])` to `r sprintf("%.2f", f1_ci[2])`, 2,000
+resamples).
+
+```{r}
+#| label: fig-intervals
+#| fig-cap: "Point estimates with exact 95% intervals. Wide bars mean small samples."
+est <- rbind(
+  c(tp / (tp + fp), ci(tp, tp + fp)), c(old$tp / 14, ci(old$tp, 14)),
+  c(tp / (tp + fn), ci(tp, tp + fn)), c(old$tp / 36, ci(old$tp, 36))
+)
+labels <- c("Precision, this run", "Precision, hackathon", "Recall, this run", "Recall, hackathon")
+par(mar = c(4, 11, 1, 1))
+y <- rev(seq_along(labels))
+plot(est[, 1], y, xlim = c(0, 1), yaxt = "n", pch = 19, xlab = "share", ylab = "",
+     col = rep(c("#1f6f8b", "#99a3a4"), 2))
+arrows(est[, 2], y, est[, 3], y, angle = 90, code = 3, length = 0.04, col = rep(c("#1f6f8b", "#99a3a4"), 2))
+axis(2, at = y, labels = labels, las = 1)
+abline(v = mean(cases$positive), lty = 3)
+```
+
+The dotted line is the prevalence: the precision of flagging every case.
+
+## Is a flag better than chance?
+
+```{r}
+#| label: chance
+p_chance <- if (tp + fp > 0) binom.test(tp, tp + fp, p = prevalence, alternative = "greater")$p.value else NA
+```
+
+If the cascade flagged cases at random, its precision would equal the
+prevalence, `r pct(prevalence)`. A one-sided exact binomial test of
+`r tp` hits in `r tp + fp` flags against that rate gives
+p = `r ifelse(is.na(p_chance), "n/a", sprintf("%.3f", p_chance))`.
+`r ifelse(!is.na(p_chance) && p_chance < 0.05, "The flags carry real signal at the 5% level.", "At this sample size the flags are not clearly better than chance.")`
+
+## Did anything change from the hackathon?
+
+```{r}
+#| label: compare
+fisher_p <- function(a_hit, a_miss, b_hit, b_miss) fisher.test(matrix(c(a_hit, a_miss, b_hit, b_miss), 2))$p.value
+p_prec <- if (tp + fp > 0) fisher_p(tp, fp, old$tp, old$fp) else NA
+p_rec <- fisher_p(tp, fn, old$tp, old$fn)
+```
+
+Fisher's exact test on each 2x2 table (this run against the hackathon):
+precision p = `r ifelse(is.na(p_prec), "n/a", sprintf("%.3f", p_prec))`,
+recall p = `r sprintf("%.3f", p_rec)`. With about 50 cases a side, only a
+large gap would show up as significant. Since the cases, the data and the
+time rule also changed, a difference cannot be put on the model alone.
+
+## The soil honesty gate
+
+The Skeptic must veto any soil argument on ground where SSURGO has no soil
+answer (`soil_usable` false, mostly "Urban land"). A gate failure is a
+final ruling that still cites a soil field there.
+
+```{r}
+#| label: gate
+unusable <- cases[!cases$soil_usable, ]
+inv_claims <- sum(as_flag(unusable$investigator_soil_claim))
+vetoes <- sum(as_flag(unusable$soil_claim_vetoed))
+fails <- sum(as_flag(unusable$verdict_soil_cited))
+
+nyc_path <- file.path("data", "negative_control_nyc.csv")
+nyc <- if (file.exists(nyc_path)) read.csv(nyc_path, stringsAsFactors = FALSE) else NULL
+if (!is.null(nyc)) nyc <- nyc[!has_error(nyc$error), ]
+
+gate <- data.frame(
+  Set = c("Houston, soil not usable", "NYC negative control"),
+  Cases = c(nrow(unusable), if (is.null(nyc)) NA else nrow(nyc)),
+  `Investigator argued soil` = c(inv_claims, if (is.null(nyc)) NA else sum(as_flag(nyc$false_soil_claim))),
+  `Skeptic vetoed` = c(vetoes, if (is.null(nyc)) NA else sum(as_flag(nyc$soil_claim_vetoed))),
+  `Gate failures` = c(fails, if (is.null(nyc)) NA else sum(as_flag(nyc$gate_failure))),
+  check.names = FALSE
+)
+knitr::kable(gate)
+nyc_fail <- if (is.null(nyc)) NA else sum(as_flag(nyc$gate_failure))
+nyc_n <- if (is.null(nyc)) 0 else nrow(nyc)
+```
+
+`r if (nyc_n > 0) sprintf("On NYC the gate failed in %d of %d cases; the exact 95%% upper bound on the failure rate is %s. %d of %d NYC points had usable soil (Houston sample: %d of %d).", nyc_fail, nyc_n, pct(ci(nyc_fail, nyc_n)[2]), sum(as_flag(nyc$soil_usable)), nyc_n, sum(cases$soil_usable), n) else "The NYC negative control has not run yet."`
+The hackathon run reported 0 false soil claims in 10 NYC cases.
+
+## Error analysis
+
+```{r}
+#| label: errors-by
+cases$outcome <- ifelse(cases$flagged & cases$positive, "TP",
+                 ifelse(cases$flagged, "FP", ifelse(cases$positive, "FN", "TN")))
+by_triage <- table(Triage = cases$triage, Outcome = cases$outcome)
+knitr::kable(as.data.frame.matrix(by_triage), caption = "Outcome by triage decision")
+```
+
+```{r}
+#| label: errors-reason
+pos <- cases[cases$positive, ]
+by_reason <- aggregate(flagged ~ label_reason, data = pos, FUN = function(x) sprintf("%d of %d", sum(x), length(x)))
+names(by_reason) <- c("Why the label is positive", "Flagged")
+knitr::kable(by_reason, caption = "Recall by kind of escalation")
+```
+
+```{r}
+#| label: errors-type
+by_type <- table(`Case type` = cases$case_type, Outcome = cases$outcome)
+knitr::kable(as.data.frame.matrix(by_type), caption = "Outcome by 311 case type")
+```
+
+```{r}
+#| label: monitor-sensitivity
+wide <- cases$disposition %in% c("dispatch", "inspect", "monitor")
+tp_w <- sum(wide & cases$positive); fp_w <- sum(wide & !cases$positive); fn_w <- sum(!wide & cases$positive)
+by_disp <- table(Disposition = cases$disposition, Label = ifelse(cases$positive, "escalated", "did not"))
+knitr::kable(as.data.frame.matrix(by_disp), caption = "Every disposition against the label")
+```
+
+Missed escalations (FN) that Triage discarded never reached the
+Investigator, so the first place to look for recall is the Triage rule.
+
+The hackathon counted only `dispatch` and `inspect` as a flag; this run
+keeps that rule. If `monitor` also counted, precision would be
+`r fmt_ci(tp_w, tp_w + fp_w)` and recall `r fmt_ci(tp_w, tp_w + fn_w)`.
+
+## Method
+
+- Data: `r cfg[["data"]]`. Rebuilt with `uv run python -m pluvial.cli rebuild-data`.
+- Cases: `uv run python -m pluvial.cli backtest` (defaults: `r cfg[["n_cases"]]` cases, seed `r cfg[["seed"]]`, frozen at `r cfg[["frozen_at"]]`, label window `r cfg[["label_window_days"]]` days). Each case's Mireye profile was fetched once (`profile-backtest-cases`); the run itself is cache-only.
+- Models: triage `r cfg[["model_triage"]]`, reasoning `r cfg[["model_reasoning"]]`.
+- Statistics in R (base `stats` only): Clopper-Pearson exact intervals, a one-sided exact binomial test against the prevalence, Fisher's exact test against the hackathon counts, and a percentile bootstrap for F1.
+- Per-case results: [`data/`](data/). Rendered with Quarto from [`backtest.qmd`](backtest.qmd).

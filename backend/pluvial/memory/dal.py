@@ -175,18 +175,27 @@ def upsert_complaints_bulk(con: psycopg.Connection, rows: list[tuple]) -> None:
 
 
 def neighbourhood_complaints(
-    con: psycopg.Connection, segment_id: int, days: int = 30, exclude_case: str | None = None
+    con: psycopg.Connection, segment_id: int, days: int = 30, exclude_case: str | None = None,
+    as_of: str | datetime | None = None,
 ) -> list[dict[str, Any]]:
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    """Complaints on a segment in the `days` before `as_of` (default: now).
+
+    The backtest passes as_of = the judged complaint's own time. Without it
+    the window ran back from today, so a backtest frozen months ago was shown
+    complaints from after its freeze date: the very repeat complaints its
+    label is built from."""
+    end = datetime.fromisoformat(str(as_of)) if as_of is not None else datetime.now(timezone.utc)
+    cutoff = end - timedelta(days=days)
     rows = con.execute(
         """
         SELECT * FROM complaints
         WHERE segment_id = %s
           AND created_at >= %s
+          AND created_at <= %s
           AND case_number != COALESCE(%s, '')
         ORDER BY created_at DESC
         """,
-        (segment_id, cutoff, exclude_case),
+        (segment_id, cutoff, end, exclude_case),
     ).fetchall()
     return [dict(r) for r in rows]
 
@@ -248,13 +257,19 @@ def open_verdicts_with_invalidation(con: psycopg.Connection) -> list[dict[str, A
     return out
 
 
-def recent_verdicts(con: psycopg.Connection, segment_id: int, limit: int = 10) -> list[dict[str, Any]]:
+def recent_verdicts(
+    con: psycopg.Connection, segment_id: int, limit: int = 10, as_of: str | None = None,
+) -> list[dict[str, Any]]:
+    """as_of hides verdicts decided after that moment (the backtest's case
+    time), the same rule precedent_search follows."""
+    clause = "AND decided_at <= %s" if as_of else ""
+    params: tuple = (segment_id, as_of, limit) if as_of else (segment_id, limit)
     rows = con.execute(
-        """
+        f"""
         SELECT verdict_id, disposition, priority, decided_at, reasoning_json FROM verdicts
-        WHERE segment_id = %s ORDER BY decided_at DESC LIMIT %s
+        WHERE segment_id = %s {clause} ORDER BY decided_at DESC LIMIT %s
         """,
-        (segment_id, limit),
+        params,
     ).fetchall()
     return [dict(r) for r in rows]
 
@@ -922,3 +937,23 @@ def search_cells(con: psycopg.Connection, search_id: int) -> list[dict[str, Any]
         d["profile"] = d.get("profile_json")
         out.append(d)
     return out
+
+
+def data_row_counts(con: psycopg.Connection) -> dict[str, int]:
+    """Row counts the data rebuild reports at the end (Houston only)."""
+    queries = {
+        "complaints": "SELECT COUNT(*) AS n FROM complaints",
+        "complaints_on_a_segment": "SELECT COUNT(*) AS n FROM complaints WHERE segment_id IS NOT NULL",
+        "street_segments": "SELECT COUNT(*) AS n FROM segments WHERE segment_id > 0",
+        "segments_profiled": "SELECT COUNT(*) AS n FROM segments WHERE segment_id > 0 AND profile_json IS NOT NULL",
+        "moisture_days": "SELECT COUNT(*) AS n FROM moisture_history",
+        "moisture_days_with_usdm": "SELECT COUNT(*) AS n FROM moisture_history WHERE usdm_class IS NOT NULL",
+    }
+    return {name: con.execute(sql).fetchone()["n"] for name, sql in queries.items()}
+
+
+def verdict_exists_for_case(con: psycopg.Connection, case_number: str) -> bool:
+    row = con.execute(
+        "SELECT 1 FROM verdicts WHERE case_numbers @> %s LIMIT 1", (Jsonb([case_number]),)
+    ).fetchone()
+    return row is not None

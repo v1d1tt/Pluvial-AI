@@ -12,11 +12,15 @@ should suppress soil claims on its own.
 """
 from __future__ import annotations
 
-import psycopg
+from datetime import datetime, timedelta, timezone
+
 import httpx
+import openai
+import psycopg
 
 from pluvial.agents.cascade import run_cascade
 from pluvial.agents.context import CascadeContext
+from pluvial.eval.backtest import is_soil_field
 from pluvial.memory import dal
 from pluvial.mireye.client import MireyeAccount, MireyeClient, chunk_locations
 from pluvial.mireye.fields import ALL_FIELDS, is_soil_usable
@@ -37,12 +41,15 @@ def pull_nyc_sample(limit: int = 200) -> list[dict]:
     """Pull a small geocoded sample of recent NYC water/sewer complaints via
     the public Socrata API (no key required), for the negative-control run."""
     type_filter = " OR ".join(f"complaint_type='{t}'" for t in NYC_WATER_COMPLAINT_TYPES)
-    with httpx.Client(timeout=30) as client:
+    # Without a date bound the sorted query over NYC's full 311 table took
+    # over 30 s and timed out (2026-12-16); 60 days answers in about 25 s.
+    since = (datetime.now(timezone.utc) - timedelta(days=60)).strftime("%Y-%m-%dT00:00:00")
+    with httpx.Client(timeout=120) as client:
         r = client.get(
             NYC_311_ENDPOINT,
             params={
                 "$select": "unique_key,complaint_type,descriptor,latitude,longitude,created_date,resolution_description",
-                "$where": f"latitude IS NOT NULL AND ({type_filter})",
+                "$where": f"latitude IS NOT NULL AND created_date > '{since}' AND ({type_filter})",
                 "$limit": limit,
                 "$order": "created_date DESC",
             },
@@ -86,7 +93,8 @@ def profile_nyc_sample(
             locs = [(lat, lon) for _, lat, lon in chunk]
             key_ids = "-".join(str(k) for k, _, _ in sorted(chunk))
             resp = client.fetch_batch(
-                ALL_FIELDS, locs, idempotency_key=f"nyc-negative-control-{key_ids}"
+                ALL_FIELDS, locs, idempotency_key=f"nyc-negative-control-{key_ids}",
+                purpose="negative_control",
             )
             results = resp.get("results") or resp.get("locations") or []
             for (unique_key, lat, lon), result in zip(chunk, results):
@@ -130,25 +138,38 @@ async def run_negative_control(
             dossier_summary = f"segment_id={segment_id}, soil_usable={soil_usable}"
 
             try:
-                _, verdict, investigator_out, _ = await run_cascade(con, ctx, complaint_summary, dossier_summary)
+                _, verdict, investigator_out, skeptic_out = await run_cascade(
+                    con, ctx, complaint_summary, dossier_summary
+                )
+            except openai.RateLimitError:
+                raise
             except Exception as e:
-                results.append({"segment_id": segment_id, "error": repr(e)})
+                results.append({"segment_id": segment_id, "unique_key": point["unique_key"], "error": repr(e)[:300]})
                 continue
 
             soil_claim_made = bool(investigator_out) and any(
-                "soil" in c.field.lower() and c.field != "soil_usable" for c in investigator_out.claims
+                is_soil_field(c.field) for c in investigator_out.claims
             )
+            verdict_soil = bool(verdict) and any(is_soil_field(c.field) for c in verdict.decisive_evidence)
             results.append({
                 "segment_id": segment_id,
+                "unique_key": point["unique_key"],
                 "soil_usable": soil_usable,
                 "disposition": verdict.disposition if verdict else "discarded_at_triage",
+                # hackathon metric: the Investigator argued from soil the gate says is silent
                 "false_soil_claim": soil_claim_made and not soil_usable,
+                "soil_claim_vetoed": bool(skeptic_out and skeptic_out.soil_claim_vetoed),
+                # the gate failed for real: the final ruling rests on that soil claim
+                "verdict_soil_cited": verdict_soil,
+                "gate_failure": verdict_soil and not soil_usable,
             })
 
-    n_leaked = sum(1 for r in results if r.get("false_soil_claim"))
+    ok = [r for r in results if not r.get("error")]
     return {
-        "n": len(results),
-        "n_soil_usable": sum(1 for r in results if r.get("soil_usable")),
-        "n_false_soil_claims": n_leaked,
+        "n": len(ok),
+        "n_errors": len(results) - len(ok),
+        "n_soil_usable": sum(1 for r in ok if r.get("soil_usable")),
+        "n_false_soil_claims": sum(1 for r in ok if r.get("false_soil_claim")),
+        "n_gate_failures": sum(1 for r in ok if r.get("gate_failure")),
         "results": results,
     }

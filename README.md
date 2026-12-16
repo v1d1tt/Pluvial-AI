@@ -205,44 +205,42 @@ uv run pluvial analyze-address "100 W Alamo St, Brenham, TX" --confirm   # fetch
 One address uses up to 9 lookups (points still in the cache use none), so
 450 lookups is about 50 new addresses a month.
 
-## Running the Houston evaluation pipeline
+## Houston backtest and R report
 
-This is only needed to reproduce the backtest and the dispatcher board.
-Address mode does not depend on any of it.
+The reasoning is measured against real Houston 311 complaints: did the
+cascade flag the complaints that escalated (a major leak or valve case, or
+another complaint on the same street) in the next 30 days?
+
+**Results:** [docs/report/backtest.md](docs/report/backtest.md), an R +
+Quarto report with exact confidence intervals, a test against chance, the
+comparison with the hackathon's gpt-4o run, the soil honesty gate (with an
+NYC negative control) and error analysis. CI renders it again from the
+committed results and fails if it differs.
+
+To rebuild it (only needed for the backtest and the `/board` pages;
+address mode does not use any of it):
 
 ```bash
 cd backend
 
-# 1. Parse Houston 311 extracts (data/raw/houston_311/*.txt) into DuckDB
-uv run python -m pluvial.cli ingest-311
+# 1. Free data from scratch: Houston 311 2026 extract (~300 MB), Geofabrik
+#    Texas OSM (~730 MB), NOAA NCEI rain, USDM drought. Prints row counts.
+uv run python -m pluvial.cli rebuild-data
 
-# 2. Snap complaints to OSM street segments — needs a local Geofabrik Texas
-#    PBF extract (the live Overpass API proved too unreliable for a scripted
-#    multi-tile job — see "Current status" below). One-time download:
-#    curl -sL -o data/raw/osm/texas-latest.osm.pbf \
-#      https://download.geofabrik.de/north-america/us/texas-latest.osm.pbf
-uv run python -m pluvial.cli snap-streets
+# 2. One Mireye profile per backtest case (50 lookups). Prints a free quote;
+#    add --confirm to spend.
+uv run python -m pluvial.cli profile-backtest-cases
 
-# 3. Pull NOAA moisture history + current drought class (free, no key needed)
-uv run python -m pluvial.cli sync-moisture
+# 3. The backtest on Gemini (resumable: run it again after a daily limit)
+#    and the NYC negative control (10 lookups).
+uv run python -m pluvial.cli backtest
+uv run python -m pluvial.cli negative-control --run-full
 
-# 4. Copy parsed 311 complaints + street segments from DuckDB into the
-#    Postgres memory store (agents/backtest/reawaken query this, not DuckDB)
-uv run python -m pluvial.cli sync-complaints
-
-# 5. Bulk-profile the study area through Mireye (one lookup per segment, inside the monthly limit)
-uv run python -m pluvial.cli profile-study-area
-
-# 6. Serve the API
-uv run python -m pluvial.cli serve
+# 4. The report (needs R and Quarto: brew install r; brew install --cask quarto)
+cd .. && quarto render docs/report/backtest.qmd
 ```
 
-```bash
-cd frontend
-npm run dev
-```
-
-Weekly maintenance (design spec §5.1, Phase 6 — the standing-watch heartbeat):
+Weekly maintenance for the board (design spec §5.1):
 
 ```bash
 uv run python -m pluvial.cli calibrate    # outcome harvest, precision metrics, guidance diff
