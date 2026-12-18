@@ -10,7 +10,7 @@ import { formatDate, formatDuration } from "@/components/SavedRunList";
 import { chatConfirmPath, chatPath, fetchAnalysis, getRun, PlanError, planAnalysis, runPath } from "@/lib/address-api";
 import { Threat, THREATS } from "@/lib/address-types";
 import { AnalysisState, initialState, reduce, StoredAnalysis } from "@/lib/analysis-state";
-import { ReplayPlayer, SavedRun, SPEEDS } from "@/lib/replay";
+import { paceForReading, ReplayPlayer, SavedRun, SPEEDS } from "@/lib/replay";
 import { streamEvents } from "@/lib/stream";
 
 /* Every one of these has actually been run, and the note says what came
@@ -31,11 +31,10 @@ const EXAMPLES = [
 
 function LookupCounter({ spent, needed }: { spent: number; needed: number | null }) {
   return (
-    <div className="data flex items-baseline gap-1.5 text-[12px]">
-      <span className="text-bone-faint">lookups</span>
-      <span className="text-[15px] text-moisture tabular-nums">{spent}</span>
-      {needed !== null && <span className="text-bone-faint">/ {needed} needed</span>}
-    </div>
+    <p className="flex items-baseline gap-1.5 text-[13px] text-bone-dim">
+      <span className="data text-[15px] text-moisture tabular-nums">{spent}</span>
+      {needed !== null ? <span>of {needed} lookups used</span> : <span>lookups used</span>}
+    </p>
   );
 }
 
@@ -47,6 +46,7 @@ function ReplayBar({
   playing,
   ended,
   cursorMs,
+  durationMs,
   speed,
   onPlayPause,
   onRestart,
@@ -56,6 +56,7 @@ function ReplayBar({
   playing: boolean;
   ended: boolean;
   cursorMs: number;
+  durationMs: number;
   speed: number;
   onPlayPause: () => void;
   onRestart: () => void;
@@ -76,11 +77,14 @@ function ReplayBar({
     <div className="border-b border-ground-700 bg-ground-900/95 px-5 py-4 sm:px-8">
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="eyebrow">
-            saved run · {formatDate(run.started_at)} · {run.model}
-            {run.status !== "done" && <span className="text-clay-light"> · {run.status}</span>}
+          <p className="text-[15px] text-bone">{run.label || run.query_text}</p>
+          <p className="mt-1 text-[13px] text-bone-dim">
+            Saved run, recorded {formatDate(run.started_at)} with {run.model}
+            {run.status !== "done" && <span className="text-clay-light"> ({run.status})</span>}.
+            {durationMs > run.duration_ms && (
+              <> The live run took {(run.duration_ms / 1000).toFixed(1)} s; this replay is slowed down so you can follow it.</>
+            )}
           </p>
-          <p className="mt-1 text-[15px] text-bone">{run.label || run.query_text}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onPlayPause} className={button}>
@@ -103,7 +107,7 @@ function ReplayBar({
             ))}
           </div>
           <span className="data tabular-nums text-[12px] text-bone-faint">
-            {formatDuration(Math.min(cursorMs, run.duration_ms))} / {formatDuration(run.duration_ms)}
+            {formatDuration(Math.min(cursorMs, durationMs))} / {formatDuration(durationMs)}
           </span>
           <button type="button" onClick={exportRun} className={button}>
             Export JSON
@@ -119,6 +123,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
   const [savedRun, setSavedRun] = useState<SavedRun | null>(null);
   const [replay, setReplay] = useState({ playing: false, ended: false, cursorMs: 0, speed: 1 });
   const player = useRef<ReplayPlayer | null>(null);
+  const [pacedMs, setPacedMs] = useState(0);
   const [address, setAddress] = useState("");
   const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
@@ -294,10 +299,12 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
       try {
         const run = await getRun(runId);
         if (cancelled) return;
+        const events = paceForReading(run.events);
         setSavedRun(run);
+        setPacedMs(events.length ? events[events.length - 1].t_ms : 0);
         const sync = () =>
           setReplay((r) => ({ ...r, playing: p.playing, ended: p.ended }));
-        const p = new ReplayPlayer(run.events, {
+        const p = new ReplayPlayer(events, {
           onStart: () => {
             setSelected(null);
             dispatch(run.plan ? { kind: "plan", plan: run.plan } : { kind: "reset" });
@@ -396,6 +403,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
           playing={replay.playing}
           ended={replay.ended}
           cursorMs={replay.cursorMs}
+          durationMs={pacedMs}
           speed={replay.speed}
           onPlayPause={replayControls.playPause}
           onRestart={replayControls.restart}
@@ -421,7 +429,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Any US address — street, city, state"
+            placeholder="Any US address, with street, city and state"
             autoComplete="street-address"
             className="flex-1 rounded border border-ground-700 bg-ground-850 px-4 py-3 text-[15px] text-bone placeholder:text-bone-faint transition-colors duration-200 focus:border-moisture focus:outline-none"
           />
@@ -435,7 +443,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
         </form>
 
         <div className="mx-auto mt-2.5 flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="eyebrow">try</span>
+          <span className="text-[13px] text-bone-faint">Try</span>
           {EXAMPLES.map((ex) => (
             <button
               key={ex.value}
@@ -462,11 +470,11 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             <div>
               <p className="text-[13.5px] text-bone">{plan.label}</p>
               <p className="data mt-0.5 text-[12px] text-bone-faint">
-                {plan.n_points} points × {plan.n_fields} fields ·{" "}
+                {plan.n_points} points, {plan.n_fields} fields each.{" "}
                 <span className="text-clay-light">
                   {plan.lookups_needed} lookups ({plan.lookups_left} of {plan.lookups_limit} left this month)
-                </span>{" "}
-                · moisture from{" "}
+                </span>
+                . Moisture from{" "}
                 {plan.station.name} ({(plan.station.distance_m / 1000).toFixed(1)} km away)
               </p>
             </div>
@@ -495,15 +503,15 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             cellBounds={state.cellBounds}
           />
 
-          <div className="pointer-events-none absolute left-3 top-3 rounded border border-ground-700 bg-ground-900/88 px-3 py-2 backdrop-blur-sm">
+          <div className="pointer-events-none absolute left-3 top-3 rounded border border-ground-700 bg-ground-900/95 px-3 py-2">
             {state.restored ? (
-              <p className="eyebrow">restored from memory</p>
+              <p className="text-[13px] text-bone-dim">Restored from the saved analysis</p>
             ) : (
               <LookupCounter spent={state.lookupsSpent} needed={plan?.lookups_needed ?? null} />
             )}
             {state.samples.length > 0 && (
-              <p className="data mt-1 text-[11px] text-bone-faint">
-                {fetched}/{state.samples.length} points fetched · {usable} with soil data
+              <p className="mt-1 text-[12px] text-bone-dim">
+                {fetched} of {state.samples.length} points fetched, {usable} with soil data
               </p>
             )}
           </div>
@@ -516,40 +524,40 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
 
           {!plan && (
             <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center px-5">
-              <p className="max-w-md rounded border border-ground-700 bg-ground-900/88 px-4 py-3 text-center text-[13px] leading-snug text-bone-dim backdrop-blur-sm">
-                Type an address. Nine points get planned around it and quoted before anything is
-                spent — the ground is fetched only when you say so.
+              <p className="max-w-md rounded border border-ground-700 bg-ground-900/95 px-4 py-3 text-center text-[13px] leading-snug text-bone-dim">
+                Type an address. Nine points are planned around it and priced first. The ground
+                is fetched only when you say so.
               </p>
             </div>
           )}
         </div>
 
         {/* ── lanes column ──────────────────────────────────────────── */}
-        <div className="flex flex-col gap-3 border-t border-ground-700 p-3 lg:border-l lg:border-t-0">
-          {state.triage && (
-            <div className="rounded-lg border border-ground-700 bg-ground-850 px-3.5 py-2.5">
-              <p className="eyebrow">triage · {state.triage.decision}</p>
-              <p className="mt-1 text-[12.5px] leading-snug text-bone-dim">{state.triage.reason}</p>
-            </div>
-          )}
-
-          {state.systemLog.length > 0 && !state.triage && (
-            <div className="rounded-lg border border-ground-700 bg-ground-850 px-3.5 py-2.5">
-              <p className="data text-[12px] text-bone-dim">
-                {state.systemLog[state.systemLog.length - 1].text}
+        <div className="flex flex-col border-t border-ground-700 lg:border-l lg:border-t-0">
+          <div className="px-5 py-4" aria-live="polite">
+            {state.triage ? (
+              <>
+                <p className="text-[14px] font-medium text-bone">Triage: {state.triage.decision}</p>
+                <p className="mt-1 text-[13.5px] leading-snug text-bone-dim">{state.triage.reason}</p>
+              </>
+            ) : state.systemLog.length > 0 ? (
+              <p className="text-[13.5px] text-bone-dim">{state.systemLog[state.systemLog.length - 1].text}</p>
+            ) : (
+              <p className="text-[13.5px] text-bone-faint">
+                Three arguments run here, one per threat: an investigator builds the case, a
+                skeptic tests it, and an adjudicator rules.
               </p>
-            </div>
-          )}
+            )}
+          </div>
 
           {state.error && (
-            <div className="rounded-lg border border-oxide/50 bg-oxide/10 px-3.5 py-2.5 text-[13px] text-oxide-bright">
+            <p role="alert" className="border-t border-oxide/50 bg-oxide/10 px-5 py-3 text-[13.5px] text-oxide-bright">
               {state.error}
-            </div>
+            </p>
           )}
 
-          {/* Agent lanes — expanded lane gets flex-[3], others get flex-1.
-              All lanes remain visible; only the proportional size changes. */}
-          <div className="flex flex-col gap-3" style={{ minHeight: "calc(100dvh - 280px)" }}>
+          {/* One lane open at a time; the open one follows the argument. */}
+          <div className="border-t border-ground-700">
             {THREATS.map((threat) => (
               <ThreatLane
                 key={threat}
@@ -579,11 +587,11 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
           )}
 
           {state.finished && (
-            <p className="data text-center text-[11.5px] text-bone-faint">
-              {THREATS.map((t) => `${THREAT_LABEL[t]}: ${state.lanes[t].ruling?.severity ?? "—"}`).join(
-                " · ",
-              )}{" "}
-              · {state.lookupsSpent} lookups used
+            <p className="text-center text-[13px] text-bone-dim">
+              {THREATS.map((t) => `${THREAT_LABEL[t]}: ${state.lanes[t].ruling?.severity ?? "no ruling"}`).join(
+                ", ",
+              )}
+              . {state.lookupsSpent} lookups used.
             </p>
           )}
         </div>

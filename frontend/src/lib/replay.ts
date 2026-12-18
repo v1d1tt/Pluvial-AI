@@ -35,6 +35,39 @@ export interface SavedRun extends SavedRunSummary {
 
 export const SPEEDS = [1, 2, 4, 8] as const;
 
+/** The least time, in ms, a person needs to take in each kind of event.
+ *  A run recorded on cached replies can finish in under half a second;
+ *  played on its own clock, the whole argument is over before anyone can
+ *  read it. */
+const READ_GAP_MS: Partial<Record<StreamEvent["type"], number>> = {
+  location: 300,
+  sample_planned: 80,
+  stage: 400,
+  point_profiled: 250,
+  triage: 1500,
+  tool_call: 300,
+  claim: 350,
+  veto: 900,
+  message: 1600,
+  ruling: 1800,
+  done: 400,
+};
+
+/** The same events, in the same order, spaced so each one can be read.
+ *  A recorded gap that is already long enough is kept as it was, so a
+ *  slow live run plays on its real clock. Only gaps that are too short to
+ *  read are stretched. */
+export function paceForReading(events: SavedEvent[]): SavedEvent[] {
+  let prevIn = 0;
+  let prevOut = 0;
+  return events.map(({ t_ms, event }) => {
+    const gap = Math.max(t_ms - prevIn, READ_GAP_MS[event.type] ?? 0);
+    prevIn = t_ms;
+    prevOut += gap;
+    return { t_ms: prevOut, event };
+  });
+}
+
 /** Index of the first event after `from` that is not yet due at `cursorMs`. */
 export function dueUntil(events: SavedEvent[], from: number, cursorMs: number): number {
   let i = from;

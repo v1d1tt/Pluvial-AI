@@ -78,12 +78,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Section labels: plain sentence case at a readable size. Tiny, tracked,
+   all-caps mono labels read as generated, and they are hard to read. */
 .eyebrow {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--bone-faint);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--bone-dim);
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

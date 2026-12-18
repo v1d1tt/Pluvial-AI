@@ -118,7 +118,7 @@ export function QueueBoard({ cards }: { cards: QueueCard[] }) {
                         {card.segment_name ?? `Segment ${card.segment_id}`}
                       </span>
                       {card.reawakened && (
-                        <span className="shrink-0 data rounded-sm bg-moisture/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-moisture">
+                        <span className="shrink-0 rounded-sm bg-moisture/15 px-1.5 py-0.5 text-xs text-moisture">
                           Re-opened
                         </span>
                       )}
@@ -130,7 +130,7 @@ export function QueueBoard({ cards }: { cards: QueueCard[] }) {
                       <span className="data text-[10.5px] text-bone-faint">
                         {decidedAt(card.decided_at)}
                       </span>
-                      <span className="data text-[10.5px] text-bone-faint uppercase tracking-wider">
+                      <span className="text-xs text-bone-faint">
                         {card.priority ?? "n/a"}
                       </span>
                     </div>

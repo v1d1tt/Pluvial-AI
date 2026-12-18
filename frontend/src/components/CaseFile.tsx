@@ -21,7 +21,7 @@ function ClaimRow({ claim, muted }: { claim: CitedClaim; muted?: boolean }) {
         <code className="data text-[11.5px] text-clay-light">{claim.field}</code>
         <span className="data text-[11.5px] text-bone">= {String(claim.value)}</span>
         {claim.source && (
-          <span className="data rounded-sm bg-ground-750 px-1.5 py-px text-[9.5px] uppercase tracking-wider text-bone-faint">
+          <span className="rounded-sm bg-ground-750 px-1.5 py-px text-xs text-bone-faint">
             {claim.source}
           </span>
         )}
@@ -60,7 +60,7 @@ function Stage({
       <div className="flex items-baseline gap-3 px-5 pt-4">
         <span className="data text-xs text-bone-faint">{n}</span>
         <h3 className="display text-lg text-bone">{name}</h3>
-        <span className="ml-auto data text-[10px] uppercase tracking-wider text-bone-faint">{role}</span>
+        <span className="ml-auto text-xs text-bone-faint">{role}</span>
       </div>
       {/* inert, not just aria-hidden: a collapsed stage still contains links,
           and focusable content inside an aria-hidden region traps keyboard users. */}
@@ -188,7 +188,7 @@ export function CaseFile({ detail }: { detail: VerdictDetail }) {
                 {c.title && <p className="text-[13px] leading-relaxed text-bone-dim">{c.title}</p>}
                 <p className="data text-[10.5px] text-bone-faint">
                   filed {new Date(c.created_at).toLocaleDateString("en-US", { timeZone: "America/Chicago", dateStyle: "medium" })}
-                  {c.status ? ` · ${c.status}` : ""}
+                  {c.status ? `, ${c.status}` : ""}
                 </p>
               </div>
             ))}
@@ -220,7 +220,7 @@ export function CaseFile({ detail }: { detail: VerdictDetail }) {
             </dl>
             {!soilUsable && (
               <p className="mt-3 rounded border border-ochre/40 bg-ochre/[0.08] px-3 py-2 text-xs leading-relaxed text-ochre">
-                Dominant component is Urban land. No soil claim is admissible here — the
+                Dominant component is Urban land. No soil claim is admissible here; the
                 Skeptic vetoes any argument built on one.
               </p>
             )}
@@ -269,7 +269,7 @@ export function CaseFile({ detail }: { detail: VerdictDetail }) {
         </p>
 
         <ol className="space-y-3">
-          <Stage n="01" name="Triage" role="gpt-4o-mini" shown={revealed >= 1} active={playing && revealed === 1}>
+          <Stage n="01" name="Triage" role="gemini-3.5-flash-lite" shown={revealed >= 1} active={playing && revealed === 1}>
             <p className="text-[13.5px] leading-relaxed text-bone-dim">
               Promoted. The complaint type and the street&apos;s dossier were enough to warrant a full investigation rather than a discard.
             </p>
@@ -304,8 +304,8 @@ export function CaseFile({ detail }: { detail: VerdictDetail }) {
               <>
                 {skeptic.soil_claim_vetoed && (
                   <p className="mb-3 rounded border border-moisture/45 bg-moisture/[0.09] px-3 py-2 text-xs leading-relaxed text-moisture">
-                    <span className="data uppercase tracking-wider">Soil claim vetoed</span>
-                    {skeptic.veto_reason ? ` — ${skeptic.veto_reason}` : ""}
+                    <span className="data">Soil claim vetoed</span>
+                    {skeptic.veto_reason ? `: ${skeptic.veto_reason}` : ""}
                   </p>
                 )}
                 <p className="text-[13.5px] leading-relaxed text-bone">{skeptic.argument}</p>
@@ -335,7 +335,7 @@ export function CaseFile({ detail }: { detail: VerdictDetail }) {
               <span className="display text-base">{d.label}</span>
               <span className="text-xs opacity-80">{d.action}</span>
               {priority && (
-                <span className="data ml-1 text-[10px] uppercase tracking-wider opacity-70">
+                <span className="ml-1 text-xs opacity-70">
                   {priority} priority
                 </span>
               )}

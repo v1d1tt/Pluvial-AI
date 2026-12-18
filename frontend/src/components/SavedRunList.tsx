@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { ApiError } from "@/components/ApiError";
 import { useEffect, useState } from "react";
 
 import { listRuns } from "@/lib/address-api";
@@ -29,8 +31,8 @@ export function SavedRunList() {
     listRuns().then(setRuns, (e) => setError(e instanceof Error ? e.message : "Could not load saved runs."));
   }, []);
 
-  if (error) return <p className="text-[13px] text-oxide-bright">{error}</p>;
-  if (runs === null) return <p className="data text-[13px] text-bone-faint">Loading…</p>;
+  if (error) return <ApiError message={error} />;
+  if (runs === null) return <p role="status" className="text-sm text-bone-dim">Loading…</p>;
   if (runs.length === 0)
     return (
       <p className="text-[13px] text-bone-dim">

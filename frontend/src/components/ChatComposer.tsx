@@ -34,7 +34,7 @@ function QuoteGate({
 }) {
   return (
     <div className="rounded border border-moisture/45 bg-moisture/8 px-3 py-2.5">
-      <p className="eyebrow">quote · no lookup used yet</p>
+      <p className="eyebrow">Quote. No lookup is used yet.</p>
       <p className="mt-1 text-[13px] leading-snug text-bone">{quote.label}</p>
       <div className="mt-2 flex items-center gap-2">
         <button

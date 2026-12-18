@@ -49,8 +49,8 @@ const GROUPS: { title: string; fields: string[] }[] = [
 
 const ROLE_NOTE: Record<string, string> = {
   property: "The geocoded coordinate itself.",
-  frontage: "30m out on the cross — roughly where a service line leaves the structure toward the street.",
-  neighbourhood: "150m out — about the scale at which SSURGO map units change.",
+  frontage: "30 m out on the cross, roughly where a service line leaves the structure toward the street.",
+  neighbourhood: "150 m out, about the scale at which SSURGO map units change.",
 };
 
 export function SampleInspector({
@@ -67,7 +67,7 @@ export function SampleInspector({
       <header className="flex items-start justify-between gap-3 border-b border-ground-700 px-4 py-3">
         <div>
           <p className="eyebrow">
-            point {sample.sample_id} · {sample.role}
+            Point {sample.sample_id}, {sample.role}
             {sample.bearing ? ` ${sample.bearing}` : ""}
           </p>
           <p className="data mt-1 text-[12px] text-bone-dim">
@@ -95,7 +95,7 @@ export function SampleInspector({
         >
           {sample.soil_usable
             ? "SSURGO has a real soil component here, so shrink-swell, drainage and erodibility are answerable at this point."
-            : "The dominant SSURGO component here is Urban land. No shrink-swell, drainage or hydrologic-group value exists at this point — this is not low risk, it is no soil answer."}
+            : "The dominant SSURGO component here is Urban land. No shrink-swell, drainage or hydrologic-group value exists at this point. This is not low risk; it is no soil answer."}
         </div>
 
         {sample.citedBy.length > 0 && (
@@ -111,7 +111,7 @@ export function SampleInspector({
 
         {!profile && (
           <p className="mt-4 text-[12.5px] text-bone-faint">
-            Not fetched yet — this point is still in the plan.
+            Not fetched yet. This point is still in the plan.
           </p>
         )}
 
@@ -130,7 +130,7 @@ export function SampleInspector({
                       <div key={f} className="border-b border-ground-700/60 pb-1.5">
                         <dt className="data text-[11px] text-bone-faint">{f}</dt>
                         <dd className="data text-[13px] text-bone">
-                          {value === null || value === undefined ? "—" : String(value)}
+                          {value === null || value === undefined ? "no value" : String(value)}
                         </dd>
                         {entry?.source && (
                           <dd className="data mt-0.5 text-[10.5px] text-bone-faint">

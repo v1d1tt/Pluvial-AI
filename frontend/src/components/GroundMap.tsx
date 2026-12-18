@@ -7,21 +7,64 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { SampleView } from "@/lib/address-types";
 
-/* OpenStreetMap's standard raster tiles: free, keyless, and bright/colorful
-   rather than dark. CARTO's whole keyless basemaps.cartocdn.com service
-   (dark_all, light_all, voyager alike) is deprecated and now serves an
-   "API KEY REQUIRED" watermark tile in place of the real basemap — that
-   watermark, not a deliberate palette choice, is why the map looked dark
-   and gloomy. Attribution is required and is rendered by MapLibre's own
-   control below. Nothing here can leak a credential because there is no
-   credential. */
-const RASTER_TILES = [
-  "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png",
-];
-const ATTRIBUTION =
-  '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> contributors';
+/* OpenFreeMap's vector "positron" style: free, keyless, and vector, so every
+   layer can be recoloured to the page's own clay palette when the style
+   loads. The old OSM raster tiles were bright yellow and pink on a dark
+   page, and a raster tile cannot be recoloured. OpenFreeMap carries the
+   OpenStreetMap attribution in the style itself; MapLibre's control shows
+   it. Nothing here can leak a credential because there is no credential. */
+const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+
+/* The basemap sits under the data, so it stays quiet: ground colours from
+   globals.css, roads a step lighter than the land, labels in bone-faint. */
+const BASE = {
+  background: "#14100d", // ground-900
+  land: "#1a1511",       // ground-850
+  water: "#1c2624",      // a cold, dark moisture tone
+  building: "#221b15",   // ground-800
+  buildingLine: "#2a2119",
+  road: "#382c20",       // ground-700
+  roadMajor: "#5c4a37",  // clay-deep
+  label: "#8a7e70",
+};
+
+function recolourBasemap(m: MapLibreMap) {
+  for (const layer of m.getStyle().layers ?? []) {
+    const sourceLayer = (layer as { "source-layer"?: string })["source-layer"];
+    const paint = (key: string, value: unknown) => {
+      try {
+        m.setPaintProperty(layer.id, key as never, value as never);
+      } catch {
+        // A property that does not apply to this layer type: leave it.
+      }
+    };
+    const hide = () => m.setLayoutProperty(layer.id, "visibility", "none");
+    if (layer.type === "background") paint("background-color", BASE.background);
+    else if (layer.type === "fill") {
+      if (sourceLayer === "water") paint("fill-color", BASE.water);
+      else if (sourceLayer === "building") {
+        paint("fill-color", BASE.building);
+        paint("fill-outline-color", BASE.buildingLine);
+      } else {
+        paint("fill-color", BASE.land);
+        paint("fill-opacity", 1);
+      }
+    } else if (layer.type === "line") {
+      if (sourceLayer === "transportation") {
+        paint("line-color", /motorway|trunk|primary/.test(layer.id) ? BASE.roadMajor : BASE.road);
+      } else if (sourceLayer === "waterway") paint("line-color", BASE.water);
+      else hide();
+    } else if (layer.type === "symbol") {
+      // Shop and place icons compete with the nine points; street names stay.
+      if (sourceLayer === "poi" || sourceLayer === "aerodrome_label") hide();
+      else {
+        paint("text-color", BASE.label);
+        paint("text-halo-color", BASE.background);
+        paint("text-halo-width", 1.2);
+      }
+    }
+  }
+}
 
 /* Served as a static asset by scripts/copy-maplibre-worker.mjs rather than
    bundled. Turbopack does not resolve maplibre's internal worker URL, and the
@@ -202,13 +245,7 @@ export function GroundMap({
 
     const m = new maplibregl.Map({
       container: container.current,
-      style: {
-        version: 8,
-        sources: {
-          basemap: { type: "raster", tiles: RASTER_TILES, tileSize: 256, attribution: ATTRIBUTION },
-        },
-        layers: [{ id: "basemap", type: "raster", source: "basemap" }],
-      },
+      style: STYLE_URL,
       center: US_CENTER,
       zoom: US_ZOOM,
       attributionControl: false,
@@ -220,7 +257,15 @@ export function GroundMap({
       (window as unknown as { __groundMap?: MapLibreMap }).__groundMap = m;
     }
 
+    /* The map box changes height with the layout (the replay bar, the
+       quote gate). MapLibre only measures its container on window resize,
+       so without this the canvas keeps its first size and fills part of
+       the box. */
+    const resize = new ResizeObserver(() => m.resize());
+    resize.observe(container.current);
+
     m.on("load", () => {
+      recolourBasemap(m);
       const empty = { type: "FeatureCollection", features: [] } as const;
       m.addSource("cells", { type: "geojson", data: empty as never });
       m.addSource("rings", { type: "geojson", data: empty as never });
@@ -300,7 +345,9 @@ export function GroundMap({
         source: "samples",
         layout: {
           "text-field": ["get", "label"],
-          "text-size": 10,
+          // A font the OpenFreeMap glyph server has; the MapLibre default does not exist there.
+          "text-font": ["Noto Sans Regular"],
+          "text-size": 11,
           "text-offset": [0, 1.5],
           "text-anchor": "top",
           "text-allow-overlap": false,
@@ -326,6 +373,7 @@ export function GroundMap({
     });
 
     return () => {
+      resize.disconnect();
       m.remove();
       map.current = null;
     };
