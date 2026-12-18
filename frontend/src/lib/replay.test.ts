@@ -252,3 +252,21 @@ describe("paceForReading", () => {
     expect(paced[1].t_ms - paced[0].t_ms).toBe(60_000);
   });
 });
+
+describe("lookup count across requests", () => {
+  it("adds a chat fetch to the run's total instead of replacing it", () => {
+    const ev = (type: StreamEvent["type"], spent: number): StreamEvent => ({
+      type,
+      lane: "system",
+      payload: {},
+      lookups_spent: spent,
+      seq: 1,
+    });
+    let s = reduce(reduce(initialState(), { kind: "plan", plan: run.plan! }), { kind: "started" });
+    s = reduce(s, { kind: "event", event: ev("done", 9) });
+    s = reduce(s, { kind: "ended" });
+    s = reduce(s, { kind: "stream_opened" });
+    s = reduce(s, { kind: "event", event: ev("point_profiled", 1) });
+    expect(s.lookupsSpent).toBe(10);
+  });
+});

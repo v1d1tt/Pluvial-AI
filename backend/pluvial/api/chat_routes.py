@@ -18,7 +18,7 @@ from typing import Any, AsyncIterator
 
 from agents import Runner
 from agents.items import ToolCallItem
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -79,7 +79,7 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
     with dal.connect(autocommit=True) as con:
         location = dal.get_location(con, req.location_id)
         if location is None:
-            yield stream.make("error", {"message": "unknown location"}).to_sse()
+            yield stream.make("error", {"message": "unknown location"}, lane="chat").to_sse()
             return
 
         session = _session(req.session_id, req.location_id)
@@ -117,7 +117,7 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
             async for event in merge_to_queue(produce):
                 yield event.to_sse()
         except Exception as exc:
-            yield stream.make("error", {"message": str(exc)}).to_sse()
+            yield stream.make("error", {"message": str(exc)}, lane="chat").to_sse()
             return
 
         yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="chat").to_sse()
@@ -138,13 +138,13 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
     session = SESSIONS.get(session_id)
     pending = session.pending.get(pending_id) if session else None
     if pending is None:
-        yield stream.make("error", {"message": "no such quote, or it expired with the session"}).to_sse()
+        yield stream.make("error", {"message": "no such quote, or it expired with the session"}, lane="chat").to_sse()
         return
 
     try:
         pool = MireyeClientPool()
     except NoMireyeAccountConfigured as e:
-        yield stream.make("error", {"message": str(e)}).to_sse()
+        yield stream.make("error", {"message": str(e)}, lane="chat").to_sse()
         return
 
     # Consumed on use: a quote is honoured once. Without this, a repeated
@@ -178,13 +178,13 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
                 async for event in merge_to_queue(produce):
                     yield event.to_sse()
             except Exception as exc:
-                yield stream.make("error", {"message": str(exc)}).to_sse()
+                yield stream.make("error", {"message": str(exc)}, lane="chat").to_sse()
                 return
         yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="region").to_sse()
         return
 
     if pending.kind == "analyze_location":
-        yield stream.make("confirmed" if False else "message", {
+        yield stream.make("message", {
             "side": "system",
             "text": "Confirmed. Running the full pipeline on the new address.",
             "location_id": pending.payload["location_id"],
@@ -209,7 +209,7 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
         try:
             point = await asyncio.to_thread(fetch)
         except Exception as exc:
-            yield stream.make("error", {"message": f"fetch failed: {exc}"}).to_sse()
+            yield stream.make("error", {"message": f"fetch failed: {exc}"}, lane="chat").to_sse()
             return
 
         values = point.values
@@ -229,14 +229,17 @@ async def _confirm_events(session_id: str, pending_id: str) -> AsyncIterator[str
                 f"Point {sample_id} fetched. "
                 + ("SSURGO has a real soil component here."
                    if soil_usable
-                   else "The dominant component here is Urban land — no soil answer at this point.")
+                   else "The dominant component here is Urban land: no soil answer at this point.")
             ),
         }, lane="chat").to_sse()
         yield stream.make("done", {"lookups_spent": stream.lookups_spent}, lane="chat").to_sse()
 
 
 @router.post("/chat/confirm")
-async def chat_confirm(session_id: str, pending_id: str) -> StreamingResponse:
+async def chat_confirm(
+    session_id: str = Query(min_length=1, max_length=100),
+    pending_id: str = Query(min_length=1, max_length=100),
+) -> StreamingResponse:
     return StreamingResponse(
         _confirm_events(session_id, pending_id), media_type="text/event-stream", headers=SSE_HEADERS
     )

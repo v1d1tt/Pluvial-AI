@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { ChatComposer, ChatTurn, PendingQuote } from "@/components/ChatComposer";
@@ -118,6 +119,7 @@ function ReplayBar({
 }
 
 export function AddressConsole({ locationId, runId }: { locationId?: number; runId?: number }) {
+  const router = useRouter();
   const [state, dispatch] = useReducer(reduce, undefined, initialState);
   const [savedRun, setSavedRun] = useState<SavedRun | null>(null);
   const [replay, setReplay] = useState<{ status: ReplayStatus; cursorMs: number; speed: number }>({
@@ -199,16 +201,22 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
       }
       dispatch({ kind: "ended" });
     } catch (e) {
-      if (controller.signal.aborted) return;
-      dispatch({ kind: "error", message: e instanceof Error ? e.message : "Run failed." });
+      // Stopped here (Stop, or a new plan): the run is cut off, not failed.
+      if (controller.signal.aborted) dispatch({ kind: "ended" });
+      else dispatch({ kind: "error", message: e instanceof Error ? e.message : "Run failed." });
     }
   }, [plan]);
+
+  /* Stops reading the run. Lookups already sent are spent; the server
+     saves what it streamed as an incomplete run. */
+  const stopRun = useCallback(() => abort.current?.abort(), []);
 
   /* Chat events flow through the SAME reducer as the primary run, which is
      the point: a point fetched because someone asked a question in prose
      paints on the map exactly as one fetched from the address box. */
   const consumeStream = useCallback(
     async (path: string, body?: unknown) => {
+      dispatch({ kind: "stream_opened" });
       for await (const event of streamEvents(path, { method: "POST", body })) {
         if (event.lane === "chat") {
           if (event.type === "message") {
@@ -222,11 +230,17 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
           if (event.type === "done") {
             const handoff = event.payload as { handoff?: string; location_id?: number };
             if (handoff.handoff === "analyze_run" && handoff.location_id != null) {
-              // A confirmed new address re-enters the primary flow rather
-              // than getting a parallel implementation inside chat.
+              // A confirmed new address re-enters the primary flow: a clean
+              // screen, the same run route, then the page for that address,
+              // so the next chat turn is about it and not the old one.
+              setSelected(null);
+              dispatch({ kind: "reset" });
+              dispatch({ kind: "started" });
               for await (const runEvent of streamEvents(runPath(handoff.location_id), { method: "POST" })) {
                 dispatch({ kind: "event", event: runEvent });
               }
+              dispatch({ kind: "ended" });
+              router.replace(`/address?location=${handoff.location_id}`);
             }
           }
           continue;
@@ -238,7 +252,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
         dispatch({ kind: "event", event });
       }
     },
-    [pushTurn],
+    [pushTurn, router],
   );
 
   const sendChat = useCallback(
@@ -485,6 +499,22 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
         </div>
       )}
 
+      {/* ── a live run in progress ───────────────────────────────────── */}
+      {runId == null && state.phase === "running" && (
+        <div className="border-b border-ground-700 bg-ground-850 px-5 py-3 sm:px-8">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
+            <p className="text-[13.5px] text-bone-dim">Running. You can stop it; lookups already sent stay used.</p>
+            <button
+              type="button"
+              onClick={stopRun}
+              className="rounded border border-ground-700 px-4 py-2 text-[13px] text-bone transition-colors hover:bg-ground-800"
+            >
+              Stop
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ── a run that stopped before its rulings ────────────────────── */}
       {runId == null && stoppedEarly(state) && (
         <div className="border-b border-ground-700 bg-ground-850 px-5 py-3.5 sm:px-8">
@@ -492,7 +522,9 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             <p className="text-[13.5px] text-bone-dim">
               {state.phase === "failed"
                 ? "This run stopped with an error before the rulings."
-                : "This run stopped before the rulings."}{" "}
+                : state.restored && fetched === 0
+                  ? "This plan was never run."
+                  : "This run stopped before the rulings."}{" "}
               A plan is fetched only once. Plan the address again: points already fetched come from
               the cache and use no lookups.
             </p>

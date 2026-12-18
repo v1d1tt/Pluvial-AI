@@ -175,19 +175,14 @@ async def stream_all_threats(
     ctx: AddressContext, stream: EventStream, emit: Emit, threats: tuple[str, ...] = THREATS,
     lane_prefix: str = "",
 ) -> tuple[AddressTriageOutput, dict[str, tuple[ThreatRuling, InvestigatorOutput, SkepticOutput]]]:
-    """lane_prefix scopes every event this run emits to lanes the primary
-    address view cannot mistake for its own.
+    """Triage, then the three threat cascades at once.
 
-    Every caller of this function shares one browser tab's event stream:
-    the primary `/analyze/run`, a chat-driven `analyze_location`, and
-    region search's per-survivor adjudication in `adjudicate_survivors` can
-    all be in flight against the same session. Without a prefix, a survivor
-    cascade's own "foundation" claims and "system" triage would land on
-    literally the same lanes the primary analysis is using, and a live run
-    demonstrated exactly that: a chat-driven regional search overwrote the
-    triage line and threat-lane rulings of the Georgetown address the user
-    was actively looking at. The default ("") preserves the primary flow's
-    plain lane names unchanged.
+    lane_prefix keeps the events of a second cascade in the same tab (a
+    region search's survivors) off the lanes of the address on screen. The
+    default ("") gives the primary flow its plain lane names.
+
+    If one lane fails, the other lanes are cancelled: they would otherwise
+    keep calling the model for a run that is already reported as failed.
     """
     summary = location_summary(ctx)
     system_lane = f"{lane_prefix}system"
@@ -198,13 +193,17 @@ async def stream_all_threats(
     await emit(stream.make("triage", triage_out.model_dump(), lane=system_lane))
     summary += _triage_note(triage_out)
 
-    results = await asyncio.gather(
-        *(
-            stream_threat_cascade(ctx, threat, summary, stream, emit, lane=f"{lane_prefix}{threat}")
-            for threat in threats
-        )
-    )
-    return triage_out, dict(zip(threats, results))
+    try:
+        async with asyncio.TaskGroup() as group:
+            tasks = [
+                group.create_task(
+                    stream_threat_cascade(ctx, threat, summary, stream, emit, lane=f"{lane_prefix}{threat}")
+                )
+                for threat in threats
+            ]
+    except ExceptionGroup as failed:
+        raise failed.exceptions[0] from None  # the first lane's own error, as before
+    return triage_out, dict(zip(threats, (t.result() for t in tasks)))
 
 
 async def merge_to_queue(

@@ -238,10 +238,6 @@ def fetch_samples(
     return fetched
 
 
-class MoistureUnavailable(RuntimeError):
-    pass
-
-
 def ensure_moisture(plan: AnalysisPlan) -> int:
     """Make sure this location's region has a moisture series on file.
 

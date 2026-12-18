@@ -7,7 +7,9 @@ import { getRun, planAnalysis } from "./address-api";
 import { HttpError } from "./http";
 
 function answer(status: number, body: unknown) {
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  const fetchMock = vi.fn(
+    async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }),
+  );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -41,6 +43,24 @@ describe("requestJson", () => {
       "http://127.0.0.1:8811/analyze/plan",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ address: "1 Main St" }) }),
     );
+  });
+
+  it("refuses a 200 that is not JSON, such as a Wi-Fi login page", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>Sign in to Hotel Wi-Fi</html>", { status: 200, headers: { "content-type": "text/html" } })),
+    );
+    await expect(fetchQueue()).rejects.toThrow("GET /queue failed: the answer was not JSON");
+  });
+
+  it("gives up on a read that never answers", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException("timed out", "TimeoutError");
+      }),
+    );
+    await expect(fetchQueue()).rejects.toThrow("GET /queue failed: no answer in 20 s");
   });
 
   it("says plainly when a saved run does not exist", async () => {

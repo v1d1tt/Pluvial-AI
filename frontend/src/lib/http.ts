@@ -7,6 +7,11 @@
  *  API_BASE. */
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8811";
 
+/** A JSON read that takes longer than this is given up with a clear error,
+ *  not an endless spinner. The slowest read is the plan: one geocode, which
+ *  the backend itself caps at 10 s. */
+export const REQUEST_TIMEOUT_MS = 20_000;
+
 export class HttpError extends Error {
   constructor(
     message: string,
@@ -28,15 +33,28 @@ export interface RequestOptions {
 
 export async function requestJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, failure = `${method} ${path} failed`, useDetail = false } = options;
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    cache: "no-store",
-    headers: body === undefined ? undefined : { "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      cache: "no-store",
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new HttpError(`${failure}: no answer in ${REQUEST_TIMEOUT_MS / 1000} s`, 0);
+    }
+    throw e;
+  }
   if (!res.ok) {
     const detail = useDetail ? (await res.json().catch(() => null))?.detail : undefined;
     throw new HttpError(detail ?? `${failure}: ${res.status}`, res.status);
+  }
+  // A captive portal or a proxy can answer 200 with its own HTML page.
+  if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
+    throw new HttpError(`${failure}: the answer was not JSON (is something between you and the API?)`, res.status);
   }
   return res.json();
 }

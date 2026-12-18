@@ -64,8 +64,7 @@ def build_backtest_cases(
     ~780k sequential round trips and takes hours before the first agent
     runs. Truncating first is exactly equivalent — labelling neither
     reorders nor filters the candidates — but turns that into 2*max_cases
-    queries. Under the old local SQLite store these were in-process calls,
-    so the cost only became visible after the move to Neon."""
+    queries."""
     rows = dal.complaints_up_to(con, frozen_at)
     rows = [r for r in rows if r["segment_id"] is not None]
     if only_cases:
