@@ -76,8 +76,8 @@ const WATER_TABLE_BY_DRAINAGE: Record<string, number> = {
 };
 
 const TRIGGER_COPY: Record<string, { label: string; note: string }> = {
-  rewetting: { label: "Rewetting", note: "Clay is taking water back on — swelling against the main" },
-  drying: { label: "Drying", note: "Clay is contracting — soil pulls away, cracks open" },
+  rewetting: { label: "Rewetting", note: "Clay is taking water back on and swelling against the main" },
+  drying: { label: "Drying", note: "Clay is contracting; soil pulls away and cracks open" },
   sustained_dry: { label: "Sustained dry", note: "Cracks fully open, ground at maximum contraction" },
   stable: { label: "Stable", note: "No active movement in the clay right now" },
 };

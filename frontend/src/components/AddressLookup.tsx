@@ -10,7 +10,7 @@ const DISPOSITION_LABEL: Record<string, string> = {
   dispatch: "Crew dispatched",
   inspect: "Inspection queued",
   monitor: "Being monitored",
-  close: "Closed — no action",
+  close: "Closed, no action",
 };
 
 const DISPOSITION_DOT: Record<string, string> = {
@@ -95,7 +95,7 @@ export function AddressLookup({ initialQuery = "" }: { initialQuery?: string }) 
       </form>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="data text-[10.5px] uppercase tracking-wider text-bone-faint">Try</span>
+        <span className="text-xs text-bone-faint">Try</span>
         {EXAMPLES.map((ex) => (
           <button
             key={ex}
@@ -135,7 +135,7 @@ export function AddressLookup({ initialQuery = "" }: { initialQuery?: string }) 
             <p className="mt-2 text-xs text-bone-dim">
               Nearest street on file:{" "}
               <span className="text-bone">{seg.name ?? `Segment ${seg.segment_id}`}</span>
-              <span className="data text-bone-faint"> · {result.distance_m.toLocaleString()}m away</span>
+              <span className="text-bone-faint">, {result.distance_m.toLocaleString()} m away</span>
             </p>
           </div>
 
@@ -144,14 +144,14 @@ export function AddressLookup({ initialQuery = "" }: { initialQuery?: string }) 
               <span className="eyebrow">The ground under it</span>
               {seg.profiled_at ? (
                 <span
-                  className={`data rounded-sm px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                  className={`rounded-sm px-2 py-0.5 text-xs ${
                     soilUsable ? "bg-moisture/15 text-moisture" : "bg-ochre/15 text-ochre"
                   }`}
                 >
-                  {soilUsable ? "Soil readable" : "Urban land — no reading"}
+                  {soilUsable ? "Soil readable" : "Urban land, no reading"}
                 </span>
               ) : (
-                <span className="data rounded-sm bg-ground-750 px-2 py-0.5 text-[10px] uppercase tracking-wider text-bone-faint">
+                <span className="rounded-sm bg-ground-750 px-2 py-0.5 text-xs text-bone-faint">
                   Not yet profiled
                 </span>
               )}

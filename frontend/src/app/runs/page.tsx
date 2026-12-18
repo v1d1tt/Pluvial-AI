@@ -1,7 +1,7 @@
 import { SavedRunList } from "@/components/SavedRunList";
 
 export const metadata = {
-  title: "Saved runs — Pluvial-AI",
+  title: "Saved runs | Pluvial-AI",
   description: "Every live run is saved and can be played back with no internet and no keys.",
 };
 

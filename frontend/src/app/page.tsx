@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fetchStats, fetchVerdicts } from "@/lib/api";
+import { ApiError } from "@/components/ApiError";
 import { SectionCut } from "@/components/SectionCut";
 import { Stats, VerdictListItem } from "@/lib/types";
 
@@ -52,7 +53,7 @@ export default async function Landing() {
   }
 
   const pct = (x: number | null | undefined) =>
-    x == null ? "—" : `${Math.round(x * 100)}%`;
+    x == null ? "n/a" : `${Math.round(x * 100)}%`;
 
   return (
     <main className="w-full">
@@ -60,22 +61,22 @@ export default async function Landing() {
       <section className="mx-auto max-w-7xl px-5 sm:px-8 pt-12 pb-16 sm:pt-20">
         <div className="grid lg:grid-cols-[1.05fr_1.35fr] gap-10 lg:gap-16 items-center">
           <div>
-            <p className="eyebrow mb-5">Ground risk · any US address</p>
+            <p className="eyebrow mb-5">Ground risk for any US address</p>
             <h1 className="display text-[2.6rem] sm:text-6xl xl:text-[4.4rem] text-bone">
               The clay moves.
               <br />
               <span className="text-clay-light">The pipes don&apos;t.</span>
             </h1>
             <p className="mt-6 text-[15px] sm:text-base leading-relaxed text-bone-dim max-w-lg">
-              Expansive soil swells and shrinks through every wet–dry cycle — inches, not
-              millimetres — and takes foundations and buried service lines with it. It is
+              Expansive soil swells and shrinks through every wet and dry cycle, by inches
+              rather than millimetres, and takes foundations and buried service lines with it. It is
               not a Texas problem: it runs through Colorado&apos;s Front Range, the
               Midwest and the Mississippi embayment.
             </p>
             <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-bone-dim max-w-lg">
               Type an address. Pluvial-AI fetches the ground under it from Mireye at the
-              moment you ask, then three pairs of agents argue over what it means — with
-              every claim anchored to a specific sampled point on the map. Where there is
+              moment you ask, then three pairs of agents argue over what it means. Every claim
+              is anchored to a specific sampled point on the map. Where there is
               no soil answer, it says so rather than calling it safe.
             </p>
 
@@ -101,7 +102,7 @@ export default async function Landing() {
 
             <p className="mt-5 text-xs leading-relaxed text-bone-faint max-w-lg">
               The Houston 311 corpus below is how the reasoning is measured, not what the
-              product does — 395,783 real complaints with recorded verdicts and a
+              product does: 395,783 real complaints with recorded verdicts and a
               backtest against escalation labels.
             </p>
           </div>
@@ -110,7 +111,7 @@ export default async function Landing() {
               the exact condition the system is built to catch. */}
           <div className="rounded-lg border border-ground-700 bg-ground-850 p-5 sm:p-7">
             <div className="flex items-baseline justify-between mb-4 gap-4">
-              <span className="eyebrow">Section cut · typical Houston block</span>
+              <span className="eyebrow">Section cut of a typical Houston block</span>
               <span className="data text-[11px] text-bone-faint">NRCS gNATSGO</span>
             </div>
             <SectionCut
@@ -132,10 +133,7 @@ export default async function Landing() {
 
       {error && (
         <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10">
-          <div className="rounded border border-oxide/40 bg-oxide/10 px-4 py-3 text-sm text-oxide-bright">
-            Can&apos;t reach the Pluvial-AI API ({error}). Start it with{" "}
-            <code className="data">uv run python -m pluvial.cli serve</code>.
-          </div>
+          <ApiError message={error} />
         </div>
       )}
 
@@ -147,7 +145,7 @@ export default async function Landing() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10">
               <Stat
                 value={stats.complaints.toLocaleString()}
-                label="311 water, sewer and drainage complaints ingested — Jan 2022 to now"
+                label="311 water, sewer and drainage complaints ingested since January 2022"
               />
               <Stat
                 value={stats.segments_profiled.toLocaleString()}
@@ -155,7 +153,7 @@ export default async function Landing() {
               />
               <Stat
                 value={pct(stats.soil_usable_rate)}
-                label={`Only ${stats.soil_usable} of them return usable soil — the rest are Urban land`}
+                label={`Only ${stats.soil_usable} of them return usable soil. The rest are Urban land.`}
                 tone="clay-light"
               />
               <Stat
@@ -187,26 +185,26 @@ export default async function Landing() {
             {
               n: "01",
               name: "Triage",
-              model: "gpt-4o-mini",
+              model: "gemini-3.5-flash-lite",
               body: "Reads the complaint and the street's dossier. Drops the ones that are plainly nothing, fast-paths the emergencies. Never touches Mireye.",
             },
             {
               n: "02",
               name: "Investigator",
-              model: "gpt-4o",
-              body: "Builds the case that this is an early symptom — soil movement potential, the moisture trigger, complaint clustering, void formation.",
+              model: "gemini-3.5-flash-lite",
+              body: "Builds the case that this is an early symptom: soil movement potential, the moisture trigger, complaint clustering, void formation.",
             },
             {
               n: "03",
               name: "Skeptic",
-              model: "gpt-4o",
+              model: "gemini-3.5-flash-lite",
               body: "Argues the innocent explanation, and holds the honesty gate: on Urban land it vetoes any soil claim outright, however good the story is.",
               accent: true,
             },
             {
               n: "04",
               name: "Adjudicator",
-              model: "gpt-4o",
+              model: "gemini-3.5-flash-lite",
               body: "Rules between them. Writes the disposition, the evidence that decided it, the counter-argument it rejected, and what would re-open the case.",
             },
           ].map((s) => (
@@ -242,41 +240,41 @@ export default async function Landing() {
                 </h2>
                 <p className="mt-4 text-[15px] leading-relaxed text-bone-dim">
                   Backtested against complaints frozen at 15 July 2026, labelled only by
-                  what happened in the 30 days after — never shown to the agents. When it
+                  what happened in the 30 days after, which the agents never saw. When it
                   flags a street, it is usually right. It also stays quiet on most of the
                   failures it should have caught. Both numbers are below.
                 </p>
 
                 <div className="mt-8 grid grid-cols-2 gap-8 max-w-sm">
                   <Stat value={pct(stats.eval.full.precision)} label={`Precision over ${stats.eval.full.n} live cases`} tone="moisture" />
-                  <Stat value={pct(stats.eval.full.recall)} label="Recall — the honest weak spot" tone="oxide-bright" />
+                  <Stat value={pct(stats.eval.full.recall)} label="Recall, the honest weak spot" tone="oxide-bright" />
                 </div>
 
                 {stats.eval.address && (
-                  <div className="mt-8 rounded-lg border border-ground-700 bg-ground-800 p-5">
-                    <p className="eyebrow mb-2">Address mode · same cases, only ground physics</p>
+                  <div className="mt-8 border-l-2 border-ground-700 pl-4">
+                    <p className="eyebrow mb-2">Address mode: same cases, ground physics only</p>
                     <p className="text-[13.5px] leading-relaxed text-bone-dim">
                       The shipped product sees no 311 text. Fed the identical {stats.eval.address.n}{" "}
                       cases with nothing but the sampled ground, it scores{" "}
                       <span className="data text-bone">{pct(stats.eval.address.precision)}</span>{" "}
                       precision /{" "}
                       <span className="data text-oxide-bright">{pct(stats.eval.address.recall)}</span>{" "}
-                      recall pooled — but {stats.eval.address.by_soil_usable.urban_land.n} of those{" "}
+                      recall pooled. But {stats.eval.address.by_soil_usable.urban_land.n} of those{" "}
                       {stats.eval.address.n} sit on Urban land, where the honest answer is
                       &ldquo;unresolved,&rdquo; not a miss. On the{" "}
                       {stats.eval.address.by_soil_usable.usable.n} cases the ground was actually
                       readable, recall is{" "}
                       <span className="data text-moisture">
                         {pct(stats.eval.address.by_soil_usable.usable.recall)}
-                      </span>{" "}
-                      — on too few positives to lean on, but higher than triage mode&apos;s.
+                      </span>
+                      . That rests on too few positives to lean on, but it is higher than triage mode&apos;s.
                     </p>
                   </div>
                 )}
 
                 {stats.eval.negative_control && (
-                  <div className="mt-8 rounded-lg border border-ground-700 bg-ground-800 p-5">
-                    <p className="eyebrow mb-2">Negative control · New York</p>
+                  <div className="mt-8 border-l-2 border-ground-700 pl-4">
+                    <p className="eyebrow mb-2">Negative control: New York</p>
                     <p className="text-[13.5px] leading-relaxed text-bone-dim">
                       Run unchanged against {stats.eval.negative_control.n} NYC complaints, where{" "}
                       <span className="data text-bone">
@@ -294,34 +292,32 @@ export default async function Landing() {
 
               {/* Ablations: the finding that actually surprised us. */}
               <div>
-                <p className="eyebrow mb-4">Ablations · same 30 cases, one input removed</p>
-                <div className="space-y-3">
+                <p className="eyebrow mb-4">Ablations: same 30 cases, one input removed</p>
+                <div className="divide-y divide-ground-700 border-y border-ground-700">
                   {[
                     { label: "Full cascade", run: { precision: 0.7777, recall: 0.3181 }, note: "baseline" },
-                    { label: "Without moisture", run: stats.eval.no_moisture, note: "no clear loss — an honest null result" },
+                    { label: "Without moisture", run: stats.eval.no_moisture, note: "no clear loss, an honest null result" },
                     { label: "Without memory", run: stats.eval.no_memory, note: "recall halves; precedent is doing real work", bad: true },
                   ].map((row) => (
                     <div
                       key={row.label}
-                      className={`rounded-lg border p-4 ${
-                        row.bad ? "border-oxide/45 bg-oxide/[0.07]" : "border-ground-700 bg-ground-800"
-                      }`}
+                      className="py-4"
                     >
                       <div className="flex items-baseline justify-between gap-4">
                         <span className="text-sm text-bone">{row.label}</span>
                         <span className="data text-sm tabular-nums text-bone-dim">
-                          P {pct(row.run?.precision)} · R{" "}
+                          precision {pct(row.run?.precision)}, recall{" "}
                           <span className={row.bad ? "text-oxide-bright" : "text-bone"}>
                             {pct(row.run?.recall)}
                           </span>
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs text-bone-dim">{row.note}</p>
+                      <p className={`mt-1 text-[13px] ${row.bad ? "text-oxide-bright" : "text-bone-dim"}`}>{row.note}</p>
                     </div>
                   ))}
                 </div>
                 <p className="mt-4 text-xs leading-relaxed text-bone-faint">
-                  Small samples — treat gaps under ten points as noise. Full method and
+                  Small samples: treat gaps under ten points as noise. Full method and
                   caveats in the eval report.
                 </p>
               </div>

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AnalysisPlan, StreamEvent } from "./address-types";
 import { AnalysisState, initialState, reduce } from "./analysis-state";
-import { dueUntil, ReplayPlayer, SavedRun } from "./replay";
+import { dueUntil, paceForReading, ReplayPlayer, SavedRun } from "./replay";
 import { streamEvents } from "./stream";
 import fixture from "./__fixtures__/saved-run-brenham.json";
 
@@ -151,5 +151,24 @@ describe("player controls", () => {
     p.restart();
     vi.advanceTimersByTime(100);
     expect(seen).toEqual([0]);
+  });
+});
+
+describe("paceForReading", () => {
+  it("keeps the order and the events, and spaces a fast run so it can be read", () => {
+    const paced = paceForReading(run.events);
+    expect(paced.map((e) => e.event)).toEqual(run.events.map((e) => e.event));
+    expect(run.duration_ms).toBeLessThan(1000);
+    expect(paced[paced.length - 1].t_ms).toBeGreaterThan(20_000);
+    for (let i = 1; i < paced.length; i++) expect(paced[i].t_ms).toBeGreaterThanOrEqual(paced[i - 1].t_ms);
+  });
+
+  it("keeps a recorded gap that is already long enough", () => {
+    const [a, b] = run.events;
+    const paced = paceForReading([
+      { t_ms: 0, event: a.event },
+      { t_ms: 60_000, event: b.event },
+    ]);
+    expect(paced[1].t_ms - paced[0].t_ms).toBe(60_000);
   });
 });

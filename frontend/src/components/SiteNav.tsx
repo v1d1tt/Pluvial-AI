@@ -15,7 +15,7 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ground-700 bg-ground-900/92 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-ground-700 bg-ground-900">
       <nav
         aria-label="Primary"
         className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-5 sm:px-8"

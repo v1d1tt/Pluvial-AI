@@ -25,7 +25,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pluvial-AI — what the ground will do to this address",
+  title: "Pluvial-AI: what the ground will do to this address",
   description:
     "Enter any US address. Real ground data is fetched live from Mireye and three pairs of agents argue over it, with every claim anchored to a sampled point on the map.",
 };

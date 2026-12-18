@@ -1,4 +1,5 @@
 import { fetchQueue } from "@/lib/api";
+import { ApiError } from "@/components/ApiError";
 import { QueueBoard } from "@/components/QueueBoard";
 import { QueueCard } from "@/lib/types";
 
@@ -17,7 +18,7 @@ export default async function BoardPage() {
   return (
     <main className="flex-1 mx-auto w-full max-w-7xl px-5 sm:px-8 py-10">
       <header className="mb-8">
-        <p className="eyebrow mb-3">Dispatch queue · latest verdict per street</p>
+        <p className="eyebrow mb-3">Dispatch queue, with the latest verdict per street</p>
         <h1 className="display text-3xl sm:text-4xl text-bone">
           What a crew should do today
         </h1>
@@ -28,10 +29,7 @@ export default async function BoardPage() {
       </header>
 
       {error ? (
-        <div className="rounded border border-oxide/40 bg-oxide/10 px-4 py-3 text-sm text-oxide-bright">
-          Can&apos;t reach the Pluvial-AI API ({error}). Start it with{" "}
-          <code className="data">uv run python -m pluvial.cli serve</code>.
-        </div>
+        <ApiError message={error} />
       ) : (
         <QueueBoard cards={cards} />
       )}
