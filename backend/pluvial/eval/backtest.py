@@ -23,6 +23,7 @@ import psycopg
 
 from pluvial.agents.cascade import run_cascade
 from pluvial.agents.context import CascadeContext
+from pluvial.agents.triage import rule_triage, triage_facts
 from pluvial.ingest.houston_311 import HOUSTON_TZ, houston_midnight
 from pluvial.memory import dal
 from pluvial.mireye.client import MireyeAccount
@@ -114,10 +115,12 @@ def sample_cases(
     lookback_days: int,
     label_window_days: int,
     escalation_case_types: list[str],
+    exclude_segments: set[int] | frozenset[int] = frozenset(),
 ) -> list[BacktestCase]:
     """A seeded random sample of n complaints from the lookback_days up to
     frozen_at (a date means 00:00 Houston time), at most one per street
-    segment.
+    segment, never on a segment in exclude_segments (the held-out check
+    leaves out every segment of the tuning set).
 
     One per segment keeps the Mireye cost at one lookup a case, and stops
     two cases on one street from sharing a label. The hackathon took the
@@ -131,6 +134,7 @@ def sample_cases(
     rows = [
         r for r in dal.complaints_up_to(con, frozen_at)
         if r["segment_id"] is not None and r["created_at"] >= start
+        and r["segment_id"] not in exclude_segments
     ]
     rows.sort(key=lambda r: r["case_number"])
     random.Random(seed).shuffle(rows)
@@ -219,7 +223,9 @@ async def run_backtest(
     window could see complaints from its own label window.
 
     ablation=None runs the real cascade; 'no_moisture' or 'no_memory' runs
-    the design spec §8 ablation on the same cases.
+    the design spec §8 ablation on the same cases; 'no_triage_facts' gives
+    Triage only the segment row, as before issue #22, so the old Triage can
+    be scored on new cases.
 
     checkpoint: one JSON line per finished case. A rerun skips those cases,
     so a run cut off by the free tier's daily limit continues the next day."""
@@ -245,6 +251,8 @@ async def run_backtest(
             )
             seg = dal.get_segment(con, case.segment_id) or {}
             dossier_summary = json.dumps({"segment": seg, "as_of": as_of}, default=str)
+            facts = triage_facts(con, case.segment_id, case.case_type, as_of=as_of, exclude_case=case_number)
+            use_facts = ablation != "no_triage_facts"
             row = {
                 "case_number": case_number,
                 "segment_id": case.segment_id,
@@ -253,10 +261,12 @@ async def run_backtest(
                 "label": case.label,
                 "label_reason": case.label_reason,
                 "soil_usable": seg.get("soil_usable"),
+                "recent_complaints_30d": facts["recent_complaints_30d"],
             }
             try:
                 triage_out, verdict, inv, skep = await run_cascade(
-                    con, ctx, case.complaint_summary, dossier_summary, ablation=ablation
+                    con, ctx, case.complaint_summary, dossier_summary, ablation=ablation,
+                    triage_facts=facts if use_facts else None,
                 )
             except openai.RateLimitError as e:
                 raise DailyLimitReached(
@@ -268,6 +278,8 @@ async def run_backtest(
                 row.update(
                     error=None,
                     triage=triage_out.decision,
+                    triage_source="rule" if use_facts and rule_triage(facts) else "model",
+                    triage_reason=triage_out.reason,
                     disposition=verdict.disposition if verdict else "discarded_at_triage",
                     priority=verdict.priority if verdict else None,
                     flagged=verdict is not None and verdict.disposition in ("dispatch", "inspect"),
@@ -322,7 +334,7 @@ def publish_verdicts(con: psycopg.Connection, results: list[dict], agent_version
 
 CSV_COLUMNS = [
     "case_number", "segment_id", "created_at", "case_type", "label", "label_reason",
-    "soil_usable", "triage", "disposition", "priority", "flagged",
+    "soil_usable", "recent_complaints_30d", "triage", "triage_source", "disposition", "priority", "flagged",
     "investigator_soil_claim", "soil_claim_vetoed", "verdict_soil_cited", "error",
 ]
 

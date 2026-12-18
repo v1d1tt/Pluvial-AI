@@ -237,19 +237,40 @@ BACKTEST_FROZEN_AT = "2026-07-15"  # the hackathon's freeze date
 REPORT_DATA_DIR = Path("../docs/report/data")
 
 
-BACKTEST_CASE_LIST = REPORT_DATA_DIR / "backtest_cases_2026-07-15.txt"
+BACKTEST_CASE_LIST = REPORT_DATA_DIR / "backtest_cases_2026-07-15.txt"  # the tuning set
+
+
+def _case_list_path(frozen_at: str) -> Path:
+    return REPORT_DATA_DIR / f"backtest_cases_{frozen_at}.txt"
 
 
 def _backtest_cases(con, frozen_at: str, n_cases: int, seed: int, lookback_days: int, label_window_days: int):
-    """The committed case list when it exists (the published run's exact
-    cases), else a fresh seeded sample."""
+    """The committed case list for frozen_at when it exists (a published
+    run's exact cases), else a fresh seeded sample. A fresh sample for any
+    other date leaves out every segment of the tuning set, so a held-out
+    check never reuses a street that the Triage rule was looked at on."""
     from pluvial.eval.backtest import pinned_cases, read_case_list, sample_cases
 
-    if BACKTEST_CASE_LIST.exists() and frozen_at == BACKTEST_FROZEN_AT:
-        return pinned_cases(con, read_case_list(BACKTEST_CASE_LIST), label_window_days, ESCALATION_CASE_TYPES)
+    path = _case_list_path(frozen_at)
+    if path.exists():
+        return pinned_cases(con, read_case_list(path), label_window_days, ESCALATION_CASE_TYPES)
+    tuning = {int(line.split()[1]) for line in BACKTEST_CASE_LIST.read_text().splitlines()
+              if line.strip() and not line.startswith("#")} if BACKTEST_CASE_LIST.exists() else set()
     return sample_cases(
         con, frozen_at, n_cases, seed, lookback_days, label_window_days, ESCALATION_CASE_TYPES,
+        exclude_segments=tuning,
     )
+
+
+def _write_case_list(frozen_at: str, cases, seed: int, lookback_days: int) -> Path:
+    path = _case_list_path(frozen_at)
+    header = (
+        f"# The {len(cases)} backtest cases (case number, street segment id), in run order.\n"
+        f"# Drawn by sample_cases(seed={seed}) from the {lookback_days} days before {frozen_at} (Houston time),\n"
+        f"# leaving out every segment of the tuning set ({BACKTEST_CASE_LIST.name}).\n"
+    )
+    path.write_text(header + "".join(f"{c.case_numbers[0]} {c.segment_id}\n" for c in cases))
+    return path
 
 
 def _mireye_account(label: str = "shard-1") -> MireyeAccount:
@@ -286,6 +307,8 @@ def profile_backtest_cases(
     summary = LookupLedger().summary()
     typer.echo(f"{len(cases)} cases, {len(segs)} segments need a lookup; "
                f"{summary['used']} used this month, {summary['left']} left")
+    if (confirm or not segs) and not _case_list_path(frozen_at).exists():
+        typer.echo(f"pinned the cases in {_write_case_list(frozen_at, cases, seed, lookback_days)}")
     if not segs:
         return
     account = _mireye_account()
@@ -306,7 +329,10 @@ def backtest(
     lookback_days: int = 30,
     label_window_days: int = 30,
     run_budget_ceiling: int = typer.Option(0, help="0 = cache only: no Mireye lookup during the run"),
-    ablation: str = typer.Option(None, help="None, 'no_moisture', or 'no_memory' (design spec §8)"),
+    ablation: str = typer.Option(
+        None, help="None, 'no_moisture', 'no_memory' (design spec §8), or 'no_triage_facts' (Triage as before issue #22)",
+    ),
+    run_name: str = typer.Option("full", help="Names the output files when there is no ablation"),
     out_dir: Path = REPORT_DATA_DIR,
     publish: bool = typer.Option(True, help="Write the verdicts to the board after the run"),
 ) -> None:
@@ -319,7 +345,7 @@ def backtest(
     from pluvial.eval.backtest import DailyLimitReached, publish_verdicts, run_backtest, write_outputs
 
     account = _mireye_account()
-    tag = ablation or "full"
+    tag = ablation or run_name
     stem = f"backtest_{tag}_{frozen_at}"
     checkpoint = DEFAULT_DATA_DIR / f"{stem}.checkpoint.jsonl"
     with dal.connect() as con:

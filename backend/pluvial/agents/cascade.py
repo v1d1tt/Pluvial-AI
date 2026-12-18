@@ -5,6 +5,8 @@ produces evidence for it.
 """
 from __future__ import annotations
 
+import json
+
 from agents import Agent, Runner
 
 from pluvial.llm import model_for
@@ -13,6 +15,7 @@ from pluvial.agents.context import CascadeContext
 from pluvial.agents.guidance import compose_guidance, load_calibration_notes
 from pluvial.agents.models import InvestigatorOutput, SkepticOutput, TriageOutput, Verdict
 from pluvial.agents.tools import ALL_TOOLS
+from pluvial.agents.triage import rule_triage
 
 
 TRIAGE_ROLE = """
@@ -120,15 +123,23 @@ async def run_cascade(
     complaint_summary: str,
     dossier_summary: str,
     ablation: str | None = None,
+    triage_facts: dict | None = None,
 ) -> tuple[TriageOutput, Verdict | None, InvestigatorOutput | None, SkepticOutput | None]:
+    """triage_facts (agents/triage.py): the complaint history and trigger
+    state the Triage prompt asks for. With them, rule_triage() settles the
+    clear cases and the model sees the facts for the rest. None keeps the
+    old input (the bare segment row), for the before/after comparison."""
     triage, investigator, skeptic, adjudicator = build_agents(con, ablation=ablation)
 
-    triage_result = await Runner.run(
-        triage,
-        f"New complaint:\n{complaint_summary}\n\nDossier summary:\n{dossier_summary}",
-        context=ctx,
-    )
-    triage_out: TriageOutput = triage_result.final_output
+    triage_out = rule_triage(triage_facts) if triage_facts is not None else None
+    if triage_out is None:
+        facts = f"\n\nTriage facts (known at the complaint time):\n{json.dumps(triage_facts)}" if triage_facts else ""
+        triage_result = await Runner.run(
+            triage,
+            f"New complaint:\n{complaint_summary}\n\nDossier summary:\n{dossier_summary}{facts}",
+            context=ctx,
+        )
+        triage_out = triage_result.final_output
 
     if triage_out.decision == "discard":
         return triage_out, None, None, None
