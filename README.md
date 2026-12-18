@@ -297,3 +297,16 @@ opens weekly updates; patch and minor updates merge themselves once CI passes.
 ## What we cannot know
 
 See design spec §10. In short: SSURGO is dominant-component and reconnaissance-scale; `Urban land` means no answer, not low risk. Native soil is a proxy for trench backfill. No pipe material or age without a further GIS join. Moisture is city-wide, not per-segment — it modulates *when*, soil discriminates *where*. Labels are escalation/recurrence proxies, not utility repair records.
+
+## License
+
+Copyright (C) 2026 Vidit Arora, Rudransh Singh Rathore and Ishansh Sharma.
+
+The code in this repository is licensed under the GNU General Public License v3.0 (GPL-3.0-only). See [`LICENSE`](LICENSE). All three authors agreed to this license.
+
+The license covers the code only. It does not cover third-party data, which keeps its own terms:
+
+- Location values in the test fixtures, the saved-run fixture and `docs/report/data/` were fetched through the [Mireye](https://mireye.com) API. They come from public sources: USDA soil survey (SSURGO), USGS (elevation, karst, water data), US Census, EPA water systems, the US Drought Monitor and Overture Maps. Mireye's [terms](https://mireye.com/terms) apply to them.
+- Houston 311 data: City of Houston open data. NYC 311 data: NYC Open Data.
+- Street geometry: © OpenStreetMap contributors (ODbL), from the Geofabrik Texas extract. Map tiles: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Overture Maps data: © Overture Maps Foundation.
+- Rain data: NOAA NCEI.
