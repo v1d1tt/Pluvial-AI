@@ -107,7 +107,7 @@ def _verdict(disposition="inspect", field="complaint_history"):
 
 def _fake_cascade(seen_frozen_at, verdicts):
     """Stands in for the model: records the time each case was judged at."""
-    async def fake(con, ctx, complaint_summary, dossier_summary, ablation=None):
+    async def fake(con, ctx, complaint_summary, dossier_summary, ablation=None, triage_facts=None):
         case = json.loads(complaint_summary)
         seen_frozen_at[case["case_number"]] = ctx.frozen_at
         v = verdicts.get(case["case_number"], _verdict("close"))
