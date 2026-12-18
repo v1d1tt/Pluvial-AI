@@ -16,7 +16,7 @@ import json
 import time
 from contextlib import aclosing
 from datetime import datetime, timezone
-from typing import Any, AsyncIterator, Callable, Optional
+from typing import Any, AsyncIterator, Callable, Literal, Optional
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -36,10 +36,21 @@ def _event_of(frame: str) -> Optional[dict[str, Any]]:
     return None
 
 
-def _status(events: list[dict[str, Any]], finished: bool) -> str:
+RunStatus = Literal["done", "error", "incomplete"]
+
+
+def _status(events: list[dict[str, Any]]) -> RunStatus:
+    """A saved run's end state, from the events it sent:
+
+        error       an error event was sent
+        done        the last event is `done` (the rulings were recorded),
+                    even if the browser left right after it
+        incomplete  the stream stopped before `done` or `error`
+                    (the browser left, or the server stopped)
+    """
     if any(e["event"]["type"] == "error" for e in events):
         return "error"
-    if finished and events and events[-1]["event"]["type"] == "done":
+    if events and events[-1]["event"]["type"] == "done":
         return "done"
     return "incomplete"
 
@@ -58,7 +69,6 @@ async def record(
     started_at = datetime.now(timezone.utc)
     t0 = clock()
     events: list[dict[str, Any]] = []
-    finished = False
     try:
         async with aclosing(frames) as inner:
             async for frame in inner:
@@ -66,13 +76,12 @@ async def record(
                 if event is not None:
                     events.append({"t_ms": round((clock() - t0) * 1000), "event": event})
                 yield frame
-        finished = True
     finally:
         location = next((e["event"]["payload"] for e in events if e["event"]["type"] == "location"), None)
         if location is not None:
             with dal.connect() as con:
                 save_run(con, location=location, model=model, started_at=started_at,
-                         status=_status(events, finished), events=events)
+                         status=_status(events), events=events)
 
 
 def save_plan(con: psycopg.Connection, plan: dict[str, Any]) -> None:

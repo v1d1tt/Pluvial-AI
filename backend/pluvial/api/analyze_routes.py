@@ -59,6 +59,10 @@ def analyze_plan(req: PlanRequest) -> dict[str, Any]:
     return body
 
 
+# Advisory-lock class for "a run of this plan is in progress" (the lookup
+# ledger uses a different, single-key lock).
+RUN_LOCK_CLASS = 0x52554E  # "RUN"
+
 # One model check per server process, before the first live run: a run that
 # would fail at the first agent must not use Mireye lookups first.
 _model_check: dict[str, Any] | None = None
@@ -101,13 +105,26 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int = 0) -> Asy
             yield stream.make("error", {"message": f"no plan {location_id}; POST /analyze/plan first"}).to_sse()
             return
 
-        planned = dal.location_samples(con, location_id)
-        if any(s.get("profile") for s in planned):
+        # One run per plan at a time. Without the lock, two clicks (or two
+        # tabs) both pass the phase check below before either has written a
+        # point, and both spend the lookups. The lock is held by this
+        # connection for the whole run and freed when it closes.
+        if not con.execute("SELECT pg_try_advisory_lock(%s, %s) AS ok",
+                           (RUN_LOCK_CLASS, location_id)).fetchone()["ok"]:
             yield stream.make("error", {
-                "message": f"plan {location_id} has already been fetched; "
+                "message": f"plan {location_id} is already running in another request",
+            }).to_sse()
+            return
+
+        phase = dal.location_phase(con, location_id)
+        if phase != "planned":
+            yield stream.make("error", {
+                "message": f"plan {location_id} has already been fetched ({phase}); "
                            "plan again rather than fetching the same ground twice",
             }).to_sse()
             return
+
+        planned = dal.location_samples(con, location_id)
 
         yield stream.make("location", {
             "location_id": location_id,
@@ -266,4 +283,6 @@ def analysis_detail(location_id: int) -> dict[str, Any]:
         samples = dal.location_samples(con, location_id)
         rulings = dal.location_rulings(con, location_id)
         moisture = dal.current_trigger_state(con, region_key=location["region_key"])
-    return {"location": location, "samples": samples, "rulings": rulings, "moisture": moisture}
+        phase = dal.location_phase(con, location_id)
+    return {"location": location, "phase": phase, "samples": samples, "rulings": rulings,
+            "moisture": moisture}

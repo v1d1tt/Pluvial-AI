@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Iterator, Optional
+from typing import Any, Iterator, Literal, Optional
 
 import psycopg
 from psycopg.rows import dict_row
@@ -810,6 +810,34 @@ def record_threat_ruling(con: psycopg.Connection, r: ThreatRulingRecord) -> int:
         ),
     )
     return cur.fetchone()["ruling_id"]
+
+
+LocationPhase = Literal["planned", "fetched", "ruled"]
+
+
+def location_phase(con: psycopg.Connection, location_id: int) -> LocationPhase:
+    """Where one analysed location is in its life, read from its rows:
+
+        planned  the plan made its samples; no point is fetched yet
+        fetched  points were fetched, but no ruling was recorded
+                 (the run stopped, or failed, after the fetch)
+        ruled    the cascade recorded its rulings
+
+    Only `planned` may be run: a fetched plan is never fetched twice.
+    Plan the address again instead; cached points then cost no lookup.
+    """
+    row = con.execute(
+        """
+        SELECT
+          EXISTS (SELECT 1 FROM threat_rulings WHERE location_id = %(id)s) AS ruled,
+          EXISTS (SELECT 1 FROM location_samples
+                  WHERE location_id = %(id)s AND profile_json IS NOT NULL) AS fetched
+        """,
+        {"id": location_id},
+    ).fetchone()
+    if row["ruled"]:
+        return "ruled"
+    return "fetched" if row["fetched"] else "planned"
 
 
 def location_rulings(con: psycopg.Connection, location_id: int) -> list[dict[str, Any]]:

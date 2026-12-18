@@ -20,7 +20,25 @@ import {
   ThreatRuling,
 } from "./address-types";
 
+/** Where the analysis on screen is in its life. One field, so the screen
+ *  cannot be "running" and "finished" at once.
+ *
+ *    idle         nothing planned
+ *    planned      a plan is priced and waits for the click that spends
+ *    running      the run stream is open
+ *    done         the run sent `done`: the rulings are recorded
+ *    failed       the run sent `error`, or the request itself failed
+ *    interrupted  the stream ended with neither `done` nor `error`
+ *
+ *  planned -> running -> done | failed | interrupted. A failed or
+ *  interrupted plan is never run again: the server refuses a fetched plan,
+ *  so the screen offers "Plan again" (cached points then cost nothing).
+ *  Events that arrive after `done` (a chat turn's fetch) update the map but
+ *  do not move the phase. */
+export type AnalysisPhase = "idle" | "planned" | "running" | "done" | "failed" | "interrupted";
+
 export interface AnalysisState {
+  phase: AnalysisPhase;
   plan: AnalysisPlan | null;
   /** True when this view was rebuilt from memory rather than streamed. The
    *  lookup counter must not claim a run that did not happen in this tab. */
@@ -35,8 +53,6 @@ export interface AnalysisState {
   systemLog: LaneEntry[];
   triage: { decision: string; reason: string } | null;
   lookupsSpent: number;
-  running: boolean;
-  finished: boolean;
   error: string | null;
 }
 
@@ -67,6 +83,7 @@ export function emptyLanes(): Record<Threat, LaneState> {
 
 export function initialState(): AnalysisState {
   return {
+    phase: "idle",
     plan: null,
     restored: false,
     cells: [],
@@ -77,8 +94,6 @@ export function initialState(): AnalysisState {
     systemLog: [],
     triage: null,
     lookupsSpent: 0,
-    running: false,
-    finished: false,
     error: null,
   };
 }
@@ -86,6 +101,7 @@ export function initialState(): AnalysisState {
 export function stateFromPlan(plan: AnalysisPlan): AnalysisState {
   return {
     ...initialState(),
+    phase: "planned",
     plan,
     center: { lat: plan.lat, lon: plan.lon },
     samples: plan.samples.map((s) => ({
@@ -100,6 +116,8 @@ export function stateFromPlan(plan: AnalysisPlan): AnalysisState {
 }
 
 export interface StoredAnalysis {
+  /** The server's name for where this location is (`dal.location_phase`). */
+  phase?: "planned" | "fetched" | "ruled";
   location: {
     location_id: number;
     query_text: string;
@@ -140,9 +158,24 @@ type Action =
   | { kind: "plan"; plan: AnalysisPlan }
   | { kind: "hydrate"; stored: StoredAnalysis }
   | { kind: "event"; event: StreamEvent }
-  | { kind: "running"; running: boolean }
+  /** The run stream opened (a live run, or a replay starting). */
+  | { kind: "started" }
+  /** The run stream closed. If no `done` or `error` came, it was cut off. */
+  | { kind: "ended" }
   | { kind: "error"; message: string }
   | { kind: "reset" };
+
+/** True when the plan on screen may still be run (the only state with the
+ *  button that spends lookups). */
+export function canRun(state: AnalysisState): boolean {
+  return state.phase === "planned" && !state.restored;
+}
+
+/** True when the run stopped before its rulings, so the screen offers to
+ *  plan the address again. */
+export function stoppedEarly(state: AnalysisState): boolean {
+  return state.phase === "failed" || state.phase === "interrupted";
+}
 
 /** A vetoed point stays vetoed even if another lane cites it. The veto is a
  *  statement that no soil answer exists there, and that does not stop being
@@ -175,10 +208,15 @@ export function reduce(state: AnalysisState, action: Action): AnalysisState {
       return stateFromPlan(action.plan);
     case "hydrate":
       return hydrate(action.stored);
-    case "running":
-      return { ...state, running: action.running };
+    case "started":
+      // From idle too: a saved run made before plans were saved has no plan.
+      return state.phase === "planned" || state.phase === "idle"
+        ? { ...state, phase: "running", error: null }
+        : state;
+    case "ended":
+      return state.phase === "running" ? { ...state, phase: "interrupted" } : state;
     case "error":
-      return { ...state, error: action.message, running: false };
+      return { ...state, error: action.message, phase: state.phase === "done" ? "done" : "failed" };
     case "event":
       return applyEvent(state, action.event);
   }
@@ -281,7 +319,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
       lookups_spent: 0,
     },
     restored: true,
-    finished: true,
+    phase: stored.phase === undefined || stored.phase === "ruled" ? "done" : "interrupted",
   };
 
   let next = state;
@@ -339,7 +377,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
       seq,
     });
   }
-  return { ...next, finished: true, running: false };
+  return next;
 }
 
 export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisState {
@@ -551,10 +589,14 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     }
 
     case "done":
-      return { ...withLookups, running: false, finished: true };
+      return { ...withLookups, phase: withLookups.phase === "running" ? "done" : withLookups.phase };
 
     case "error":
-      return { ...withLookups, running: false, error: String(p.message ?? "stream failed") };
+      return {
+        ...withLookups,
+        phase: withLookups.phase === "running" ? "failed" : withLookups.phase,
+        error: String(p.message ?? "stream failed"),
+      };
 
     default:
       return withLookups;
