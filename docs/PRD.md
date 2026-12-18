@@ -115,7 +115,7 @@ Local only: the backend binds to 127.0.0.1 and CORS allows only `http://localhos
 | `GET /runs`, `GET /runs/{id}` | new | saved-runs list and one run's events |
 | `POST /chat`, `POST /chat/confirm` | keep | spending tools quote and stop; confirm counts against the limit |
 | `GET /chat/confirm` | remove | state change on GET |
-| `POST /reprofile/{id}` | change | counts against the monthly limit |
+| `POST /reprofile/{id}` | removed in the stage 10 review | an admin route with no caller; a cross-site page could spend lookups through it |
 | `GET /queue`, `/segments/{id}`, `/lookup`, `/stats`, `/verdicts`, `/verdicts/{id}` | keep | Houston board, read-only |
 
 Other rules: keys only in `backend/.env` (git-ignored), never in logs or the frontend bundle (tested); input length caps on address and chat; parameterized SQL only (check); no stack traces in responses; secret scanning on the repo; `pip-audit` and `npm audit` in CI; prompt-injection screen on chat input and on text fields from Mireye.

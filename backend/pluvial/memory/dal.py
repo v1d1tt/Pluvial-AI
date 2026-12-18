@@ -56,24 +56,16 @@ def connect(
     """Open a connection to the memory store.
 
     autocommit=True is for connections held open across long third-party
-    calls — the SSE analysis run, the chat turn, the regional traversal.
-    Neon sets `idle_in_transaction_session_timeout` to 5 minutes, and a
-    Mireye batch of 24 locations can take longer than that, so a connection
-    sitting inside an open transaction while it waits gets terminated by the
-    server. That is exactly what killed a live run: nine points were paid
-    for and none were recorded, because the write came back to a connection
-    Postgres had already closed.
+    calls: the SSE analysis run, the chat turn, the regional traversal. A
+    connection that waits inside an open transaction can be closed by the
+    server's idle timeout, and the paid-for points would then never be
+    written. Every write on these paths is independent and committed as it
+    happens (a fetched point, a scored cell, a ruling). Batch jobs and
+    migrations keep the default, where transactions do real work.
 
-    Autocommit removes the open transaction rather than the wait. It is
-    honest for these paths: every write in them is already independent and
-    committed as it happens — a fetched point, a scored cell, a ruling —
-    and none is part of a group that must land atomically. Batch jobs and
-    migrations keep the default, where transactions are doing real work.
+    Use a direct Postgres connection, not a transaction-mode pooler: the
+    run lock in analyze_routes is a session-level advisory lock.
     """
-    # DATABASE_URL points at Neon's pooled (PgBouncer transaction-mode)
-    # endpoint. Session-level state like search_path can leak across
-    # logical connections there, so pin it explicitly on every connect
-    # rather than trusting whatever a pooled backend was left with.
     url = database_url or globals()["database_url"]()
     con = psycopg.connect(url, row_factory=dict_row, autocommit=autocommit)
     con.execute("SET search_path TO public")

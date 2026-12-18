@@ -164,3 +164,32 @@ def test_the_ruling_events_own_threat_field_is_unaffected_by_the_lane(stubbed_ag
     assert len(ruling_events) == 1
     assert ruling_events[0].payload["threat"] == "foundation"
     assert ruling_events[0].lane == "region-3-foundation"
+
+
+def test_one_failing_lane_cancels_the_others_and_raises_its_own_error(stubbed_agents, monkeypatch):
+    """A lane that fails (a Gemini 429, say) must not leave the other two
+    calling the model for a run that is already reported as failed."""
+    from pluvial.agents.address_stream import stream_all_threats
+
+    cancelled: list[str] = []
+
+    async def cascade(ctx, threat, summary, stream, emit, lane):
+        if threat == "foundation":
+            raise RuntimeError("429 quota")
+        try:
+            await asyncio.sleep(10)
+        except asyncio.CancelledError:
+            cancelled.append(threat)
+            raise
+
+    monkeypatch.setattr(stubbed_agents, "stream_threat_cascade", cascade)
+
+    async def go():
+        async def emit(event):
+            pass
+
+        await stream_all_threats(SimpleNamespace(con=None), EventStream(), emit)
+
+    with pytest.raises(RuntimeError, match="429 quota"):
+        asyncio.run(go())
+    assert sorted(cancelled) == ["service_lines", "subsidence"]

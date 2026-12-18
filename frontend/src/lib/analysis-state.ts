@@ -52,21 +52,18 @@ export interface AnalysisState {
   lanes: Record<Threat, LaneState>;
   systemLog: LaneEntry[];
   triage: { decision: string; reason: string } | null;
+  /** Lookups used on this screen: earlier requests plus the open one. */
   lookupsSpent: number;
+  /** Lookups from requests that already ended. Each request's events count
+   *  from 0 (one EventStream per request), so a chat fetch after a run
+   *  adds to the run's total instead of replacing it. */
+  lookupsBefore: number;
   error: string | null;
 }
 
-/** A React key for LaneEntry, generated independently of the backend's
- *  `event.seq`. The backend's seq only counts events within ONE SSE
- *  request — every `/analyze/run`, `/chat` and `/chat/confirm` call starts
- *  a fresh EventStream at seq=1 — but a session's lane entries accumulate
- *  across many such requests (a chat turn appends to lanes a prior run
- *  already populated). Keying React's list on the raw backend seq meant
- *  two entries from different requests could carry the same small integer
- *  and collide as React keys — observed live as a "two children with the
- *  same key" warning once a chat-driven regional search's own EventStream
- *  restarted numbering from 1. This counter is unique for the page's
- *  entire lifetime, independent of how many requests contributed entries. */
+/** A React key for LaneEntry, unique for the page's lifetime. The
+ *  backend's `event.seq` restarts at 1 in every request, and one screen
+ *  collects entries from several requests (a run, then chat turns). */
 let nextEntryKey = 0;
 function entryKey(): number {
   nextEntryKey += 1;
@@ -94,6 +91,7 @@ export function initialState(): AnalysisState {
     systemLog: [],
     triage: null,
     lookupsSpent: 0,
+    lookupsBefore: 0,
     error: null,
   };
 }
@@ -160,6 +158,8 @@ type Action =
   | { kind: "event"; event: StreamEvent }
   /** The run stream opened (a live run, or a replay starting). */
   | { kind: "started" }
+  /** Another stream opened on the same screen (a chat turn or a confirm). */
+  | { kind: "stream_opened" }
   /** The run stream closed. If no `done` or `error` came, it was cut off. */
   | { kind: "ended" }
   | { kind: "error"; message: string }
@@ -211,8 +211,10 @@ export function reduce(state: AnalysisState, action: Action): AnalysisState {
     case "started":
       // From idle too: a saved run made before plans were saved has no plan.
       return state.phase === "planned" || state.phase === "idle"
-        ? { ...state, phase: "running", error: null }
+        ? { ...state, phase: "running", error: null, lookupsBefore: state.lookupsSpent }
         : state;
+    case "stream_opened":
+      return { ...state, lookupsBefore: state.lookupsSpent };
     case "ended":
       return state.phase === "running" ? { ...state, phase: "interrupted" } : state;
     case "error":
@@ -381,7 +383,7 @@ export function hydrate(stored: StoredAnalysis): AnalysisState {
 }
 
 export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisState {
-  const withLookups = { ...state, lookupsSpent: event.lookups_spent };
+  const withLookups = { ...state, lookupsSpent: state.lookupsBefore + event.lookups_spent };
   const p = event.payload as Record<string, never>;
 
   switch (event.type) {
@@ -430,14 +432,9 @@ export function applyEvent(state: AnalysisState, event: StreamEvent): AnalysisSt
     }
 
     case "triage":
-      // Defense in depth: the backend now scopes every non-primary caller
-      // (region search's per-survivor adjudication) to a prefixed lane like
-      // "region-1-system" rather than bare "system", specifically so this
-      // never fires for anything but the address actually being viewed. A
-      // live run demonstrated the failure mode before that existed — a
-      // chat-driven regional search overwrote the triage line of the
-      // address on screen — so this stays lane-gated even though the
-      // backend should never send anything else here.
+      // Only the address on screen sets the triage line. Region-search
+      // survivors use prefixed lanes ("region-1-system"); this check keeps
+      // them off it even if a prefix is ever missed.
       if (event.lane !== "system") return withLookups;
       return {
         ...withLookups,

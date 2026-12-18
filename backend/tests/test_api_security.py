@@ -46,7 +46,7 @@ def _routes() -> dict[str, set[str]]:
 
 def test_every_route_that_can_fetch_is_post_only():
     routes = _routes()
-    for path in ("/analyze/run", "/chat/confirm", "/reprofile/{segment_id}"):
+    for path in ("/analyze/run", "/chat/confirm"):
         assert routes[path] == {"POST"}, path
 
 
@@ -60,9 +60,14 @@ def test_every_endpoint_has_a_row():
         for line in table.splitlines()
         if line.startswith("| ") and len(cells := [c.strip() for c in line.split("|")]) > 3
     }
-    for path, methods in _routes().items():
-        for method in methods:
-            assert (method, path) in rows, f"{method} {path} has no row in docs/security/endpoints.md"
+    served = {(method, path) for path, methods in _routes().items() for method in methods}
+    for method, path in served:
+        assert (method, path) in rows, f"{method} {path} has no row in docs/security/endpoints.md"
+    # And no row for a route that is gone: the table must not promise rules
+    # for something the app no longer serves.
+    rows.discard(("Method", "Path"))
+    rows = {r for r in rows if not set(r[0]) <= {"-"}}  # the header rule line
+    assert rows <= served, f"rows with no route: {sorted(rows - served)}"
 
 
 # --- CORS ----------------------------------------------------------------------
@@ -154,3 +159,36 @@ def test_the_mireye_key_is_sent_only_as_a_header():
     )
     client.quote(["elevation"])
     assert MIREYE_CANARY not in str(seen[0].url)
+
+
+# --- cross-site requests -------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", [
+    "/analyze/run?location_id=1",
+    "/chat/confirm?session_id=s&pending_id=p",
+    "/analyze/plan",
+])
+@pytest.mark.parametrize("origin", ["https://evil.example", "null", "http://localhost:3001"])
+def test_a_post_from_another_site_is_refused_before_the_route_runs(client, monkeypatch, path, origin):
+    # A no-cors "simple" POST gets no preflight; the Origin check must stop it.
+    from pluvial.api import analyze_routes
+
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("the route ran for a cross-site request")
+
+    monkeypatch.setattr(analyze_routes, "_analysis_events", must_not_run)
+    monkeypatch.setattr(analyze_routes.analyze, "plan", must_not_run)
+    r = client.post(path, headers={"Origin": origin, "content-type": "text/plain"}, content="x")
+    assert r.status_code == 403
+
+
+def test_a_post_from_the_local_frontend_reaches_the_route(client):
+    r = client.post("/analyze/plan", headers={"Origin": "http://localhost:3000"}, json={"address": "x"})
+    assert r.status_code == 422  # the route's own validation ran
+
+
+@pytest.mark.parametrize("host", ["evil.example", "evil.example:8811", "192.168.1.5"])
+def test_a_request_for_another_host_name_is_refused(client, host):
+    # DNS rebinding sends the attacker's host name to 127.0.0.1.
+    assert client.get("/healthz", headers={"Host": host}).status_code == 400

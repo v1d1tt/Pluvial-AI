@@ -10,8 +10,8 @@ structure to exploit. They need *a working account*, and the failure mode
 that matters is an account whose monthly allowance has run out mid-session,
 which happened for real on 2026-08-25 partway through a regional search.
 `MireyeClientPool` handles exactly that: it fails over to the next
-configured account and remembers, for the life of the process, which ones
-are spent.
+configured account and remembers, for the life of the pool (one request),
+which ones are spent.
 """
 from __future__ import annotations
 
@@ -46,15 +46,6 @@ def available_accounts() -> list[MireyeAccount]:
         for key in ENV_KEYS
         if os.environ.get(key)
     ]
-
-
-def primary_account() -> MireyeAccount:
-    accounts = available_accounts()
-    if not accounts:
-        raise NoMireyeAccountConfigured(
-            f"set one of {', '.join(ENV_KEYS)} — address mode fetches live and cannot run without it"
-        )
-    return accounts[0]
 
 
 def _batch_is_credit_exhausted(response: dict[str, Any]) -> bool:

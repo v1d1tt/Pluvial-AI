@@ -4,15 +4,15 @@ Rulings landing is where a reader becomes most curious, and a form that
 returns three cards is a report generator. Being able to interrogate the
 result is what makes this read as an agent rather than a pipeline.
 
-The toolset is deliberately small and typed. Two of the five tools spend
-Mireye lookups, and neither can spend them: they propose a fetch and emit a
-`quote`, and only a click confirms it. That is the same rule
-`MireyeToolWrapper` enforces on the cascade — an agent may ask, a person
-authorises — applied to conversation.
+The toolset is small and typed. Three of the six tools would spend
+Mireye lookups (sample_point, analyze_location, search_region), and none
+can spend them: each proposes a fetch and emits a `quote`, and only a
+click on POST /chat/confirm spends. An agent may ask; a person authorises.
 """
 from __future__ import annotations
 
 import json
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -80,7 +80,7 @@ class PendingSpend:
     quote should expire, not linger in a database waiting to be honoured."""
 
     pending_id: str
-    kind: str                      # sample_point | analyze_location
+    kind: str                      # sample_point | analyze_location | search_region
     lookups_needed: int
     payload: dict[str, Any]
 
@@ -246,13 +246,15 @@ async def analyze_location(wrapper: RunContextWrapper[OrchestratorContext], addr
     """Propose the full nine-point pipeline on a NEW address. Quotes and
     spends nothing; the person confirms. Use this when the question is about
     somewhere else, not about more of this lot."""
-    from pluvial import analyze
+    from pluvial import analyze, saved_runs
 
     ctx = wrapper.context
     try:
         plan = analyze.plan(ctx.con, address)
     except analyze.GeocodeFailed as e:
         return json.dumps({"error": str(e)})
+    # Saved like a plan from the address box, so its saved run can replay.
+    saved_runs.save_plan(ctx.con, {**plan.as_dict(), "lookups_spent": 0})
 
     pending_id = f"location-{plan.location_id}"
     ctx.pending[pending_id] = PendingSpend(
@@ -296,7 +298,7 @@ async def search_region(
     # a search is capped well below it.
     budget = max(10, min(int(lookup_budget), 100))
 
-    pending_id = f"region-{len(ctx.pending)}-{abs(hash(query)) % 10**6}"
+    pending_id = f"region-{uuid.uuid4().hex[:12]}"
     ctx.pending[pending_id] = PendingSpend(
         pending_id=pending_id, kind="search_region", lookups_needed=budget,
         payload={"query": query, "lookup_budget": budget},

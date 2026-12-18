@@ -1,11 +1,5 @@
--- Pluvial-AI memory store. Postgres (Neon). See design spec §5.3 and
--- docs/superpowers/specs/2026-08-24-neon-postgres-port-design.md.
---
--- Mechanical 1:1 translation of schema.sql (SQLite) — no structural
--- changes: same tables, same columns, same relationships. Only types
--- change: INTEGER PRIMARY KEY AUTOINCREMENT -> BIGSERIAL, *_json TEXT ->
--- JSONB, soil_usable INTEGER -> BOOLEAN, TEXT timestamps -> TIMESTAMPTZ/DATE,
--- REAL -> DOUBLE PRECISION.
+-- Pluvial-AI memory store: local Postgres. See design spec section 5.3.
+-- Later changes are in memory/migrations.py.
 --
 -- segments: one row per OSM street segment we've profiled through Mireye.
 -- The physical profile is fetched once and cached forever (§9 budget).

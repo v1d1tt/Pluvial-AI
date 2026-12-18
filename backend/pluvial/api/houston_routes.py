@@ -6,32 +6,27 @@ stats. Address mode lives in `analyze_routes.py`; saved runs in
 GET /queue         today's Triage-promoted cases with their verdicts, for
                    the dispatcher board's three columns.
 GET /segments/{id} a segment's physical profile and complaint history.
-POST /reprofile/{id} force a fresh Mireye fetch for a segment (admin use;
-                   counts against the run ceiling and the monthly limit).
 """
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from pluvial.geo.sample_plan import haversine_m
 from pluvial.memory import dal
-from pluvial.mireye.client import MireyeAccount, MireyeClient
-from pluvial.mireye.lookups import MonthlyLimitReached
-from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget, RunBudgetExceeded
 
 router = APIRouter()
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org/search"
+MAX_LIST = 500  # the most rows a list route returns
 
 
 @router.get("/queue")
-def queue(limit: int = 100):
+def queue(limit: int = Query(100, ge=1, le=MAX_LIST)):
     with dal.connect() as con:
         rows = dal.queue_cards(con, limit)
 
@@ -59,32 +54,8 @@ def segment_detail(segment_id: int):
     }
 
 
-@router.post("/reprofile/{segment_id}")
-def reprofile(segment_id: int):
-    key = os.environ.get("MIREYE_API_KEY_1")
-    if not key:
-        raise HTTPException(status_code=400, detail="MIREYE_API_KEY_1 not set")
-    ceiling = int(os.environ.get("PLUVIAL_CREDIT_CEILING_PER_RUN", 500))
-
-    with dal.connect() as con:
-        seg = dal.get_segment(con, segment_id)
-        if seg is None:
-            raise HTTPException(status_code=404, detail="segment not found")
-
-        account = MireyeAccount(label="admin-reprofile", api_key=key)
-        with MireyeClient(account) as client:
-            wrapper = MireyeToolWrapper(con, client, RunBudget(ceiling=ceiling))
-            try:
-                result = wrapper.mireye_profile(
-                    segment_id, seg["centroid_lat"], seg["centroid_lon"], force_refresh=True
-                )
-            except (RunBudgetExceeded, MonthlyLimitReached) as e:
-                raise HTTPException(status_code=402, detail=str(e))
-    return result
-
-
 @router.get("/lookup")
-def lookup(address: str):
+def lookup(address: str = Query(min_length=3, max_length=200)):
     """Public surface: geocode a free-text address, find the nearest known
     street segment, and return the same physical-profile + verdict-history
     view as /segments/{id}. Owner lookup is explicitly out of scope (design
@@ -182,7 +153,7 @@ def _read_eval_summary() -> dict:
 
 
 @router.get("/verdicts")
-def list_verdicts(limit: int = 60):
+def list_verdicts(limit: int = Query(60, ge=1, le=MAX_LIST)):
     """Lightweight list for browsing into case files."""
     with dal.connect() as con:
         rows = dal.list_verdicts_brief(con, limit)

@@ -1,9 +1,4 @@
-"""Address mode's HTTP surface: plan, run, and chat.
-
-Split into its own router rather than piled into `app.py`, which is already
-the Houston evaluation surface (queue, segments, verdicts, stats). The two
-sets of endpoints answer to different products and it should be obvious
-from the file list which is which.
+"""Address mode's HTTP surface: plan, run, and one stored analysis.
 
 The split between `/analyze/plan` and `POST /analyze/run` is the lookup
 gate, and it is structural rather than advisory: `plan` has no code path
@@ -162,7 +157,7 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int = 0) -> Asy
         yield stream.make("stage", {
             "stage": "moisture", "status": "finished",
             "label": (
-                "moisture history unavailable — continuing without it" if synced < 0
+                "moisture history unavailable; continuing without it" if synced < 0
                 else f"synced {synced} days from NOAA" if synced
                 else "moisture history already current"
             ),
