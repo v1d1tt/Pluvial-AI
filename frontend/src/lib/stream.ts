@@ -6,8 +6,7 @@
  *  that have to be kept in agreement about the same envelope.
  */
 import { StreamEvent } from "./address-types";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8811";
+import { API_BASE } from "./http";
 
 export interface StreamOptions {
   method?: "GET" | "POST";
@@ -66,4 +65,3 @@ export async function* streamEvents(
   }
 }
 
-export { API_BASE };

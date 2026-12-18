@@ -117,6 +117,21 @@ class AnalysisPlan:
     lookups_left: int            # left this month before the request
     lookups_limit: int
 
+    @classmethod
+    def from_rows(cls, location: dict[str, Any], samples: list[dict[str, Any]]) -> "AnalysisPlan":
+        """The plan a confirmed run works from, rebuilt from the stored
+        location and sample rows. It carries only what the fetch and the
+        moisture sync read; the station and lookup counts belong to the
+        quote, which was already shown."""
+        return cls(
+            location_id=location["location_id"], query_text=location["query_text"],
+            label=location["label"], lat=location["lat"], lon=location["lon"],
+            region_key=location["region_key"], station_name="", station_distance_m=0.0,
+            samples=[{"sample_id": s["sample_id"], "role": s["role"], "lat": s["lat"], "lon": s["lon"]}
+                     for s in samples],
+            fields=[], lookups_needed=0, lookups_left=0, lookups_limit=0,
+        )
+
     def as_dict(self) -> dict[str, Any]:
         return {
             "location_id": self.location_id,
