@@ -812,6 +812,16 @@ def record_threat_ruling(con: psycopg.Connection, r: ThreatRulingRecord) -> int:
     return cur.fetchone()["ruling_id"]
 
 
+def rename_ruling_columns(row: dict[str, Any]) -> dict[str, Any]:
+    """Give a verdict or threat-ruling row its API names, in place:
+    reasoning_json -> reasoning, cited_evidence_json -> cited_evidence,
+    invalidation_condition_json -> invalidation_condition."""
+    row["reasoning"] = row.pop("reasoning_json")
+    row["cited_evidence"] = row.pop("cited_evidence_json")
+    row["invalidation_condition"] = row.pop("invalidation_condition_json")
+    return row
+
+
 LocationPhase = Literal["planned", "fetched", "ruled"]
 
 
@@ -851,9 +861,7 @@ def location_rulings(con: psycopg.Connection, location_id: int) -> list[dict[str
     out = []
     for r in rows:
         d = dict(r)
-        d["reasoning"] = d.pop("reasoning_json")
-        d["cited_evidence"] = d.pop("cited_evidence_json")
-        d["invalidation_condition"] = d.pop("invalidation_condition_json")
+        rename_ruling_columns(d)
         out.append(d)
     return out
 

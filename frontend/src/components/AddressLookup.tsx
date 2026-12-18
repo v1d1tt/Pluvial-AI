@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchLookup, LookupError } from "@/lib/api";
+import { fetchLookup } from "@/lib/api";
+import { HttpError } from "@/lib/http";
 import { LookupResponse } from "@/lib/types";
 import { SectionCut } from "@/components/SectionCut";
 
@@ -45,7 +46,7 @@ export function AddressLookup({ initialQuery = "" }: { initialQuery?: string }) 
       if (mine === searchSeq.current) setResult(found);
     } catch (err) {
       if (mine !== searchSeq.current) return;
-      if (err instanceof LookupError && err.status === 404) {
+      if (err instanceof HttpError && err.status === 404) {
         setError("No street on file near that address. Try a Houston street name.");
       } else {
         setError(err instanceof Error ? err.message : "Something went wrong.");

@@ -139,14 +139,7 @@ async def _analysis_events(location_id: int, run_budget_ceiling: int = 0) -> Asy
                 "sample_id": s["sample_id"], "role": s["role"], "lat": s["lat"], "lon": s["lon"],
             }).to_sse()
 
-        plan = analyze.AnalysisPlan(
-            location_id=location_id, query_text=location["query_text"], label=location["label"],
-            lat=location["lat"], lon=location["lon"], region_key=location["region_key"],
-            station_name="", station_distance_m=0.0,
-            samples=[{"sample_id": s["sample_id"], "role": s["role"], "lat": s["lat"], "lon": s["lon"]}
-                     for s in planned],
-            fields=[], lookups_needed=0, lookups_left=0, lookups_limit=0,
-        )
+        plan = analyze.AnalysisPlan.from_rows(location, planned)
 
         # The moisture sync is free (NOAA + USDM are keyless) and usually a
         # no-op, but the first time a region is seen it pulls 120 days from

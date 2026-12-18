@@ -7,9 +7,10 @@ import { GroundMap } from "@/components/GroundMap";
 import { SampleInspector } from "@/components/SampleInspector";
 import { THREAT_LABEL, ThreatLane } from "@/components/ThreatLane";
 import { formatDate, formatDuration } from "@/components/SavedRunList";
-import { chatConfirmPath, chatPath, fetchAnalysis, getRun, PlanError, planAnalysis, runPath } from "@/lib/address-api";
+import { chatConfirmPath, chatPath, fetchAnalysis, getRun, planAnalysis, runPath } from "@/lib/address-api";
+import { HttpError } from "@/lib/http";
 import { Threat, THREATS } from "@/lib/address-types";
-import { AnalysisState, canRun, initialState, reduce, stoppedEarly, StoredAnalysis } from "@/lib/analysis-state";
+import { AnalysisState, canRun, initialState, reduce, stoppedEarly } from "@/lib/analysis-state";
 import { paceForReading, ReplayPlayer, ReplayStatus, SavedRun, SPEEDS } from "@/lib/replay";
 import { streamEvents } from "@/lib/stream";
 
@@ -171,7 +172,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
     } catch (e) {
       if (mine !== planSeq.current) return;
       setPlanError(
-        e instanceof PlanError && e.status === 404
+        e instanceof HttpError && e.status === 404
           ? "No US address matched that. Try adding a city and state."
           : e instanceof Error
             ? e.message
@@ -283,7 +284,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
     let cancelled = false;
     (async () => {
       try {
-        const stored = (await fetchAnalysis(locationId)) as StoredAnalysis;
+        const stored = await fetchAnalysis(locationId);
         if (!cancelled) {
           dispatch({ kind: "hydrate", stored });
           setAddress(stored.location.query_text);
