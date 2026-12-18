@@ -75,6 +75,15 @@ export function dueUntil(events: SavedEvent[], from: number, cursorMs: number): 
   return i;
 }
 
+/** The player's state, as one value:
+ *
+ *    idle     made, not played yet
+ *    playing  the timer runs
+ *    paused   stopped part way; play() goes on from the same point
+ *    ended    every event is out; play() starts again from the top
+ */
+export type ReplayStatus = "idle" | "playing" | "paused" | "ended";
+
 export interface ReplayHandlers {
   /** Called before the first event, and again on restart: reset the screen. */
   onStart: () => void;
@@ -82,6 +91,8 @@ export interface ReplayHandlers {
   onEnd: () => void;
   /** Run time reached, in ms, after each tick. */
   onTick?: (cursorMs: number) => void;
+  /** Called on every status change, so the screen never has to ask. */
+  onStatus?: (status: ReplayStatus) => void;
 }
 
 export class ReplayPlayer {
@@ -89,7 +100,7 @@ export class ReplayPlayer {
   private cursorMs = 0;
   private speed = 1;
   private last = 0;
-  private started = false;
+  private _status: ReplayStatus = "idle";
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -98,33 +109,37 @@ export class ReplayPlayer {
     private readonly tickMs = 50,
   ) {}
 
+  get status(): ReplayStatus {
+    return this._status;
+  }
+
   get playing(): boolean {
-    return this.timer !== null;
+    return this._status === "playing";
   }
 
   get ended(): boolean {
-    return this.index >= this.events.length;
+    return this._status === "ended";
   }
 
   play(): void {
-    if (this.playing) return;
-    if (this.ended && this.started) {
+    if (this._status === "playing") return;
+    if (this._status === "ended") {
       this.restart();
       return;
     }
-    if (!this.started) {
-      this.started = true;
-      this.handlers.onStart();
-    }
+    if (this._status === "idle") this.handlers.onStart();
     this.last = Date.now();
     this.timer = setInterval(() => this.tick(), this.tickMs);
+    this.setStatus("playing");
     this.tick();
   }
 
   pause(): void {
-    if (!this.playing) return;
+    if (this._status !== "playing") return;
     this.tick();
+    if (this._status !== "playing") return; // that tick reached the end
     this.stop();
+    this.setStatus("paused");
   }
 
   setSpeed(speed: number): void {
@@ -136,7 +151,7 @@ export class ReplayPlayer {
     this.stop();
     this.index = 0;
     this.cursorMs = 0;
-    this.started = false;
+    this._status = "idle";
     this.play();
   }
 
@@ -150,6 +165,12 @@ export class ReplayPlayer {
     this.timer = null;
   }
 
+  private setStatus(status: ReplayStatus): void {
+    if (status === this._status) return;
+    this._status = status;
+    this.handlers.onStatus?.(status);
+  }
+
   private tick(): void {
     const now = Date.now();
     this.cursorMs += (now - this.last) * this.speed;
@@ -160,8 +181,9 @@ export class ReplayPlayer {
       this.index += 1;
     }
     this.handlers.onTick?.(this.cursorMs);
-    if (this.ended) {
+    if (this.index >= this.events.length) {
       this.stop();
+      this.setStatus("ended");
       this.handlers.onEnd();
     }
   }

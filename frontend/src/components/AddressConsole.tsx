@@ -9,8 +9,8 @@ import { THREAT_LABEL, ThreatLane } from "@/components/ThreatLane";
 import { formatDate, formatDuration } from "@/components/SavedRunList";
 import { chatConfirmPath, chatPath, fetchAnalysis, getRun, PlanError, planAnalysis, runPath } from "@/lib/address-api";
 import { Threat, THREATS } from "@/lib/address-types";
-import { AnalysisState, initialState, reduce, StoredAnalysis } from "@/lib/analysis-state";
-import { paceForReading, ReplayPlayer, SavedRun, SPEEDS } from "@/lib/replay";
+import { AnalysisState, canRun, initialState, reduce, stoppedEarly, StoredAnalysis } from "@/lib/analysis-state";
+import { paceForReading, ReplayPlayer, ReplayStatus, SavedRun, SPEEDS } from "@/lib/replay";
 import { streamEvents } from "@/lib/stream";
 
 /* Every one of these has actually been run, and the note says what came
@@ -43,8 +43,7 @@ function LookupCounter({ spent, needed }: { spent: number; needed: number | null
    so a replay is never mistaken for a live run. */
 function ReplayBar({
   run,
-  playing,
-  ended,
+  status,
   cursorMs,
   durationMs,
   speed,
@@ -53,8 +52,7 @@ function ReplayBar({
   onSpeed,
 }: {
   run: SavedRun;
-  playing: boolean;
-  ended: boolean;
+  status: ReplayStatus;
   cursorMs: number;
   durationMs: number;
   speed: number;
@@ -88,7 +86,7 @@ function ReplayBar({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onPlayPause} className={button}>
-            {playing ? "Pause" : ended ? "Play again" : "Play"}
+            {status === "playing" ? "Pause" : status === "ended" ? "Play again" : "Play"}
           </button>
           <button type="button" onClick={onRestart} className={button}>
             Restart
@@ -121,7 +119,11 @@ function ReplayBar({
 export function AddressConsole({ locationId, runId }: { locationId?: number; runId?: number }) {
   const [state, dispatch] = useReducer(reduce, undefined, initialState);
   const [savedRun, setSavedRun] = useState<SavedRun | null>(null);
-  const [replay, setReplay] = useState({ playing: false, ended: false, cursorMs: 0, speed: 1 });
+  const [replay, setReplay] = useState<{ status: ReplayStatus; cursorMs: number; speed: number }>({
+    status: "idle",
+    cursorMs: 0,
+    speed: 1,
+  });
   const player = useRef<ReplayPlayer | null>(null);
   const [pacedMs, setPacedMs] = useState(0);
   const [address, setAddress] = useState("");
@@ -130,6 +132,10 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
   const [selected, setSelected] = useState<number | null>(null);
   const [expandedLane, setExpandedLane] = useState<Threat>("foundation");
   const abort = useRef<AbortController | null>(null);
+  /* Each plan request gets a number; only the newest one may land. Without
+     it, a slow first plan that returns after a second one would replace
+     the address the person typed last. */
+  const planSeq = useRef(0);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [quote, setQuote] = useState<PendingQuote | null>(null);
@@ -154,13 +160,16 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
     const q = value.trim();
     if (!q) return;
     abort.current?.abort();
+    const mine = ++planSeq.current;
     setPlanning(true);
     setPlanError(null);
     setSelected(null);
     dispatch({ kind: "reset" });
     try {
-      dispatch({ kind: "plan", plan: await planAnalysis(q) });
+      const fresh = await planAnalysis(q);
+      if (mine === planSeq.current) dispatch({ kind: "plan", plan: fresh });
     } catch (e) {
+      if (mine !== planSeq.current) return;
       setPlanError(
         e instanceof PlanError && e.status === 404
           ? "No US address matched that. Try adding a city and state."
@@ -169,7 +178,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             : "Planning failed.",
       );
     } finally {
-      setPlanning(false);
+      if (mine === planSeq.current) setPlanning(false);
     }
   }, []);
 
@@ -179,7 +188,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
     if (!plan) return;
     const controller = new AbortController();
     abort.current = controller;
-    dispatch({ kind: "running", running: true });
+    dispatch({ kind: "started" });
     try {
       for await (const event of streamEvents(runPath(plan.location_id), {
         method: "POST",
@@ -187,7 +196,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
       })) {
         dispatch({ kind: "event", event });
       }
-      dispatch({ kind: "running", running: false });
+      dispatch({ kind: "ended" });
     } catch (e) {
       if (controller.signal.aborted) return;
       dispatch({ kind: "error", message: e instanceof Error ? e.message : "Run failed." });
@@ -302,24 +311,19 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
         const events = paceForReading(run.events);
         setSavedRun(run);
         setPacedMs(events.length ? events[events.length - 1].t_ms : 0);
-        const sync = () =>
-          setReplay((r) => ({ ...r, playing: p.playing, ended: p.ended }));
         const p = new ReplayPlayer(events, {
           onStart: () => {
             setSelected(null);
             dispatch(run.plan ? { kind: "plan", plan: run.plan } : { kind: "reset" });
-            dispatch({ kind: "running", running: true });
+            dispatch({ kind: "started" });
           },
           onEvent: (event) => dispatch({ kind: "event", event }),
-          onEnd: () => {
-            dispatch({ kind: "running", running: false });
-            sync();
-          },
+          onEnd: () => dispatch({ kind: "ended" }),
           onTick: (cursorMs) => setReplay((r) => (r.cursorMs === cursorMs ? r : { ...r, cursorMs })),
+          onStatus: (status) => setReplay((r) => ({ ...r, status })),
         });
         player.current = p;
         p.play();
-        sync();
       } catch (e) {
         if (!cancelled) setPlanError(e instanceof Error ? e.message : "Could not load that saved run.");
       }
@@ -332,22 +336,14 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
   }, [runId]);
 
   const replayControls = useMemo(() => {
-    const sync = () => {
-      const p = player.current;
-      if (p) setReplay((r) => ({ ...r, playing: p.playing, ended: p.ended }));
-    };
     return {
       playPause: () => {
         const p = player.current;
         if (!p) return;
         if (p.playing) p.pause();
         else p.play();
-        sync();
       },
-      restart: () => {
-        player.current?.restart();
-        sync();
-      },
+      restart: () => player.current?.restart(),
       speed: (speed: number) => {
         player.current?.setSpeed(speed);
         setReplay((r) => ({ ...r, speed }));
@@ -400,8 +396,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
       {savedRun && (
         <ReplayBar
           run={savedRun}
-          playing={replay.playing}
-          ended={replay.ended}
+          status={replay.status}
           cursorMs={replay.cursorMs}
           durationMs={pacedMs}
           speed={replay.speed}
@@ -464,7 +459,7 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
       </div>
 
       {/* ── the quote gate ───────────────────────────────────────────── */}
-      {plan && runId == null && !state.restored && !state.running && !state.finished && (
+      {plan && runId == null && canRun(state) && (
         <div className="border-b border-ground-700 bg-ground-850 px-5 py-3.5 sm:px-8">
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
             <div>
@@ -484,6 +479,29 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
               className="rounded bg-moisture px-5 py-2.5 text-[14px] font-medium text-ground-900 transition-opacity duration-200 hover:opacity-90"
             >
               Use {plan.lookups_needed} lookups & run
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── a run that stopped before its rulings ────────────────────── */}
+      {runId == null && stoppedEarly(state) && (
+        <div className="border-b border-ground-700 bg-ground-850 px-5 py-3.5 sm:px-8">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
+            <p className="text-[13.5px] text-bone-dim">
+              {state.phase === "failed"
+                ? "This run stopped with an error before the rulings."
+                : "This run stopped before the rulings."}{" "}
+              A plan is fetched only once. Plan the address again: points already fetched come from
+              the cache and use no lookups.
+            </p>
+            <button
+              type="button"
+              onClick={() => doPlan(address || plan?.query_text || "")}
+              disabled={planning}
+              className="rounded bg-bone px-5 py-2.5 text-[14px] font-medium text-ground-900 transition-opacity duration-200 disabled:opacity-40"
+            >
+              Plan again
             </button>
           </div>
         </div>
@@ -579,14 +597,14 @@ export function AddressConsole({ locationId, runId }: { locationId?: number; run
             turns={turns}
             quote={quote}
             busy={chatBusy}
-            disabled={!state.finished}
+            disabled={state.phase !== "done"}
             onSend={sendChat}
             onConfirm={confirmQuote}
             onDismissQuote={() => setQuote(null)}
           />
           )}
 
-          {state.finished && (
+          {state.phase === "done" && (
             <p className="text-center text-[13px] text-bone-dim">
               {THREATS.map((t) => `${THREAT_LABEL[t]}: ${state.lanes[t].ruling?.severity ?? "no ruling"}`).join(
                 ", ",

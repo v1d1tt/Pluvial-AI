@@ -8,8 +8,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AnalysisPlan, StreamEvent } from "./address-types";
-import { AnalysisState, initialState, reduce } from "./analysis-state";
-import { dueUntil, paceForReading, ReplayPlayer, SavedRun } from "./replay";
+import { AnalysisState, canRun, initialState, reduce, stoppedEarly } from "./analysis-state";
+import { dueUntil, paceForReading, ReplayPlayer, ReplayStatus, SavedRun } from "./replay";
 import { streamEvents } from "./stream";
 import fixture from "./__fixtures__/saved-run-brenham.json";
 
@@ -34,11 +34,11 @@ function sseResponse(events: StreamEvent[]): Response {
 async function liveState(plan: AnalysisPlan, events: StreamEvent[]): Promise<AnalysisState> {
   vi.stubGlobal("fetch", vi.fn(async () => sseResponse(events)));
   let state = reduce(initialState(), { kind: "plan", plan });
-  state = reduce(state, { kind: "running", running: true });
+  state = reduce(state, { kind: "started" });
   for await (const event of streamEvents("/analyze/run?location_id=1", { method: "POST" })) {
     state = reduce(state, { kind: "event", event });
   }
-  return reduce(state, { kind: "running", running: false });
+  return reduce(state, { kind: "ended" });
 }
 
 /** What the saved-run screen does: the same steps, driven by the player. */
@@ -49,13 +49,13 @@ function replayState(saved: SavedRun, speed: number): AnalysisState {
   const player = new ReplayPlayer(saved.events, {
     onStart: () => {
       state = reduce(initialState(), { kind: "plan", plan: saved.plan! });
-      state = reduce(state, { kind: "running", running: true });
+      state = reduce(state, { kind: "started" });
     },
     onEvent: (event) => {
       state = reduce(state, { kind: "event", event });
     },
     onEnd: () => {
-      state = reduce(state, { kind: "running", running: false });
+      state = reduce(state, { kind: "ended" });
       ended = true;
     },
   });
@@ -87,7 +87,7 @@ describe("saved run replay", () => {
   it("gives the same final screen as the live stream", async () => {
     const events = run.events.map((e) => e.event);
     const live = await liveState(run.plan!, events);
-    expect(live.finished).toBe(true);
+    expect(live.phase).toBe("done");
     expect(live.lanes.foundation.ruling).not.toBeNull();
 
     for (const speed of [1, 8]) {
@@ -106,13 +106,15 @@ describe("player controls", () => {
     vi.useFakeTimers();
     const seen: number[] = [];
     const at = { cursorMs: 0 };
+    const statuses: ReplayStatus[] = [];
     const p = new ReplayPlayer(events, {
+      onStatus: (s) => statuses.push(s),
       onTick: (cursorMs) => (at.cursorMs = cursorMs),
       onStart: () => seen.splice(0),
       onEvent: (e) => seen.push((e.payload as { i: number }).i),
       onEnd: () => undefined,
     });
-    return { p, seen, at };
+    return { p, seen, at, statuses };
   }
 
   it("dueUntil finds the first event not yet due", () => {
@@ -151,6 +153,84 @@ describe("player controls", () => {
     p.restart();
     vi.advanceTimersByTime(100);
     expect(seen).toEqual([0]);
+  });
+
+  it("reports each status change: playing, paused, playing, ended", () => {
+    const { p, statuses } = player();
+    expect(p.status).toBe("idle");
+    p.play();
+    p.pause();
+    p.play();
+    vi.advanceTimersByTime(4000);
+    expect(statuses).toEqual(["playing", "paused", "playing", "ended"]);
+    expect(p.status).toBe("ended");
+    p.play(); // from the end, play starts again
+    expect(statuses.at(-1)).toBe("playing");
+  });
+});
+
+describe("analysis phase", () => {
+  const plan = run.plan!;
+  const ev = (type: StreamEvent["type"], payload: Record<string, unknown> = {}): StreamEvent => ({
+    type,
+    lane: "system",
+    payload,
+    lookups_spent: 0,
+    seq: 1,
+  });
+
+  it("goes idle, planned, running, done", () => {
+    let s = initialState();
+    expect(s.phase).toBe("idle");
+    s = reduce(s, { kind: "plan", plan });
+    expect(s.phase).toBe("planned");
+    expect(canRun(s)).toBe(true);
+    s = reduce(s, { kind: "started" });
+    expect(s.phase).toBe("running");
+    expect(canRun(s)).toBe(false);
+    s = reduce(s, { kind: "event", event: ev("done") });
+    s = reduce(s, { kind: "ended" });
+    expect(s.phase).toBe("done");
+  });
+
+  it("an error event fails the run, and the plan is not offered to run again", () => {
+    let s = reduce(reduce(initialState(), { kind: "plan", plan }), { kind: "started" });
+    s = reduce(s, { kind: "event", event: ev("error", { message: "Gemini said no" }) });
+    s = reduce(s, { kind: "ended" });
+    expect(s.phase).toBe("failed");
+    expect(s.error).toBe("Gemini said no");
+    expect(canRun(s)).toBe(false);
+    expect(stoppedEarly(s)).toBe(true);
+  });
+
+  it("a stream that ends with no done and no error is interrupted", () => {
+    let s = reduce(reduce(initialState(), { kind: "plan", plan }), { kind: "started" });
+    s = reduce(s, { kind: "event", event: ev("location", { lat: 30, lon: -96 }) });
+    s = reduce(s, { kind: "ended" });
+    expect(s.phase).toBe("interrupted");
+    expect(canRun(s)).toBe(false);
+    expect(stoppedEarly(s)).toBe(true);
+  });
+
+  it("an error from a later chat turn keeps a finished analysis finished", () => {
+    let s = reduce(reduce(initialState(), { kind: "plan", plan }), { kind: "started" });
+    s = reduce(s, { kind: "event", event: ev("done") });
+    s = reduce(s, { kind: "event", event: ev("error", { message: "fetch failed" }) });
+    expect(s.phase).toBe("done");
+    expect(s.error).toBe("fetch failed");
+  });
+
+  it("a restored plan that was never ruled is shown as stopped, not finished", () => {
+    const stored = {
+      phase: "fetched" as const,
+      location: { location_id: 1, query_text: "q", label: "l", lat: 30, lon: -96, region_key: "X" },
+      samples: [],
+      rulings: [],
+    };
+    const s = reduce(initialState(), { kind: "hydrate", stored });
+    expect(s.restored).toBe(true);
+    expect(s.phase).toBe("interrupted");
+    expect(reduce(initialState(), { kind: "hydrate", stored: { ...stored, phase: "ruled" } }).phase).toBe("done");
   });
 });
 

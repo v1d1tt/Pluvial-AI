@@ -150,6 +150,22 @@ def test_a_run_the_browser_left_is_saved_as_incomplete(located):
     assert len(run["events"]) == 2
 
 
+def test_a_run_the_browser_left_right_after_done_is_saved_as_done(located):
+    # The rulings were recorded before `done` was sent; leaving after it does
+    # not make the run incomplete.
+    frames = _frames(LOCATION, ("done", {}))
+    gen = saved_runs.record(_agen(frames), model="m")
+
+    async def leave():
+        await gen.__anext__()
+        await gen.__anext__()
+        await gen.aclose()
+
+    asyncio.run(leave())
+    [run] = _saved(located)
+    assert run["status"] == "done"
+
+
 def test_a_run_that_stops_before_the_location_is_not_saved(located):
     # A failed model check stops the run before anything is on the screen:
     # there is nothing to replay.

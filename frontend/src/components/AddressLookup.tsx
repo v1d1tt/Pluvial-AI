@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchLookup, LookupError } from "@/lib/api";
 import { LookupResponse } from "@/lib/types";
 import { SectionCut } from "@/components/SectionCut";
@@ -29,23 +29,29 @@ export function AddressLookup({ initialQuery = "" }: { initialQuery?: string }) 
   const [result, setResult] = useState<LookupResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /* Only the newest search may land: a slow deep-link search must not
+     replace one the visitor typed after it. */
+  const searchSeq = useRef(0);
 
   const search = useCallback(async (value: string) => {
     const q = value.trim();
     if (!q) return;
+    const mine = ++searchSeq.current;
     setLoading(true);
     setError(null);
     setResult(null);
     try {
-      setResult(await fetchLookup(q));
+      const found = await fetchLookup(q);
+      if (mine === searchSeq.current) setResult(found);
     } catch (err) {
+      if (mine !== searchSeq.current) return;
       if (err instanceof LookupError && err.status === 404) {
         setError("No street on file near that address. Try a Houston street name.");
       } else {
         setError(err instanceof Error ? err.message : "Something went wrong.");
       }
     } finally {
-      setLoading(false);
+      if (mine === searchSeq.current) setLoading(false);
     }
   }, []);
 
