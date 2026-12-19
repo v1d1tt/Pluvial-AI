@@ -170,15 +170,9 @@ cd backend && uv run ruff check . && uv run pytest -q
 cd frontend && npm run lint && npm test && npm run build
 ```
 
-## Team and credits
+## Team
 
-Pluvial-AI was built by a team of 3 at the AIMS x Mireye hackathon:
-
-- Rudransh Singh Rathore wrote most of the hackathon code: the data pipeline, the agent cascades, the address mode and its streaming, the Mireye client and the first frontend (most of the hackathon commits in the log).
-- Ishansh Sharma added the repair backtest mode, which scores predictions against pipeline closures.
-- Vidit Arora worked on the address screen UI (the layout, the console and the threat lanes).
-
-The upgrade was done by Vidit Arora after the hackathon: the Gemini and Postgres setup, `./demo.sh`, the Mireye lookup limit and point cache, saved runs and replay, the Gemini backtest and the R report, the UI refine, run states, the architecture and security reviews, CI and the license. The hackathon commit history is in this repository.
+Pluvial-AI was built by Vidit Arora, Rudransh Singh Rathore and Ishansh Sharma. It won 1st prize at the AIMS x Mireye hackathon, and the team later upgraded it to run locally at no cost. The hackathon version is at tag `hackathon-v1`.
 
 Third-party data keeps its own terms: Mireye, Houston and NYC open data, OpenStreetMap, OpenFreeMap, Overture Maps and NOAA. See the License section.
 
