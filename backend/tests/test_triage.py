@@ -34,8 +34,8 @@ def corpus(db):
         _complaint("A3", 1, "Water Leak", "2026-07-01 10:00:00-05:00"),  # after A2: never visible to A2
         _complaint("B1", 2, "Water Service", "2026-06-25 10:00:00-05:00"),
     ])
-    dal.upsert_moisture_day(db, "2026-06-25", "S", 0.0, 35.0, 1, 2, 3, "drying", "D1", region_key="S")
-    dal.upsert_moisture_day(db, "2026-06-26", "S", 40.0, 30.0, 1, 2, 3, "rewetting", "D1", region_key="S")
+    dal.upsert_moisture_day(db, "2026-06-25", "S", 0.0, 35.0, 1, 2, 3, "drying", "D1", region_key=dal.HOUSTON_REGION_KEY)
+    dal.upsert_moisture_day(db, "2026-06-26", "S", 40.0, 30.0, 1, 2, 3, "rewetting", "D1", region_key=dal.HOUSTON_REGION_KEY)
     db.commit()
     return db
 
@@ -156,3 +156,14 @@ def test_held_out_sample_never_uses_an_excluded_segment(corpus):
     cases = bt.sample_cases(corpus, "2026-07-15", n=10, seed=7, lookback_days=30, label_window_days=30,
                             escalation_case_types=["Major Water Leak"], exclude_segments={1})
     assert [c.segment_id for c in cases] == [2]
+
+
+def test_trigger_state_without_a_region_is_houston_not_whichever_row_sorts_first(db):
+    """Two regions share dates; with no region given the lookup must use Houston."""
+    dal.upsert_moisture_day(db, "2026-06-25", "AAA", 0.0, 35.0, 1, 2, 3, "other", "D0", region_key="AAA")
+    dal.upsert_moisture_day(
+        db, "2026-06-25", dal.HOUSTON_REGION_KEY, 0.0, 35.0, 1, 2, 3, "drying", "D1",
+        region_key=dal.HOUSTON_REGION_KEY,
+    )
+    assert dal.current_trigger_state(db)["trigger_state"] == "drying"
+    assert dal.current_trigger_state(db, region_key="AAA")["trigger_state"] == "other"

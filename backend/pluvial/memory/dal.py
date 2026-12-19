@@ -328,16 +328,17 @@ def upsert_moisture_day(
     )
 
 
+HOUSTON_REGION_KEY = "USW00012960"  # Houston Bush Intercontinental Airport station
+
+
 def current_trigger_state(
     con: psycopg.Connection, as_of: str | None = None, region_key: str | None = None
 ) -> Optional[dict[str, Any]]:
-    """Latest moisture row for a region. region_key=None means "whatever
-    region is in the store", which is what the Houston-only triage path and
-    the backtest want; address mode always passes one."""
-    clauses, params = [], []
-    if region_key:
-        clauses.append("region_key = %s")
-        params.append(region_key)
+    """Latest moisture row for a region. region_key=None means Houston
+    (HOUSTON_REGION_KEY), the default of the Houston-only triage path and
+    the backtest; address mode always passes one. Regions share dates, so
+    an unfiltered query would return whichever row sorts first."""
+    clauses, params = ["region_key = %s"], [region_key or HOUSTON_REGION_KEY]
     if as_of:
         clauses.append("date <= %s")
         params.append(as_of)
