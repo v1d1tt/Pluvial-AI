@@ -1,0 +1,12 @@
+key,value
+frozen_at,2026-09-15
+n_cases,50
+seed,7
+lookback_days,30
+label_window_days,30
+escalation_case_types,"Major Water Leak, Water Main Valve"
+ablation,no_triage_facts
+model_triage,gemini-3.5-flash-lite
+model_reasoning,gemini-3.5-flash-lite
+llm_base_url,
+data,"Houston 311 2026 YTD extract, OSM Geofabrik Texas, NOAA NCEI, USDM, Mireye"

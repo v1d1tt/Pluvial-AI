@@ -124,15 +124,22 @@ cd .. && quarto render docs/report/backtest.qmd
 
 The full report is [docs/report/backtest.md](docs/report/backtest.md). It is made in R and Quarto, with exact confidence intervals. CI renders it again from the committed results and fails if the file differs.
 
-Backtest on Gemini (`gemini-3.5-flash-lite`), 47 scored Houston complaints, one per street segment, sampled at random from the 30 days before 2026-07-15. A case counts as a real escalation when the same segment gets a Major Water Leak or Water Main Valve case, or any other complaint, within 30 days. The agents never see the label.
+Backtest on Gemini (`gemini-3.5-flash-lite`), Houston complaints, one per street segment, sampled at random. A case counts as a real escalation when the same segment gets a Major Water Leak or Water Main Valve case, or any other complaint, within 30 days. The agents never see the label. A flag is a `dispatch` or `inspect` ruling.
 
-| Metric | This run | Hackathon run (gpt-4o, own 50 cases) |
+The first run caught 0 of 21 real escalations. Triage was the cause: its prompt names the street's recent complaints and the moisture state, but the code never gave it either, so it discarded most cases. The fix (issue #22) gives Triage those facts and promotes any complaint whose street had another one in the last 30 days. It was checked on 50 new cases (the held-out set) that played no part in the fix:
+
+| Run | Precision | Recall |
 |---|---|---|
-| Precision | 0.0% (95% CI 0.0% to 84.2%) | 78.6% (95% CI 49.2% to 95.3%) |
-| Recall | 0.0% (95% CI 0.0% to 16.1%) | 30.6% (95% CI 16.3% to 48.1%) |
-| Share of real escalations | 44.7% (95% CI 30.2% to 59.9%) | 72.0% (95% CI 57.5% to 83.8%) |
+| Old Triage, tuning set (47 cases) | 0.0% (95% CI 0.0% to 84.2%) | 0.0% (95% CI 0.0% to 16.1%) |
+| New Triage, tuning set (50 cases) | 77.8% (95% CI 40.0% to 97.2%) | 31.8% (95% CI 13.9% to 54.9%) |
+| Old Triage, held-out set (49 cases) | 55.6% (95% CI 21.2% to 86.3%) | 20.0% (95% CI 6.8% to 40.7%) |
+| **New Triage, held-out set (48 cases)** | **56.2% (95% CI 29.9% to 80.2%)** | **39.1% (95% CI 19.7% to 61.5%)** |
+| Hackathon run (gpt-4o, own 50 cases, with a time leak) | 78.6% (95% CI 49.2% to 95.3%) | 30.6% (95% CI 16.3% to 48.1%) |
 
-Recall is low. The cascade flagged 2 of 47 cases, and neither was a real escalation. Of the 21 missed escalations, 13 were discarded at Triage and never reached the Investigator. Three more cases failed with an error and are left out. With only 2 flags, the precision interval is very wide, and the flags are not clearly better than chance. A fix to the Triage rule is in progress as issue #22. The pull request that lands it will update this section with its numbers.
+Only the held-out rows are a fair estimate; the fix was found on the tuning set. On the held-out cases the new Triage caught 6 escalations the old one missed and lost 1 (exact McNemar p = 0.125, so not yet significant at about 25 positives). Two honest limits:
+
+- A rule with no model at all (flag every complaint whose street had another in the last 30 days) gets 56.5% recall at 54.2% precision on the held-out set. The agents after Triage do not yet beat it.
+- The label mostly rewards repeat complaints (20 of 21 positives in the tuning set, 22 of 23 in the held-out set), which a busy street predicts whatever the pipe does. Too few true escalations exist in 50 cases to score an escalation-only label.
 
 The drop from the hackathon numbers cannot be put on the model alone. The model, the data date, the case sample and one rule changed together.
 

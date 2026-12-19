@@ -1,0 +1,3489 @@
+{
+  "summary": {
+    "n": 50,
+    "n_errors": 0,
+    "true_positive": 7,
+    "false_positive": 2,
+    "false_negative": 15,
+    "true_negative": 26,
+    "precision": 0.7777777777777778,
+    "recall": 0.3181818181818182
+  },
+  "config": {
+    "frozen_at": "2026-07-15",
+    "n_cases": 50,
+    "seed": 7,
+    "lookback_days": 30,
+    "label_window_days": 30,
+    "escalation_case_types": [
+      "Major Water Leak",
+      "Water Main Valve"
+    ],
+    "ablation": null,
+    "model_triage": "gemini-3.5-flash-lite",
+    "model_reasoning": "gemini-3.5-flash-lite",
+    "llm_base_url": null,
+    "data": "Houston 311 2026 YTD extract, OSM Geofabrik Texas, NOAA NCEI, USDM, Mireye"
+  },
+  "results": [
+    {
+      "case_number": "2600202045",
+      "segment_id": 15411014,
+      "created_at": "2026-06-22T20:56:22+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil map unit contains Urban land and the trigger state is stable with zero recent complaints on the segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600224238",
+      "segment_id": 15414092,
+      "created_at": "2026-07-10T00:54:37+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Routine water service complaint on soil map unit Verland-Urban land complex containing Urban land with a stable trigger state and zero recent complaints.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600222537",
+      "segment_id": 15413883,
+      "created_at": "2026-07-08T23:06:52+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "2 recurring Water Leak complaints within a short window",
+              "source": "311_HOUSTON",
+              "interpretation": "Clustered repeating water leak reports on the same segment indicate a persistent defect that warrants tracking.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "City-wide antecedent moisture conditions were stable, meaning no aggressive moisture cycle is currently compounding risk.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that surface observations are entirely benign non-structural events, but completely dismisses the repeating pattern of complaints on the segment.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen for inspection if a new water leak complaint occurs within 50 meters in the next 30 days or if the city-wide moisture trigger state shifts to drying or rewetting."
+          },
+          "explanation": "Due to the Urban land soil veto, soil-based claims cannot be made, and the city-wide trigger state is stable. However, recurring 311 complaints on this segment justify placing the location on monitor status rather than closing it outright."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Clodine-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which triggers the Gate and prevents any soil shrink-swell, drainage, or hydrologic group claims.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A moderately high erodibility factor indicates that any sub-surface leakage will scour cavity voids in the soil rather than disperse harmlessly.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "City-wide antecedent moisture conditions were stable on the incident date, ruling out a moisture-driven clay movement cycle as the primary trigger.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2 recurring Water Leak complaints within a short window",
+              "source": "311_HOUSTON",
+              "interpretation": "Clustered repeating water leak reports on the same segment strongly indicate a persistent or recurring pipe defect rather than isolated surface runoff.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains 'Urban land' which invokes the Gate and precludes shrink-swell or hydrologic drainage claims, the segment exhibits a high soil erodibility K-factor of 0.43 and a clear history of repeating Water Leak complaints. This physical propensity for soil erosion around buried infrastructure, combined with complaint clustering indicating recurring sub-surface compromise, points directly to localized void formation and structural pipe failure.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Clodine-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no soil shrink-swell, drainage, or hydrologic group answer exists for this segment.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "City-wide antecedent moisture conditions were stable at the time of the incident, meaning no aggressive rewetting or drying stress was actively driving clay movement or pipe shifting.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator's reliance on soil erosion and void formation is ungrounded because the soil map unit contains Urban land, invoking the Gate. Furthermore, the city-wide moisture history indicates a stable trigger state, ruling out active shrink-swell or moisture-driven mechanical stress cycles. The surface water observation can be attributed to non-structural causes such as private-side plumbing issues or routine municipal operations rather than an early symptom of a catastrophic water main failure.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator asserted a soil-based erodibility and void-scouring claim on a segment where the soil map unit contains Urban land, violating the Gate.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600212070",
+      "segment_id": 15424259,
+      "created_at": "2026-06-30T00:51:18+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "medium",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "2 complaints within 30 days",
+              "source": "HOUSTON_311",
+              "interpretation": "There is a localized cluster of reports on this segment including a prior drainage complaint and a water service request, pointing to recurring localized anomalies.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating no active severe moisture-driven shrink-swell transition is currently stressing the bedding.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic correctly points out that the regional moisture trajectory is stable and Urban land restricts standard soil claims, but dismisses the localized 311 complaint clustering which warrants active monitoring for recurring minor anomalies.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen and escalate to dispatch or inspection if a new drying or rewetting moisture cycle starts, or if at least two new 311 complaints are logged on this segment within 30 days."
+          },
+          "explanation": "The case is placed on monitor status due to recurring complaint clustering on the segment despite a currently stable regional moisture state."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which triggers the gNATSGO gate where no standard soil shrink-swell or drainage values are officially usable.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil exhibits a high erodibility k-factor, indicating that any minor sub-surface leakage will readily scour cavities rather than dispersing safely.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating no active severe moisture-driven shrink-swell transition is currently stressing the bedding.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2 complaints within 30 days",
+              "source": "HOUSTON_311",
+              "interpretation": "There is a localized cluster of reports on this segment including a prior drainage complaint and a water service request, pointing to recurring localized anomalies.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the regional moisture trigger state is stable and the soil map unit triggers the Urban land gate which restricts direct soil-shrink-swell claims, the high soil erodibility k-factor of 0.43 and a clustered history of multiple 311 complaints on this segment indicate that sub-surface conditions are conducive to void formation and localized pipe bedding vulnerability.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The dominant component is Urban land, meaning no standard soil properties such as shrink-swell or drainage class are usable.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional moisture trajectory is stable, meaning there is no active extreme wet-dry cycle or rewetting transition causing ground movement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a plausible innocent or non-structural explanation. The regional moisture history is currently stable, ruling out severe active shrink-swell or rewetting ground movement triggers that would stress water infrastructure. Furthermore, because the soil map unit contains Urban land, standard soil-based structural risk assumptions are unreliable and cannot substantiate a structural main failure claim.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600205002",
+      "segment_id": 20900106,
+      "created_at": "2026-06-24T04:58:21+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "model",
+      "triage_reason": "Promote because the soil shrink swell class is Very High from NRCS gNATSGO, indicating movement-prone clay conditions.",
+      "disposition": "close",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "close",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The antecedent moisture condition is stable, meaning no active wetting or drying cycle is currently driving soil displacement or pipe stress.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Investigator highlighted the Very High soil shrink-swell potential from NRCS_gNATSGO, but this inherent soil characteristic alone cannot drive an active structural main failure without a dynamic trigger.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Re-open this case if a drying or rewetting moisture transition occurs, or if two or more new water/sewer complaints are logged within 50 meters over the next 30 days."
+          },
+          "explanation": "The water leak complaint is closed because the antecedent moisture condition is stable, lacking the critical drying or rewetting trigger state required to activate the very high soil shrink-swell potential and cause structural pipe failure."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil has very high shrink-swell potential, indicating severe clay movement capacity.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The antecedent moisture condition is stable, meaning no active wetting or drying cycle is currently driving soil displacement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The segment exhibits very high soil shrink-swell potential from NRCS_gNATSGO, indicating a soil environment prone to severe volume changes. However, moisture history indicates a stable trigger state on the date of the incident, meaning there is no active extreme wetting or drying transition driving sudden pipe stress at this moment. Consequently, while the soil conditions are inherently high risk, the immediate trigger state does not point to an active escalation of imminent main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil shrink-swell class is recorded as Very High, but it lacks any structural or main failure link without an active movement trigger.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The moisture condition is stable, meaning no drying, rewetting, or mechanical shifting is actively stressing underground infrastructure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The reported water leak has a benign and non-structural explanation. The moisture history shows a stable trigger state with no active shrinking, swelling, or extreme weather transitions operating on the ground. Without an active moisture trigger to induce differential settlement or pipe displacement, the reported water presence points toward routine surface runoff, localized private-side plumbing issues, or minor service connection weep rather than a structural failure of the city's water main.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600208573",
+      "segment_id": 957079938,
+      "created_at": "2026-06-26T19:10:47+05:30",
+      "case_type": "Sewer Wastewater",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "medium",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "incident_case_type",
+              "value": "Sewer Wastewater and Drainage",
+              "source": "complaint_history",
+              "interpretation": "Multiple independent complaints of sewer and drainage occurred simultaneously on the same segment, showing local surface-subsurface distress clustering.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture state is stable, meaning soil movement is absent and local asset stress must be driven by factors other than regional shrink-swell cycles.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that a stable moisture trigger state and the Urban land soil gate eliminate any physical mechanism for pipe stress, but this ignores the direct evidence of simultaneous multi-system complaint clustering on the segment.",
+          "invalidation_condition": null,
+          "explanation": "Although soil claims are vetoed due to the Urban land map unit and the moisture state is stable, the simultaneous occurrence of sewer wastewater and drainage complaints on the exact same segment warrants an on-site inspection to rule out localized structural or bedding compromise."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', invoking the gate that voids standard shrink-swell and hydrologic soil group evaluations.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory is stable, indicating no active wet-dry transition or rewetting cycle in progress.",
+              "sample_id": null
+            },
+            {
+              "field": "incident_case_type",
+              "value": "Sewer Wastewater and Drainage",
+              "source": "complaint_history",
+              "interpretation": "Multiple independent complaints (Sewer Wastewater and Drainage) occurred simultaneously on the same segment, showing local surface-subsurface distress clustering.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit name contains 'Urban land', invoking the gate that prevents relying on standard shrink-swell soil claims, and the city-wide moisture trigger state is stable with no active rewetting cycle, there is strong local evidence of subsurface distress. Specifically, a simultaneous cluster of Sewer Wastewater and Drainage complaints was reported on the exact same street segment on June 26, 2026. This co-occurrence of independent utility and drainage symptoms points to localized asset stress or bedding failure requiring priority attention.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', meaning no shrink-swell, drainage, or hydrologic-group value exists for the dominant component, and soil-based structural claims are invalid.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory is stable, meaning there is no active drying, sustained dry, or rewetting cycle creating differential soil movement or void formation.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator attempts to rely on a soil and drainage narrative, but the soil map unit explicitly contains 'Urban land', meaning no soil answers are available for this segment. Furthermore, the city-wide moisture trigger state is stable, removing any physical mechanism of rewetting or drying-induced pipe movement. The reported sewer and wastewater complaint has a benign or private-side explanation rather than a structural main failure, as there is no active soil movement or moisture stress to drive structural pipe shear.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator invoked soil-based distress claims (shrink-swell and drainage susceptibility) on a segment whose soil map unit contains 'Urban land', violating the soil gate.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600217219",
+      "segment_id": 15381531,
+      "created_at": "2026-07-03T18:57:20+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 2 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "3 recent independent reports on segment 15381531 including multiple Water Leaks and a Water Main Valve issue",
+              "source": "neighbourhood_complaints",
+              "interpretation": "A concentrated cluster of multiple water complaints on the exact same street segment within a short window indicates a developing infrastructure failure rather than isolated anomalies.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.64",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A very high K-factor indicates extreme soil erodibility, meaning minor leaks rapidly scour underground cavities.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic pointed out a stable trigger state and an Urban land complex classification, but this is outweighed by a dense cluster of multiple water complaints on the same segment combined with highly erodible soil that facilitates rapid cavity formation underneath the infrastructure.",
+          "invalidation_condition": null,
+          "explanation": "Dispatch an inspection crew because segment 15381531 exhibits a dense cluster of repeated water infrastructure complaints accompanied by soils with high erodibility, indicating an active subsurface defect."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Texla-Urban land complex, 0 to 2 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, activating the gate where no shrink-swell or drainage value exists.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.64",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A very high K-factor indicates extreme soil erodibility, meaning minor leaks rapidly scour underground cavities.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional moisture trigger state is stable without extreme drying or rewetting cycles on this specific date.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 recent independent reports on segment 15381531 including multiple Water Leaks and a Water Main Valve issue",
+              "source": "neighbourhood_complaints",
+              "interpretation": "A concentrated cluster of multiple water complaints on the exact same street segment within a short window indicates a developing infrastructure failure rather than isolated anomalies.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the Urban land complex gate applies to soil map unit restrictions regarding shrink-swell claims, the high soil erodibility K-factor of 0.64 strongly supports void formation likelihood where any leakage rapidly scours cavities beneath the infrastructure. More critically, the neighbourhood complaint history reveals a dense cluster of three separate water-related incidents on segment 15381531 within a brief timeframe, featuring both water leaks and a water main valve report. This localized repetition on the same segment serves as strong evidence of an imminent main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Texla-Urban land complex, 0 to 2 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil-based shrink-swell and drainage values do not exist for the dominant component.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional moisture trajectory is stable, lacking any active drying or rewetting transition that would trigger clay movement or stress pipes.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a plausible innocent or non-structural explanation because the regional moisture history reports a stable trigger state with no active dry-wet cycles or ground movement stress, and the soil profile sits on an Urban land complex where soil metrics cannot be reliably used to prove structural pipe movement.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600195160",
+      "segment_id": 15427463,
+      "created_at": "2026-06-16T19:24:19+05:30",
+      "case_type": "Drainage",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "medium",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "Drainage and Sewer Wastewater complaints clustered within 24 hours",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The close temporal clustering of drainage and sewer complaints indicates localized sub-surface infrastructure distress.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional moisture state is stable, meaning active soil-movement triggers are absent.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the stable trigger state and the Urban land soil gate rule out structural failure, but the tight temporal clustering of mixed drainage and sewer complaints remains an independent symptom of sub-surface pipe distress that warrants active monitoring.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen for physical inspection if a drying or rewetting moisture transition occurs, or if additional water or sewer complaints appear on this segment within 14 days."
+          },
+          "explanation": "Although soil-based shrink-swell and void claims are vetoed by the Urban land map unit and the moisture trigger state is stable, the close temporal clustering of drainage and sewer complaints warrants placing the segment under active monitoring."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, activating the gate which disallows shrink-swell or drainage-class claims.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A moderately high k-factor indicates that sub-surface leaks can scour cavities rather than dispersing harmlessly.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory indicates a stable moisture state without active severe dry-wet swings.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Drainage and Sewer Wastewater complaints clustered within 24 hours",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The close clustering of independent drainage and sewer complaints on the same segment signals localized sub-surface infrastructure distress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land, which triggers the gate against soil-based shrink-swell and drainage claims, the segment exhibits a moderately high soil erodibility k-factor of 0.43 indicating high void formation likelihood under leakage. Furthermore, the presence of clustered Drainage and Sewer Wastewater complaints within a 24-hour window points directly to localized pipe distress and potential underground cavity formation.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no reliable soil shrink-swell or drainage parameter can be drawn from the dominant component.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating no active wetting or drying cycle capable of triggering differential soil movement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator relies on soil erodibility and soil-dependent void formation mechanics on a segment whose soil map unit contains Urban land, and further ignores that the regional moisture history shows a stable trigger state without any active shrink-swell or rewetting transition to stress the pipe network. The standing water or drainage report can be fully explained by innocent surface water accumulation or minor localized run-off rather than structural main failure.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator's soil-based void formation argument references soil erodibility metrics on a map unit explicitly containing Urban land where dominant component soil parameters are not usable.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600229747",
+      "segment_id": 15365976,
+      "created_at": "2026-07-15T10:19:39+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because soil_map_unit_name is Urban land from NRCS_gNATSGO with no shrink-swell answer available, trigger_state is stable, and recent_complaints_30d is 0 with no prior clustering.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600227624",
+      "segment_id": 15406192,
+      "created_at": "2026-07-13T22:17:28+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "medium",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Moderate",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The segment has moderate clay shrink-swell capacity which contributes to soil movement potential.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A relatively high K-factor indicates high void formation likelihood and soil erodibility.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Sewer Wastewater and Drainage clustered on segment 15406192",
+              "source": "Houston 311",
+              "interpretation": "Clustered utility complaints on the same segment suggest subsurface compromise rather than an isolated surface anomaly.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that a stable moisture trajectory precludes soil-driven pipe stress, but ignores the high erodibility K-factor and localized complaint clustering which elevate the risk of subsurface scouring.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen for physical inspection if the regional moisture trigger state transitions to drying or rewetting, or if two or more new utility complaints are logged on this segment within 14 days."
+          },
+          "explanation": "Segment 15406192 has moderate shrink-swell soil and a high erodibility K-factor, increasing void formation risk despite a stable regional moisture state. Clustered complaints on the segment warrant monitoring rather than immediate dispatch."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Moderate",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The segment has moderate clay shrink-swell capacity which contributes to soil movement potential.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A relatively high K-factor indicates high void formation likelihood and soil erodibility.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_drainage_class",
+              "value": "Somewhat poorly drained",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Poor soil drainage increases void formation likelihood as water tends to pool rather than disperse quickly.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating steady-state baseline soil conditions.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Sewer Wastewater and Drainage clustered on segment 15406192",
+              "source": "Houston 311",
+              "interpretation": "Clustered utility complaints on the same segment suggest subsurface compromise rather than an isolated surface anomaly.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Segment 15406192 exhibits a moderate soil shrink-swell class (NRCS_gNATSGO) combined with a high erodibility K-factor of 0.43 (NRCS_gNATSGO) and a somewhat poorly drained soil class (NRCS_gNATSGO). While the regional moisture trigger state is stable (USW00012960), the physical vulnerability of the soil to erosion and subsurface scouring creates a high void formation likelihood. Furthermore, the presence of clustered Sewer Wastewater and Drainage complaints on the exact same segment within a 24-hour window indicates potential subsurface infrastructure distress that points to an early symptom of main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The city-wide moisture trajectory is stable, meaning there is no active drying or rewetting cycle to trigger differential soil movement or stress pipe joints.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "no concurrent flushing or hydrant maintenance reported",
+              "source": "Houston 311",
+              "interpretation": "No nearby hydrant flushing or operational activity was recorded to explain the standing water via surface runoff.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The regional moisture trigger state is stable (USW00012960), meaning the soil is not undergoing the severe drying or rapid rewetting transitions that typically cause differential clay movement and pipe stress. Without an active mechanical moisture trigger or evidence of natural surface water flooding, the drainage complaint can be attributed to localized surface run-off or private-side plumbing issues rather than structural water main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600193402",
+      "segment_id": 557507711,
+      "created_at": "2026-06-15T20:31:46+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The soil_map_unit_name contains 'Urban land' from NRCS_gNATSGO, meaning no soil-based claim can be made, and with a stable trigger state and zero recent complaints, this is routine noise.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600201510",
+      "segment_id": 478779926,
+      "created_at": "2026-06-22T17:44:28+05:30",
+      "case_type": "Sewer Wastewater",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 3,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 3 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "medium",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "4",
+              "source": "Houston 311",
+              "interpretation": "A cluster of four wastewater and drainage complaints on this specific street segment indicates an underlying structural defect or recurring blockage rather than an isolated incident.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The city-wide moisture trigger state is stable, meaning ground movement from active shrink-swell cycles is not currently driving the failure mechanism.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that prompt service completion and a stable moisture trigger state point to routine maintenance, but the tight clustering of four repeat complaints on the exact same segment overrides the assumption of isolated routine issues.",
+          "invalidation_condition": null,
+          "explanation": "Despite a stable moisture trigger state and a gNATSGO soil gate veto on soil properties, the concentrated cluster of four recent 311 complaints on this segment warrants a physical inspection to rule out a recurring subsurface structural defect."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Aris-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', which triggers the gNATSGO gate; therefore, no shrink-swell or hydrologic soil group claims can be made from soil components.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The city-wide antecedent moisture trigger state is stable, indicating no active wetting or drying cycle driving ground movement on this date.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "4",
+              "source": "Houston 311",
+              "interpretation": "There is a tight cluster of multiple independent wastewater and drainage complaints on this specific street segment within the last 30 days.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The evidence indicates that while the soil map unit contains 'Urban land', invoking the gNATSGO gate and prohibiting any soil shrink-swell or hydrologic group claims, and the city-wide moisture trigger state is stable with no active wet-dry cycle, there is a prominent clustering of independent 311 complaints on this exact segment (four wastewater and drainage reports within thirty days). This persistent localized clustering points strongly to a localized subsurface failure or recurring infrastructure defect rather than widespread soil movement.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Aris-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', making soil_usable False and fully triggering the gNATSGO gate.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The city-wide moisture trigger state is stable on the incident date, showing no active wetting or drying cycle.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "4",
+              "source": "Houston 311",
+              "interpretation": "There are four recent complaints on this street segment, but their prompt resolution and mixed sewer/drainage types indicate routine maintenance rather than an escalating structural main break.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit contains 'Urban land' with soil_usable set to False, meaning no soil-based claims can be relied upon. Furthermore, the city-wide moisture trigger state is stable, removing any active wet-dry cycle mechanism. Although there are multiple recent 311 entries on this segment, they were promptly serviced and closed, pointing to localized surface or routine operational clearings rather than a systemic structural water or sewer main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600198419",
+      "segment_id": 104936990,
+      "created_at": "2026-06-18T21:25:42+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil map unit name contains Urban land, meaning no soil-based claim is available, the trigger state is stable, and there are zero recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600202550",
+      "segment_id": 820535683,
+      "created_at": "2026-06-23T00:07:07+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 2 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "3 water leak complaints within 30 days",
+              "source": "HOUSTON_311",
+              "interpretation": "Multiple independent water leak reports on the exact same segment within a 30-day window indicate severe local pipe stress and clustering.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The moisture history reflects stable antecedent ground conditions, meaning the clustering is driven by local mechanical pipe distress rather than expansive clay movement.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argued that without active soil movement or severe trigger states, the leak is likely a routine private-side or isolated service line issue. However, repeat reporting of three water leak complaints on the exact same segment in a short window outweighs the lack of a regional trigger state and necessitates direct physical inspection for main integrity.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and dispatch if a new complaint is filed within 50 meters and 14 days, or if the city-wide trigger state shifts to drying or rewetting."
+          },
+          "explanation": "Despite the stable moisture trigger state and the presence of Urban land in the soil map unit, the severe clustering of three water leak complaints on segment 820535683 indicates active localized infrastructure distress. An on-site inspection is required to verify the structural integrity of the water main."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', invoking the gate rule which prohibits making shrink-swell or drainage claims for this segment.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The antecedent moisture trajectory indicates stable ground conditions without active shrinking, swelling, or severe rewetting stress.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 water leak complaints within 30 days",
+              "source": "HOUSTON_311",
+              "interpretation": "Multiple independent water leak reports on the exact same segment within a 30-day window indicate severe local pipe stress and clustering rather than isolated anomalies.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains 'Urban land' which triggers the gate rule preventing any soil-based shrink-swell or drainage claims, and the city-wide trigger state is stable, the segment exhibits strong evidence of localized failure through severe complaint clustering. Specifically, three distinct water leak complaints were logged on segment 820535683 within a 30-day period (cases 2600179058, 2600202347, and 2600202550). This dense repeat reporting on the exact same street segment demonstrates that the infrastructure is under active localized distress and represents an early symptom of imminent main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land' which triggers the soil gate rule prohibiting shrink-swell, drainage, or hydrologic claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The moisture history reflects stable antecedent ground conditions with no active shrinking or rewetting stress driving sudden pipe movement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint can be explained by non-structural or localized private-side anomalies rather than a systemic municipal water main failure. Since the soil map unit name contains 'Urban land', no valid soil-based shrink-swell or drainage mechanics can be invoked to claim clay-driven pipe stress. Furthermore, the city-wide moisture history indicates a stable trigger state, meaning the ground is not undergoing the severe drying or rewetting cycles required to shear mains through soil movement. Without active soil stress or regional movement triggers, the surface water or reported leak is far more likely an isolated service-line issue, private-side leak, or routine maintenance rather than an early symptom of a structural main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600223901",
+      "segment_id": 15415354,
+      "created_at": "2026-07-09T21:54:57+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 2 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "medium",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "3 Water Service complaints within 30 days",
+              "source": "Houston 311",
+              "interpretation": "Repeated water service complaints on the exact same segment within a month indicate localized stress or recurring leakage.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil has extremely high linear extensibility, capable of intense volume change and mechanical stressing of buried infrastructure.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that a stable moisture trigger state and the completed status of previous calls rule out structural main failure, but this ignores the compounding mechanical fatigue imposed by Very High shrink-swell soil over repeated complaint cycles.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and escalate to inspection if a new water service complaint occurs within 14 days or if the city-wide moisture trigger state transitions to drying or rewetting."
+          },
+          "explanation": "Although the current trigger state is stable, the segment features Very High shrink-swell soil and a cluster of three recent water service complaints, warranting active monitoring for latent pipe stress."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil has extremely high linear extensibility, capable of intense volume change and mechanical stressing of buried infrastructure.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles clay, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Confirms the presence of heavy Vertisol clay which subjects adjacent water lines to severe shrinking and swelling forces.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "City-wide moisture trajectory indicates stable baseline conditions without extreme drying or rewetting shock.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 Water Service complaints within 30 days",
+              "source": "Houston 311",
+              "interpretation": "Repeated water service complaints on the exact same segment within a month indicate localized stress or recurring leakage.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Segment 15415354 on Willow Beach Drive exhibits Very High soil shrink-swell class over Lake Charles clay, creating severe physical stress on buried pipes. Although the current moisture trigger state is stable, the clustering of three distinct Water Service complaints within a 30-day window strongly suggests recurring localized infrastructure distress or pipe joint failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles clay, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit indicates normal low-lying local drainage conditions where minor surface pooling or private service line leaks can mimic main failures.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The city-wide moisture trajectory is stable, meaning there are no active shrink-swell or rewetting cycles driving sudden ground movement or pipe shear today.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 Water Service complaints within 30 days",
+              "source": "Houston 311",
+              "interpretation": "Multiple service reports in a short window frequently point to localized private-side plumbing issues, meter box anomalies, or resolved service valves rather than a catastrophic structural water main break.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint at 4326 Willow Beach Drive has a straightforward, non-structural explanation. The moisture trigger state is stable, ruling out aggressive clay contraction or rewetting shock that would otherwise snap a water main. Furthermore, the cluster of three Water Service reports points toward routine private-side service connections, valve adjustments, or meter box issues rather than structural main failure, especially given that the city already marked the service completed.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600229523",
+      "segment_id": 1360387497,
+      "created_at": "2026-07-15T03:11:26+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The complaint is a routine drainage report on a segment with a stable trigger state, zero recent complaints, and moderate soil shrink-swell class with no clustering.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600196593",
+      "segment_id": 15385467,
+      "created_at": "2026-06-17T19:29:31+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide movement trigger state is stable, meaning no active aggressive moisture cycle is currently driving soil movement.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The presence of Urban land in the soil map unit name triggers the gate, meaning shrink-swell, drainage, and hydrologic-group values are not available.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2 complaints within 30 days on segment 15385467",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Clustering of multiple independent drainage reports on the same segment indicates localized surface distress.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the stability of the trigger state and the soil gate veto completely dismisses the case; however, the localized complaint clustering on the segment warrants continued monitoring despite the lack of active regional soil movement.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying",
+              "sustained_dry"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen and escalate to inspect if the city-wide moisture trigger state enters a rewetting or drying phase, or if additional drainage or water complaints recur on this segment within 30 days."
+          },
+          "explanation": "The case is placed on monitor status due to the soil gate being tripped by Urban land and the city-wide trigger state being stable, but localized complaint clustering prevents immediate closure."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The presence of Urban land in the soil map unit name triggers the gate, meaning shrink-swell, drainage, and hydrologic-group values are not available.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil erodibility K-factor is relatively high, supporting void formation likelihood if water transport occurs.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The movement trigger state is stable, indicating no active aggressive moisture cycle is currently driving soil movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2 complaints within 30 days on segment 15385467",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Clustering of multiple independent drainage reports on the same segment indicates localized surface distress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains 'Urban land', invoking the gate against direct soil-based shrink-swell or hydrologic claims, the segment exhibits a high soil erodibility k-factor of 0.43 which aids in void formation under scouring conditions. Furthermore, the neighborhood complaints history reveals clustering with two drainage complaints within a 30-day window on the exact same segment. Despite the regional trigger state being stable, the local clustering and erodibility characteristics point toward localized subsurface activity.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The presence of Urban land in the soil map unit name triggers the honesty gate, rendering soil-based physical claims unusable.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide movement trigger state is stable, meaning there is no active moisture-driven soil contraction or rewetting cycle producing ground movement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator attempts to build a structural case, but the soil map unit name contains 'Urban land', satisfying the honesty gate and rendering any soil-based conclusions invalid. Furthermore, the city-wide moisture trigger state is stable, indicating that there is no active wet-dry transition or drought-induced soil movement driving pipe failure at this time. Without active soil movement or valid soil mechanics to support scouring, the reported drainage issue has a plausible innocent explanation unrelated to a structural main failure, such as normal surface runoff pooling or minor localized private-side drainage obstruction.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator invokes soil erodibility and void formation mechanics on a soil map unit containing 'Urban land', where soil parameters are not usable according to the gate.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600227563",
+      "segment_id": 15429065,
+      "created_at": "2026-07-13T21:44:19+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil map unit contains Urban land and is unusable, the trigger state is stable with zero recent complaints on the segment, and the drainage complaint is routine noise.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600198927",
+      "segment_id": 98409223,
+      "created_at": "2026-06-19T01:26:30+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil_shrink_swell_class is Low according to NRCS_gNATSGO, the trigger_state is stable, and there are 0 recent_complaints_30d.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600222254",
+      "segment_id": 1360369510,
+      "created_at": "2026-07-08T20:40:25+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The complaint is a routine water leak with no recent complaints on the segment, a stable trigger state, and moderate shrink-swell soil.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600211979",
+      "segment_id": 1073041060,
+      "created_at": "2026-06-30T00:11:14+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The city-wide moisture trigger state is stable, meaning no active drying or rewetting cycle is currently inducing mechanical pipe stress from soil movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": null,
+              "interpretation": "Multiple complaints on the segment indicate a localized issue that warrants monitoring despite the stable moisture state.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The investigator argued that moderate shrink-swell soil and high erodibility create immediate risk, but without an active drying or rewetting trigger state, the mechanical stress required to drive a pipe failure remains absent.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "drying",
+              "rewetting"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and escalate to inspect if the moisture trigger state shifts to drying or rewetting, or if any additional water-related complaints occur on this segment within the next 14 days."
+          },
+          "explanation": "Although soil erodibility and moderate shrink-swell characteristics are present, the current city-wide moisture trigger state is stable. Combined with low-level complaint history, the situation does not justify immediate dispatch, but warrants continued monitoring for changes in weather or complaint frequency."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Moderate",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Moderate shrink-swell clay provides sufficient soil movement potential to stress buried infrastructure during moisture fluctuations.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A high erodibility K-factor indicates that any minor pipe leakage will readily scour surrounding soil and form hidden cavities.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_drainage_class",
+              "value": "Somewhat poorly drained",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Somewhat poorly drained soil prevents water dispersion, exacerbating subsurface erosion and void formation around the service line.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "Trigger state is stable with significant antecedent rainfall, representing baseline conditions.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": null,
+              "interpretation": "The repetition of water service complaints on the exact same segment within a 30-day window strongly indicates a persistent recurring subsurface anomaly rather than an isolated incident.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The segment exhibits moderate shrink-swell clay combined with a high soil erodibility K-factor of 0.43 and somewhat poorly drained soil, creating favorable conditions for soil scouring and void formation around buried water infrastructure upon leakage. Furthermore, the presence of multiple water service complaints on this exact segment within a 30-day window indicates clustering and a chronic underlying issue that points toward imminent or ongoing pipe stress and potential main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_usable",
+              "value": "True",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Soil data is technically available, but the trigger state is stable, meaning no active shrink-swell or rewetting cycle is driving mechanical pipe stress.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The city-wide moisture trigger state is stable, removing the mechanical stress of drying or rewetting cycles that typically cause ground movement and pipe displacement.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "2",
+              "source": null,
+              "interpretation": "The clustering of complaints on this segment points to a localized private-side service connection issue or routine valve operation rather than a systemic structural water main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator's assertion of structural water main failure is undermined by the stable moisture trigger state, which indicates an absence of the soil contraction or rapid rewetting cycles necessary to induce pipe-breaking ground movement. Furthermore, the cluster of water service complaints on this segment reflects routine localized service connections or private-side plumbing issues rather than a catastrophic failure of the municipal water main.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600228490",
+      "segment_id": 771782655,
+      "created_at": "2026-07-14T17:25:55+05:30",
+      "case_type": "Drainage",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory indicates stable antecedent conditions without active drying or rewetting stress, removing soil volume change as an active driver.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Multiple independent drainage complaints on the exact same segment within a narrow window point to localized infrastructure distress.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the stable trigger state entirely removes the risk of structural stress; however, the presence of multiple clustered complaints on the same segment indicates localized subsurface activity that warrants ongoing tracking despite the lack of active weather-driven soil stress.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and escalate to inspection if a significant drying or rewetting moisture trigger occurs city-wide, or if another drainage or water complaint is logged within 50 meters of this segment in the next 14 days."
+          },
+          "explanation": "While the city-wide moisture trigger state is stable and reduces immediate mechanical clay movement, the clustering of multiple complaints on this segment indicates potential underlying anomalies. The case is placed on monitor status, awaiting active moisture cycle shifts or new complaints before field intervention."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Moderate",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Moderate shrink-swell clay exhibits volumetric changes that place mechanical stress on buried pipes during moisture cycles.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_drainage_class",
+              "value": "Somewhat poorly drained",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Somewhat poorly drained soils retain moisture and prevent rapid surface dissipation, increasing local water pooling around utility trenches.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A moderately high K-factor indicates that subsurface water movement can readily scour soil particles and form hidden cavities.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory indicates stable antecedent conditions without severe drying or rewetting stress.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Multiple independent drainage complaints on the exact same segment within a narrow window point to localized infrastructure distress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the city-wide moisture trigger state is currently stable, the segment possesses moderate shrink-swell potential and a somewhat poorly drained soil class combined with a high erodibility K-factor of 0.43. This soil profile is susceptible to localized subsurface scour and void formation when minor utility leaks occur. The clustering of multiple drainage complaints on this segment further indicates that surface water expression is being driven by subsurface anomalies rather than broad regional weather events, signaling potential early-stage water main infrastructure distress.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory indicates stable antecedent conditions without active drying or rewetting stress, removing soil volume change as an active driver.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "2",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The neighbourhood complaints on this segment are consistent with routine surface drainage or localized runoff rather than a structural main break.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a straightforward innocent explanation. The city-wide trigger state is reported as stable, meaning there are no active soil contraction or rewetting expansion stresses driving pipe movement or void formation at this time. Furthermore, the presence of surface drainage complaints without corroborating hydraulic failure indicators points to surface runoff pooling or minor drainage blockages rather than an underlying structural water main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600211047",
+      "segment_id": 15396643,
+      "created_at": "2026-06-29T17:52:34+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "medium",
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Aris-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, invoking the data gate which precludes any soil-based movement claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "Regional moisture is stable, meaning no active weather-driven stress transitions are present.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Two independent utility complaints (Water Leak and Sewer Wastewater) within 3 days on Folkestone Lane",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Clustered utility reports on the street segment indicate localized subsurface activity requiring ongoing observation.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that concurrent water and sewer reports point exclusively to private-side plumbing or service line crossover, but the close temporal clustering of multi-system reports warrants active monitoring rather than outright dismissal.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Re-open and dispatch if a new moisture trigger state like rewetting occurs or if two or more additional utility complaints arise within 50 meters over the next 14 days."
+          },
+          "explanation": "With the soil claim data gate active and a stable moisture trigger state, physical soil movement is unprovable. However, clustered utility complaints on Folkestone Lane warrant placing the segment on monitor status with specific re-opening thresholds."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Aris-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which invokes the data gate and precludes making a soil shrink-swell or drainage claim.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory indicates a stable moisture regime without active weather-driven stress transitions.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Two independent utility complaints (Water Leak and Sewer Wastewater) within 3 days on Folkestone Lane",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Clustering of multi-system utility reports indicates localized subsurface disturbance or joint stress rather than isolated surface plumbing issues.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The segment features an Urban land complex soil map unit, triggering the data gate which prevents any soil shrink-swell or drainage-based likelihood arguments. Furthermore, the regional moisture trigger state is stable, ruling out active drought-contraction or rapid rewetting cycles. However, the presence of clustered independent utility complaints (both water leak and sewer wastewater reports) within a 3-day window on Folkestone Lane suggests localized subsurface stress pointing toward an early symptom of main failure.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Aris-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no shrink-swell or drainage parameter can be verified.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "Regional moisture is stable, meaning no active drought or rewetting cycle is driving clay movement.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "Two independent utility complaints (Water Leak and Sewer Wastewater) within 3 days on Folkestone Lane",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The water leak complaint coincides with a wastewater report, which often points to localized private-side plumbing or service line crossover rather than a primary municipal water main structural failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil profile contains Urban land, meaning no soil-based movement claim is available. The regional trigger state is stable, ruling out weather-driven soil contraction or rewetting cycles as a structural catalyst. The presence of concurrent water and sewer reports points toward a localized private-side plumbing issue or service connection problem within the property boundary rather than an underlying municipal water main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600221478",
+      "segment_id": 15405691,
+      "created_at": "2026-07-08T03:03:52+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil map unit is Urban land with no shrink-swell data, the trigger state is stable, and there are no recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600196989",
+      "segment_id": 478381527,
+      "created_at": "2026-06-17T22:15:39+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 2 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "medium",
+      "flagged": true,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "medium",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "3 Water Service complaints within 48 hours",
+              "source": "311_HOUSTON",
+              "interpretation": "A tight cluster of multiple water service complaints on the same segment within a 48-hour window strongly signals a localized physical failure.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The segment has very high shrink-swell clay capable of extreme volume changes and severe movement stress on buried infrastructure.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that Water Service complaints typically relate to residential service lines or private-side connections rather than a structural trunk water main break, but a strict 48-hour clustering of three separate calls on the same segment overrides the assumption of isolated private-side plumbing issues.",
+          "invalidation_condition": null,
+          "explanation": "Segment 478381527 shows a tight cluster of three Water Service complaints within 48 hours combined with Very High shrink-swell soil. Although the trigger state is stable, the spatial clustering indicates a mechanical failure or severe service line compromise requiring physical inspection."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The segment has very high shrink-swell clay capable of extreme volume changes and severe movement stress on buried infrastructure.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_drainage_class",
+              "value": "Moderately well drained",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Moderate soil drainage combined with soil erodibility can concentrate moisture movement and support localized subsurface erosion around pipes.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture state is currently stable, indicating no active extreme wet-dry transition or dynamic rewetting stress at this exact moment.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 Water Service complaints within 48 hours",
+              "source": "311_HOUSTON",
+              "interpretation": "A tight cluster of multiple water service complaints on the same segment within a 48-hour window strongly signals a localized physical failure or impending main rupture rather than an isolated plumbing issue.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Segment 478381527 on Acaciawood Way exhibits Very High soil shrink_swell_class from NRCS gNATSGO, indicating a high potential for ground movement and stress on buried utility lines. While the regional moisture history shows a stable trigger state on June 17, 2026, the segment experienced a severe clustering of three independent Water Service complaints within a 48-hour timeframe (cases 2600196989, 2600195500, and 2600195471). This localized repetition on the exact same street segment, combined with moderately well-drained soil and erodibility characteristics, strongly points to an escalating subsurface mechanical failure or main compromise rather than random background noise.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil shrink-swell class is rated Very High, but this does not rule out private-side plumbing issues or localized service line connection leaks within the property line.",
+              "sample_id": null
+            },
+            {
+              "field": "incident_case_type",
+              "value": "Water Service",
+              "source": "311_HOUSTON",
+              "interpretation": "The complaint is classified as a Water Service issue, which typically relates to residential service lines or private-side connections rather than a structural trunk water main break.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint is classified as a Water Service issue rather than a structural main break, indicating that the reported water observation is far more likely to stem from a private-side service line leak, customer-side plumbing failure, or routine service connection maintenance rather than progressive city-side main deterioration. Even though the soil shrink-swell class is recorded as Very High, a concentrated cluster of Water Service calls often reflects localized service-line connection wear or localized private-side plumbing events during high summer usage rather than an active trunk main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600212626",
+      "segment_id": 15398293,
+      "created_at": "2026-06-30T12:46:22+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional moisture trigger state is stable with no active wet-dry transition driving soil movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "HOUSTON_311",
+              "interpretation": "There are multiple drainage complaints on this segment within the past 30 days indicating localized clustering.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that an innocent hydrological explanation suffices due to stable moisture, but ignores the presence of localized complaint clustering which warrants low-level passive monitoring.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Re-open and escalate to inspect if the regional trigger state shifts to rewetting or drying, or if two or more new complaints appear within 50 meters in the next 14 days."
+          },
+          "explanation": "The case is placed on monitor status due to stable regional moisture conditions combined with minor localized complaint clustering on the street segment."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Clodine-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Because the soil map unit contains Urban land, the soil is gated and no standard shrink-swell or drainage class can be reliably used.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional moisture trigger state is stable with no active wet-dry transition driving soil movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "HOUSTON_311",
+              "interpretation": "There are multiple drainage complaints on this segment within the past 30 days indicating localized clustering.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit contains Urban land, invoking the gate which prevents any soil-based shrink-swell or drainage claims. Furthermore, the regional moisture trigger state is stable, and precedent searches return no matching cases. Although there is minor complaint clustering on this street segment, the physical signals do not support an imminent main failure linked to soil movement or moisture triggers.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Clodine-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no shrink-swell or drainage class is available.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional moisture trajectory is stable, meaning there is no active wet-dry cycle or rewetting transition to drive pipe-stressing ground movement.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has an innocent, non-structural hydrological explanation. The regional moisture trigger state is stable, indicating no active shrink-swell or rewetting stresses are currently operating on the ground. Furthermore, because the soil map unit contains Urban land, any structural soil-movement claims are unsupported, leaving the surface water report to be explained by ordinary surface drainage or localized weather rather than an underground main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600221970",
+      "segment_id": 15369311,
+      "created_at": "2026-07-08T18:43:36+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because soil_map_unit_name contains Urban land, meaning no soil answer is available, the trigger_state is stable, and there are 0 recent_complaints_30d.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600218461",
+      "segment_id": 15444756,
+      "created_at": "2026-07-06T04:02:57+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 4,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 4 other complaint(s) on this segment in the last 30 days",
+      "disposition": "dispatch",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "dispatch",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "5 complaints",
+              "source": null,
+              "interpretation": "There is a tight clustering of multiple independent water service and water leak complaints on segment 15444756 within a 24-hour window.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The city-wide trigger state is stable, meaning the clustering is driven by direct infrastructure failure rather than broad soil movement.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argued that a stable moisture state and lack of corroborating neighbor complaints preclude a main failure, but the severe localized clustering of five independent water complaints on the exact same segment within a 24-hour window overrides this by demonstrating active pipe degradation.",
+          "invalidation_condition": null,
+          "explanation": "Dispatch crews immediately to investigate potential main failure due to an intense localized cluster of five independent water complaints on the segment within 24 hours."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Urban land",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Because the soil map unit name is Urban land, the soil is disturbed and no shrink-swell, drainage, or hydrologic-group value exists, gating us from making a soil-based shrink-swell claim.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The city-wide trigger state is stable with no active wetting or drying cycle in progress.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "5 complaints",
+              "source": null,
+              "interpretation": "There is a tight clustering of multiple independent water service and water leak complaints on segment 15444756 within a 24-hour window.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit name is Urban land which gates us from making any shrink-swell or drainage claims, and the trigger state is stable, the severe clustering of five independent water service and leak complaints on Delano Street within a single 24-hour window strongly indicates localized subsurface infrastructure distress and an imminent or ongoing main failure.",
+          "signals_referenced": []
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Urban land",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Because the soil map unit name is Urban land, soil data is unusable, making any structural reliance on soil erodibility or movement invalid.",
+              "sample_id": null
+            },
+            {
+              "field": "moisture_history",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The city-wide trigger state is stable, meaning there is no active wetting or drying cycle to induce clay movement and shear stress on pipes.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "0 complaints",
+              "source": null,
+              "interpretation": "No other independent 311 complaints exist on this segment within the recent window, indicating lack of corroborating infrastructure stress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a plausible innocent or localized private-side explanation, as the city-wide trigger state is stable and there is no corroborating cluster of neighborhood complaints. Furthermore, the soil map unit is Urban land, meaning no soil-based structural claims can substantiate a main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600213669",
+      "segment_id": 15435149,
+      "created_at": "2026-07-01T00:52:34+05:30",
+      "case_type": "Water/Sewer/Drainage Billing",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 2 other complaint(s) on this segment in the last 30 days",
+      "disposition": "close",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "close",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "incident_case_type",
+              "value": "Water/Sewer/Drainage Billing",
+              "source": "311_HOUSTON",
+              "interpretation": "The reported 311 complaint is explicitly a billing inquiry, representing an administrative or account issue rather than a structural failure of the water main.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture trajectory is stable on the incident date, indicating no active wetting or drying cycle.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The investigator pointed to a tight cluster of three independent utility complaints on the segment, but the primary complaint is explicitly an administrative billing matter, and the stable moisture trigger state provides no physical mechanism for a soil-driven pipe failure.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen this case if a new active moisture trigger state such as rewetting occurs or if two or more physical water or sewer infrastructure complaints are filed within 50 meters in the next 14 days."
+          },
+          "explanation": "This case is closed because the 311 complaint is strictly an administrative billing issue rather than a physical water main symptom, and the regional moisture trigger state is stable."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Verland-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which triggers the gate refusing any standard soil shrink-swell or hydrologic group claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "USW00012960",
+              "interpretation": "The regional antecedent moisture trajectory is stable on the incident date, indicating no active wetting or drying cycle.",
+              "sample_id": null
+            },
+            {
+              "field": "neighborhood_complaints",
+              "value": "3",
+              "source": "311_HOUSTON",
+              "interpretation": "Multiple independent complaints (Water/Sewer/Drainage Billing, Drainage, and Sewer Wastewater) clustered closely on this segment indicate a localized utility issue rather than isolated anomalies.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit contains 'Urban land' (NRCS_gNATSGO), invoking the gate that prevents any shrink-swell or drainage-based soil claims. Furthermore, the regional moisture trigger state is stable (USW00012960), meaning there is no active wet-dry cycle driving mechanical ground movement. However, looking at complaint history, this segment exhibits a tight cluster of three independent utility complaints (Water/Sewer/Drainage Billing, Drainage, and Sewer Wastewater) within a short window, pointing directly to a recurring, localized infrastructure problem.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Verland-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no reliable soil shrink-swell or hydrologic group properties exist for this ground.",
+              "sample_id": null
+            },
+            {
+              "field": "incident_case_type",
+              "value": "Water/Sewer/Drainage Billing",
+              "source": "311_HOUSTON",
+              "interpretation": "The reported 311 complaint is explicitly a billing inquiry, which represents an administrative or account issue rather than a structural failure of the water main.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint itself is logged as a Water/Sewer/Drainage Billing issue (311_HOUSTON), which is an administrative or account matter rather than a physical water main break or structural failure. Furthermore, the soil map unit contains 'Urban land' (NRCS_gNATSGO), meaning no structural soil movement or shrink-swell claims can be relied upon here. The presence of billing-related inquiries alongside other reports points to customer service or administrative concerns rather than underlying geotechnical pipe failures.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600228509",
+      "segment_id": 422698678,
+      "created_at": "2026-07-14T17:48:52+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because soil_map_unit_name contains Urban land making the soil unusable for movement claims, trigger_state is stable, and there are zero recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600229243",
+      "segment_id": 15421820,
+      "created_at": "2026-07-15T00:50:29+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 7,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 7 other complaint(s) on this segment in the last 30 days",
+      "disposition": "dispatch",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "dispatch",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "8 water leak complaints in July 2026",
+              "source": "Houston 311",
+              "interpretation": "Severe temporal clustering of eight independent water leak reports on the same segment indicates an active, systemic infrastructure failure.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_map_unit_name",
+              "value": "Cyfair-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no standard soil shrink-swell or drainage values exist to make a soil-based claim.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "City-wide moisture conditions are stable, meaning failure is driven by intense local clustering rather than regional soil movement cycles.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argued that the stable trigger state and lack of supporting neighborhood utility tickets points to a private-side service line issue. However, this is disproven by the intense localized clustering of eight separate water leak reports directly on the segment, demonstrating a structural main issue.",
+          "invalidation_condition": null,
+          "explanation": "Dispatch crews immediately. Although soil parameters are gated by the Urban land designation and the city-wide moisture state is stable, the severe clustering of eight separate water leak complaints on the exact same segment points to an active structural failure requiring urgent intervention."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Cyfair-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, activating the gate which precludes standard soil shrink-swell or hydrologic group claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "City-wide antecedent moisture trajectory indicates stable conditions with no active extreme drying or re-swelling transition.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "8 water leak complaints in July 2026",
+              "source": "Houston 311",
+              "interpretation": "Severe clustering of multiple independent water leak reports on the same segment strongly indicates an active, developing main failure rather than an isolated anomaly.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land which triggers the gate against standard shrink-swell or drainage interpretations, and the regional trigger state is stable, the segment exhibits an intense temporal clustering of eight independent water leak complaints within a short window in July 2026. This high concentration of reports on the exact same street segment provides undeniable evidence of an escalating, systemic compromise of the infrastructure, pointing directly to an imminent or ongoing main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Cyfair-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no shrink-swell, drainage, or hydrologic-group values exist for the dominant component.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "City-wide antecedent moisture trajectory is stable, meaning there is no active drying or rewetting transition driving soil movement and void formation.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "0",
+              "source": "Houston 311",
+              "interpretation": "No other recent hydrant-flush or maintenance operations are recorded on this segment, leaving open the possibility of a private-side service line leak or localized plumbing issue within the property line rather than a structural city main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit contains Urban land, meaning soil-based claims are restricted. Furthermore, the regional moisture trigger state is stable, removing the mechanical stress of drying or rewetting cycles that typically induce rapid soil movement and pipe displacement. Without evidence of systemic soil-driven failure or broader neighborhood clustering, this single water leak complaint on Queensbury Lane is consistent with an innocent, localized explanation such as a private-side service line issue or standard plumbing defect rather than a structural water main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600217012",
+      "segment_id": 15412889,
+      "created_at": "2026-07-03T08:55:30+05:30",
+      "case_type": "Water Main Valve",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 2,
+      "error": null,
+      "triage": "fast_path",
+      "triage_source": "rule",
+      "triage_reason": "rule: case type Water Main Valve is an emergency",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "3 recent complaints (Drainage on 2026-06-15, Drainage on 2026-06-16, Water Main Valve on 2026-07-03)",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Multiple reports clustered on the same street segment indicate a localized pattern worth tracking.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture state is stable, reducing the likelihood of acute soil-movement driven pipe stress.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic claims that the prior drainage reports solely point to private-side or surface water issues, but recurring clustering on the same segment warrants continued monitoring despite the stable regional trigger state.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen and escalate if the regional moisture trigger shifts to rewetting or drying, or if 2 or more new water or drainage complaints occur within 50 meters over the next 30 days."
+          },
+          "explanation": "Although the regional moisture state is stable, the segment shows a cluster of recent complaints including a water main valve issue. The case is placed on monitor status to watch for any recurring anomalies."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains 'Urban land', invoking the gate which voids shrink-swell, drainage, and hydrologic-group component values.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "High erodibility K-factor indicates that any minor subsurface leakage will readily scour a cavity rather than dispersing harmlessly.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional moisture trajectory is stable with no active wet-dry transition causing dramatic ground movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "3 recent complaints (Drainage on 2026-06-15, Drainage on 2026-06-16, Water Main Valve on 2026-07-03)",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Multiple independent reports clustered on the same street segment within a short window point to an evolving infrastructure issue.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the regional trigger state is stable and the Urban land gate applies, the segment exhibits a clear cluster of recurring complaints including multiple drainage reports followed directly by a water main valve issue within weeks. Combined with a high soil erodibility k-factor of 0.43, any subsurface anomaly or minor leak has a strong propensity to scour cavities and threaten infrastructure integrity.",
+          "signals_referenced": [
+            "void_formation_likelihood",
+            "movement_trigger_state"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil-based claims regarding drainage and hydrologic group cannot be relied upon.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory is stable, meaning there are no active wet-dry transitions driving soil movement or void formation.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "3 recent complaints on segment 15412889",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The prior reports on this segment relate to surface drainage rather than structural water main breaks, suggesting surface water pooling or private-side issues rather than an active main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint lacks structural evidence of a water main failure. The regional moisture trigger state is stable, meaning there is no active rewetting or drying cycle causing soil movement or stress on pipes. Furthermore, the neighbourhood complaints include surface drainage issues which point toward simple surface water accumulation or minor localized run-off rather than an underlying main rupture. Without active ground movement triggers or corroborating structural leakage signs, this complaint is best explained by innocent surface water pooling.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600210303",
+      "segment_id": 1078410793,
+      "created_at": "2026-06-28T03:55:47+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "model",
+      "triage_reason": "Promote because soil_shrink_swell_class is Very High from NRCS_gNATSGO, indicating severe movement potential that stresses infrastructure.",
+      "disposition": "close",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "close",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The antecedent moisture condition is stable, indicating that severe soil shifting or drying-rewetting transitions are absent.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil has very high shrink-swell potential, but lacks an active trigger state to drive displacement.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Investigator argued that Very High shrink-swell potential poses a severe risk, but failed to account for the fact that a stable trigger state means no active soil stress is currently acting on the pipe.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying",
+              "sustained_dry"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 2,
+            "plain_english": "Reopen this case if a transition to rewetting or drying occurs, or if two or more new water/sewer complaints are logged within 50 meters over the next 14 days."
+          },
+          "explanation": "The water leak report at 6815 South Kirkwood Road was investigated and closed. Although soil shrink-swell potential is very high, the regional trigger state is currently stable, and no clustering or abnormal conditions indicate an impending water main failure."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_shrink_swell_class",
+              "value": "Very High",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil has very high shrink-swell potential, meaning significant clay movement through moisture cycles.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_drainage_class",
+              "value": "Moderately well drained",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Moderately well drained soil combined with fine texture creates conditions where subsurface water can affect pipe stability.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The antecedent moisture condition is currently stable, meaning active extreme shrink-swell transitions are absent.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The segment exhibits Very High soil shrink-swell potential according to NRCS gNATSGO, which creates severe clay movement risks under dry-wet cycles. However, the moisture history indicates a stable trigger state at the time of the complaint, suggesting that immediate active soil shifting is not the primary driver of this specific water leak symptom. Therefore, while the soil movement potential is high, the lack of an active trigger state points toward standard operational stress rather than imminent weather-driven main failure.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state",
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_usable",
+              "value": "True",
+              "source": "mireye_profile",
+              "interpretation": "Soil data is usable for this segment, meaning no soil claim veto is required.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The antecedent moisture condition is stable, indicating that severe soil shifting or drying-rewetting transitions are absent.",
+              "sample_id": null
+            }
+          ],
+          "argument": "As the Skeptic, I note that the trigger state is stable, meaning extreme weather-driven soil shifts or active clay movement transitions are not occurring to stress the pipe. Furthermore, without corroborating neighborhood complaints or abnormal moisture signatures, this water leak is consistent with routine operational service wear or local private-side plumbing issues rather than a systemic main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600212395",
+      "segment_id": 15451328,
+      "created_at": "2026-06-30T03:41:26+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 5,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 5 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "6 water service complaints in 30 days",
+              "source": "neighbourhood_complaints",
+              "interpretation": "A tight cluster of multiple independent water service complaints on the exact same street segment within a short window indicates a localized subsurface failure rather than isolated service line issues.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The antecedent moisture trajectory indicates a stable moisture state city-wide without active drying or rewetting stress pulses.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which triggers the data gate and makes soil-usable False.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The skeptic argued that the complaint cluster points to private-side plumbing issues, but 6 water service complaints on the same segment within 30 days surpass normal background noise and warrant physical inspection despite a stable trigger state.",
+          "invalidation_condition": null,
+          "explanation": "Due to the urban land soil gate, soil-based mechanics cannot be evaluated. However, the presence of 6 water service complaints within a 30-day window on this specific segment presents a severe clustering signal that warrants a physical inspection to rule out a main breach."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The presence of Urban land in the soil map unit name triggers the gate, meaning standard shrink-swell and drainage component values cannot be reliably used for soil-based movement claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The antecedent moisture trajectory indicates a stable moisture state city-wide without active drying or rewetting stress pulses.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "6 water service complaints in 30 days",
+              "source": "neighbourhood_complaints",
+              "interpretation": "A tight cluster of multiple independent water service complaints on the exact same street segment within a short window indicates a localized subsurface failure rather than isolated service line issues.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land which invokes the data gate preventing reliance on soil shrink-swell mechanics, and the regional trigger state is stable, the segment exhibits a clear and intense clustering of 6 water service complaints within a 30-day window on Richcroft Street. This localized recurrence of water service issues points strongly to a progressive main failure or recurring service connection breach beneath this specific segment.",
+          "signals_referenced": [
+            "soil_movement_potential",
+            "movement_trigger_state"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, which triggers the data gate and makes soil-usable False.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trajectory is stable, lacking active drying or rewetting stress pulses.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "6 water service complaints in 30 days",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Multiple complaints clustered at specific street addresses (9736, 9740, 9823 Richcroft St) point to private-side plumbing issues or localized service connection maintenance rather than a structural main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator's reliance on soil-based mechanisms is invalid because the soil map unit contains Urban land, invoking the honesty gate (soil_usable is False). Furthermore, the regional trigger state is stable, removing soil movement as an active stressor. The complaint cluster consists of recurring individual service calls at specific street numbers (9736 and 9740 Richcroft St), which indicates localized property-side service issues or localized service connection repairs rather than a progressive city water main failure.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator asserted soil-based movement signals on a segment where soil_usable is False due to the presence of Urban land in the soil map unit.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600195027",
+      "segment_id": 1175043722,
+      "created_at": "2026-06-16T18:33:03+05:30",
+      "case_type": "Drainage",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 15,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 15 other complaint(s) on this segment in the last 30 days",
+      "disposition": "inspect",
+      "priority": "high",
+      "flagged": true,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": true,
+      "verdict": {
+        "verdict": {
+          "disposition": "inspect",
+          "priority": "high",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "Multiple clustered Drainage, Water Leak, Water Service, and Sewer Wastewater reports along Paul Quinn St within 30 days",
+              "source": "complaint_history",
+              "interpretation": "A high density of independent utility and drainage complaints on the same street segment strongly indicates chronic subsurface infrastructure distress rather than isolated surface pooling.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "High soil erodibility indicates that any subsurface leakage will rapidly scour cavities and voids rather than disperse harmlessly.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the complaints represent isolated surface pooling or minor runoff, but this ignores the dense multi-system clustering of water leaks, sewer, and drainage reports along the same segment combined with a highly erodible soil profile that favors rapid cavity formation.",
+          "invalidation_condition": null,
+          "explanation": "Field inspection is warranted due to the severe multi-system clustering of 311 utility complaints on Paul Quinn Street within 30 days, supported by high soil erodibility which accelerates subsurface void formation."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning shrink-swell, drainage, and hydrologic group values are not reliably isolated for soil-based movement claims.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "High soil erodibility indicates that any subsurface leakage will rapidly scour cavities and voids rather than disperse harmlessly.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Multiple clustered Drainage, Water Leak, Water Service, and Sewer Wastewater reports along Paul Quinn St within 30 days",
+              "source": "complaint_history",
+              "interpretation": "A high density of independent utility and drainage complaints on the same street segment strongly indicates chronic subsurface infrastructure distress rather than isolated surface pooling.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land and direct shrink-swell claims cannot be established from soil components, the segment exhibits a severe clustering of multiple independent 311 complaints\u2014including drainage, water leaks, water service calls, and sewer wastewater issues\u2014concentrated along Paul Quinn Street within a short 30-day window. Coupled with a high soil erodibility k-factor of 0.43, any underlying pipe compromise will rapidly scour subsurface cavities, manifesting as recurrent surface drainage anomalies and ultimately escalating toward imminent main failure.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil-based drainage and shrink-swell assessments are unavailable.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "Complaints match normal routine maintenance patterns or localized surface pooling without confirmed structural main failure evidence",
+              "source": "311_database",
+              "interpretation": "The reported drainage issues can be attributed to routine surface water accumulation and localized minor events rather than a major structural water main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil profile contains Urban land within its map unit, meaning no reliable soil-based movement or drainage claims can be sustained. Furthermore, the 311 complaint history reflects isolated surface drainage anomalies that can be adequately explained by innocent surface water pooling or minor local runoff rather than structural water main degradation.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600194740",
+      "segment_id": 15412178,
+      "created_at": "2026-06-16T07:45:47+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The complaint is a routine Water Leak with zero recent complaints on the segment, a stable trigger state, and soil_map_unit_name containing Urban land where no soil answer is available.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600221926",
+      "segment_id": 910974952,
+      "created_at": "2026-07-08T18:19:19+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The soil map unit contains Urban land making soil-based claims unavailable, the trigger state is stable, and there are 0 recent complaints in the last 30 days.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600213694",
+      "segment_id": 1152227755,
+      "created_at": "2026-07-01T01:05:13+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The soil_map_unit_name contains Urban land, meaning no soil answer is available, the trigger_state is stable, and there are 0 recent_complaints_30d.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600203539",
+      "segment_id": 679603296,
+      "created_at": "2026-06-23T18:07:53+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The complaint is a routine water leak on stable trigger state with moderate shrink-swell soil and no recent complaint clustering.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600223444",
+      "segment_id": 15398332,
+      "created_at": "2026-07-09T17:49:16+05:30",
+      "case_type": "Sewer Wastewater",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The regional moisture history is stable, meaning active soil movement and environmental ground stress are absent.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "2",
+              "source": null,
+              "interpretation": "Multiple complaints on the segment warrant passive monitoring for recurrence.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the presence of Urban land and stable trigger state rules out any structural concern, but the clustering of wastewater complaints still warrants keeping the segment under monitoring.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying",
+              "sustained_dry"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Re-open and inspect if the regional trigger state transitions to rewetting or drying, or if a new wastewater or water main complaint occurs within 50 meters in the next 30 days."
+          },
+          "explanation": "Because the soil map unit contains Urban land and the trigger state is stable, there is insufficient active ground movement to justify an immediate field dispatch. However, due to the presence of multiple clustered complaints, the case is placed on monitor status."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Sorter-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no shrink-swell, drainage, or hydrologic-group value exists for the dominant component under the gate rule.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.55",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A high erodibility k-factor indicates that any subsurface leak will readily scour cavity voids in the surrounding ground.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "Regional antecedent moisture and precipitation indicate a stable trigger state without active wet-dry cycling.",
+              "sample_id": null
+            },
+            {
+              "field": "neighbourhood_complaints",
+              "value": "2",
+              "source": null,
+              "interpretation": "Multiple sewer wastewater complaints clustered on the same street segment within a short window suggest localized subsurface pipe distress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land, invoking the gate rule which prohibits standard shrink-swell or drainage claims, the physical characteristics still point toward potential void formation and pipe distress. Specifically, the high soil erodibility k-factor of 0.55 indicates that any underlying leak will rapidly scour and form cavities rather than dispersing safely. Furthermore, clustering of multiple sewer wastewater complaints on this segment within days of each other corroborates localized stress on the utility infrastructure.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Sorter-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning no shrink-swell, drainage, or hydrologic-group value exists for the dominant component under the gate rule.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": null,
+              "interpretation": "The regional moisture history is stable, indicating that active wet-dry cycling and soil movement are absent.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The investigator relies on soil erodibility to suggest subsurface scouring, but the soil map unit contains Urban land and the trigger state is stable, meaning there are no active environmental drivers for clay movement or dynamic ground stress. Furthermore, the standing wastewater or drainage observation can be attributed to non-structural, innocent causes such as routine municipal operations or private-side plumbing issues rather than a systemic water or sewer main failure.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator utilized soil erodibility and void formation reasoning on a soil map unit containing Urban land where soil values are not available under the gate rule.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600202319",
+      "segment_id": 1469099300,
+      "created_at": "2026-06-22T22:46:38+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The soil_map_unit_name contains Urban land making the soil unusable, the trigger_state is stable, and there are zero recent complaints in the last 30 days.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600196312",
+      "segment_id": 15401535,
+      "created_at": "2026-06-17T16:24:05+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": true,
+      "soil_claim_vetoed": true,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating no active moisture cycle driving mechanical ground movement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Two complaints on the segment provide a mild local clustering signal that warrants passive tracking without immediate field dispatch.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues for complete closure due to the stable moisture trigger state and urban land gate, but overlooks the localized complaint clustering which warrants continued monitoring rather than outright dismissal.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 30,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and upgrade to inspection if a new moisture trigger state like rewetting begins or if an additional drainage or water complaint is logged on this segment within 30 days."
+          },
+          "explanation": "With a stable regional moisture trigger and the urban land soil gate activated, there is no active physical mechanism driving soil movement or void formation right now. However, because two complaints have clustered on this segment, the case is placed on monitor status to watch for subsequent activity."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, activating the gate where no standard soil shrink-swell or drainage class answer exists from the component.",
+              "sample_id": null
+            },
+            {
+              "field": "soil_erodibility_k_factor",
+              "value": "0.43",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "A moderately high K-factor indicates susceptibility to particle detachment and scouring if subsurface flow occurs.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory is stable, indicating no active wetting or drying cycle driving ground displacement.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "2",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Two independent drainage complaints on the same segment within a 30-day window indicate localized clustering.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land which triggers the gate restricting standard shrink-swell and drainage component interpretations, and the regional movement trigger state is stable with no active wet-dry cycle driving displacement, the segment exhibits a cluster of two separate drainage complaints within 30 days (Case 2600196312 and Case 2600166779). Combined with a moderately high soil erodibility K-factor of 0.43, this localized clustering on Bronco Drive suggests repeating surface symptoms that warrant investigation for subsurface pipe anomalies rather than purely meteorological or soil-shrinkage causes.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Gessner occasionally ponded-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil-based claims regarding shrink-swell, drainage, or hydrologic group are invalid.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The regional antecedent moisture trajectory is stable, meaning there is no active wet-dry cycle or moisture stress causing mechanical ground movement or void opening.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a straightforward innocent explanation lacking structural main failure. The regional moisture trigger state is stable, meaning there is no active moisture transition driving soil movement or void formation beneath the pavement. Furthermore, the soil map unit contains Urban land, which means standard soil-based structural risk metrics are absent and cannot support a failure claim. The reported standing water or drainage symptom is likely attributable to surface pooling or localized grade issues rather than a progressing subsurface water main break.",
+          "soil_claim_vetoed": true,
+          "veto_reason": "The investigator incorporated soil erodibility and drainage implications on a map unit containing Urban land where standard component soil answers are restricted.",
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600194855",
+      "segment_id": 15394224,
+      "created_at": "2026-06-16T16:47:46+05:30",
+      "case_type": "Drainage",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because soil_map_unit_name contains Urban land making the soil unusable for shrink-swell claims, trigger_state is stable, and there are no recent complaints.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600225855",
+      "segment_id": 15377187,
+      "created_at": "2026-07-11T03:49:39+05:30",
+      "case_type": "Water Service",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "Two water complaints on segment 15377187 within 30 days",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Repeated water service and leak complaints clustered on the exact same segment indicate potential emerging infrastructure stress worth tracking.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide antecedent moisture trajectory is stable, showing no active wet-dry transition driving soil movement.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argues that the complaint history reflects routine maintenance and stable moisture rules out soil stress, but two clustered reports within 30 days warrant keeping the segment under observation despite the stable trigger state.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and escalate to inspect if a drying or rewetting moisture trigger state occurs or if any new water complaints are filed on this segment within 14 days."
+          },
+          "explanation": "Because the regional moisture trigger state is stable and soil claims are restricted by the urban land designation, there is no active physical mechanism driving an imminent break. However, due to the repeat complaint history on the segment, the case is placed on monitor status with strict reawakening conditions."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil_usable is false and no standard soil-based shrink-swell or drainage claims can be asserted.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide antecedent moisture trajectory is stable, indicating no active extreme wet-dry transition or dynamic soil movement stress currently underway.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Two water complaints on segment 15377187 within 30 days (Water Leak on 2026-06-15 and Water Service on 2026-07-11)",
+              "source": "neighbourhood_complaints",
+              "interpretation": "Repeated water service and leak complaints clustered on the exact same street segment within a short window point toward localized infrastructure distress rather than isolated plumbing incidents.",
+              "sample_id": null
+            }
+          ],
+          "argument": "Although the soil map unit contains Urban land which triggers the gNATSGO data gate (making soil_usable false and preventing shrink-swell claims), and the regional moisture trigger state is stable, the presence of clustered water complaints on segment 15377187\u2014specifically a Water Leak in June and a Water Service complaint in July\u2014strongly indicates localized pipe stress and an emerging main failure risk.",
+          "signals_referenced": [
+            "void_formation_likelihood"
+          ]
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Lake Charles-Urban land complex, 0 to 3 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, rendering soil_usable false and prohibiting any structural clay movement or drainage claims.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide antecedent moisture trajectory is stable, meaning there are no active wet-dry transitions driving soil movement or void formation.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Two water complaints on segment 15377187 within 30 days",
+              "source": "neighbourhood_complaints",
+              "interpretation": "The prior report was resolved as a standard private-side or localized service issue, pointing to ordinary household plumbing or service line maintenance rather than a structural main failure.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The complaint has a straightforward innocent explanation. The regional moisture_history trigger state is stable, meaning there are no active weather-driven stress cycles or soil shifts to induce main breaks. Furthermore, the soil_map_unit_name contains Urban land, making the soil profile non-standard and invalidating any underlying geotechnical failure assumptions. The nearby neighbourhood_complaints show routine service activity that is fully consistent with private-side plumbing adjustments or standard valve maintenance rather than progressive main collapse.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600196079",
+      "segment_id": 583233873,
+      "created_at": "2026-06-17T03:41:28+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the soil_shrink_swell_class is Moderate from NRCS_gNATSGO with a stable trigger state and zero recent complaints in the past 30 days.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600227646",
+      "segment_id": 15415776,
+      "created_at": "2026-07-13T22:29:12+05:30",
+      "case_type": "Drainage",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The complaint is routine noise because the soil_map_unit_name contains Urban land, the trigger_state is stable, and there are no recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600221144",
+      "segment_id": 15427903,
+      "created_at": "2026-07-08T00:09:57+05:30",
+      "case_type": "Water Leak",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 1,
+      "error": null,
+      "triage": "promote",
+      "triage_source": "rule",
+      "triage_reason": "rule: 1 other complaint(s) on this segment in the last 30 days",
+      "disposition": "monitor",
+      "priority": "low",
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": {
+        "verdict": {
+          "disposition": "monitor",
+          "priority": "low",
+          "decisive_evidence": [
+            {
+              "field": "complaint_history",
+              "value": "Water Leak on 2026-07-08, Water Quality on 2026-06-27",
+              "source": "complaint_history",
+              "interpretation": "Two independent water-related complaints occurred on the same street segment within eleven days, indicating localized pipe integrity issues.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trigger state is stable, showing no active wetting or drying cycle to induce pipe stress.",
+              "sample_id": null
+            }
+          ],
+          "rejected_counter_argument": "The Skeptic argued that the stable trigger state combined with the soil gate completely rules out structural main failure, but this ignores the short-term clustering of two distinct water complaints (Water Quality and Water Leak) on the same segment.",
+          "invalidation_condition": {
+            "reopen_if_trigger_state_in": [
+              "rewetting",
+              "drying"
+            ],
+            "reopen_if_new_complaints_within_days": 14,
+            "reopen_if_new_complaints_within_m": 50,
+            "reopen_if_new_complaint_count_at_least": 1,
+            "plain_english": "Reopen and escalate to inspect if a new moisture trigger state like rewetting or drying occurs, or if another water-related complaint is logged within 50 meters in the next 14 days."
+          },
+          "explanation": "Although soil data is gated by the Urban land complex and the city-wide trigger state is stable, the segment shows a tight cluster of two water-system complaints within eleven days. This warrants placing the segment on monitor status for potential localized pipe degradation."
+        },
+        "investigator": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Verland-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "Because the soil map unit contains Urban land, the soil is gated and no shrink-swell or drainage-based soil claims can be made.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trigger state is stable, meaning no active shrink-swell or rewetting cycle is driving mechanical ground stress at this time.",
+              "sample_id": null
+            },
+            {
+              "field": "complaint_history",
+              "value": "Water Leak on 2026-07-08, Water Quality on 2026-06-27",
+              "source": "complaint_history",
+              "interpretation": "Two independent water-related complaints (Water Quality and Water Leak) occurred on the same street segment within eleven days, indicating localized pipe integrity issues.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit name contains 'Urban land', invoking the soil gate which prevents making any shrink-swell, drainage, or hydrologic-group claims for this segment. Furthermore, the city-wide trigger state is stable, indicating no active moisture-driven ground movement or mechanical stress cycle. However, the segment exhibits a cluster of two separate water-system complaints within a span of less than two weeks\u2014a Water Quality complaint on June 27, 2026, followed immediately by a Water Leak complaint on July 8, 2026. This local clustering of independent water utility reports points directly to localized pipe degradation and an emerging failure rather than regional soil dynamics.",
+          "signals_referenced": []
+        },
+        "skeptic": {
+          "claims": [
+            {
+              "field": "soil_map_unit_name",
+              "value": "Verland-Urban land complex, 0 to 1 percent slopes",
+              "source": "NRCS_gNATSGO",
+              "interpretation": "The soil map unit contains Urban land, meaning soil data is unusable and no soil-based claims can be substantiated.",
+              "sample_id": null
+            },
+            {
+              "field": "trigger_state",
+              "value": "stable",
+              "source": "moisture_history",
+              "interpretation": "The city-wide moisture trigger state is stable, showing no active wetting or drying cycle to induce pipe stress.",
+              "sample_id": null
+            }
+          ],
+          "argument": "The soil map unit contains Urban land, meaning no soil-based risk claims can be made under the soil gate. In addition, the city-wide moisture trigger state is stable, ruling out active moisture-driven ground movement or mechanical stress cycles as the cause for this complaint. The isolated water leak report can easily be attributed to private-side plumbing issues or routine localized maintenance rather than a systemic structural water main failure.",
+          "soil_claim_vetoed": false,
+          "veto_reason": null,
+          "vetoed_sample_ids": []
+        }
+      }
+    },
+    {
+      "case_number": "2600207750",
+      "segment_id": 15358000,
+      "created_at": "2026-06-26T00:30:42+05:30",
+      "case_type": "Water Leak",
+      "label": "confirmed_failure",
+      "label_reason": "escalation",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Because the soil_map_unit_name is Bacliff-Urban land complex, 0 to 1 percent slopes from NRCS_gNATSGO, the soil_usable flag is false, and there are 0 recent complaints in 30 days under a stable trigger state.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600224356",
+      "segment_id": 598673583,
+      "created_at": "2026-07-10T02:13:08+05:30",
+      "case_type": "Water or Ground Pollution",
+      "label": "no_failure",
+      "label_reason": "none",
+      "soil_usable": false,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "The soil map unit is Urban land with no shrink-swell data, the trigger state is stable, and there are zero recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    },
+    {
+      "case_number": "2600211367",
+      "segment_id": 15354581,
+      "created_at": "2026-06-29T20:19:40+05:30",
+      "case_type": "Water Service",
+      "label": "confirmed_failure",
+      "label_reason": "repeat",
+      "soil_usable": true,
+      "recent_complaints_30d": 0,
+      "error": null,
+      "triage": "discard",
+      "triage_source": "model",
+      "triage_reason": "Discarded because the trigger state is stable and soil_shrink_swell_class is Low from NRCS_gNATSGO with no recent complaints on this segment.",
+      "disposition": "discarded_at_triage",
+      "priority": null,
+      "flagged": false,
+      "investigator_soil_claim": false,
+      "soil_claim_vetoed": false,
+      "verdict_soil_cited": false,
+      "verdict": null
+    }
+  ]
+}

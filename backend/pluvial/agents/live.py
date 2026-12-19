@@ -15,6 +15,7 @@ import psycopg
 from pluvial.agents.cascade import run_cascade
 from pluvial.agents.context import CascadeContext
 from pluvial.agents.models import InvestigatorOutput, SkepticOutput, Verdict
+from pluvial.agents.triage import triage_facts
 from pluvial.memory import dal
 from pluvial.mireye.client import MireyeAccount, MireyeClient
 from pluvial.mireye.wrapper import MireyeToolWrapper, RunBudget
@@ -100,7 +101,13 @@ async def process_new_complaints(
             dossier_summary = json.dumps({"segment": seg}, default=str)
             complaint_summary = json.dumps(complaint, default=str)
 
-            _, verdict, investigator_out, skeptic_out = await run_cascade(con, ctx, complaint_summary, dossier_summary)
+            facts = triage_facts(
+                con, complaint["segment_id"], complaint.get("incident_case_type"),
+                as_of=complaint.get("created_at"), exclude_case=complaint["case_number"],
+            )
+            _, verdict, investigator_out, skeptic_out = await run_cascade(
+                con, ctx, complaint_summary, dossier_summary, triage_facts=facts,
+            )
             vid = record_cascade_result(
                 con, complaint["segment_id"], [complaint["case_number"]], guidance_version,
                 verdict, investigator_out, skeptic_out,
