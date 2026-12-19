@@ -155,7 +155,7 @@ Triage.
 its segment in the 30 days before, with no agents at all, gives precision
 `r fmt_ci(ra["tp"], ra["tp"] + ra["fp"])` and recall
 `r fmt_ci(ra["tp"], ra["tp"] + ra["fn"])` on the held-out set. The
-cascade should be judged against this, not only against chance.
+cascade should be judged against this, not only against chance. `r ifelse(ra["tp"] / (ra["tp"] + ra["fn"]) > sum(held_new$flagged & held_new$positive) / sum(held_new$positive), "On these cases the baseline catches more real escalations than the cascade at about the same precision: the agents after Triage do not yet add value over the complaint-history rule on this label.", "On these cases the cascade catches at least as many real escalations as the baseline.")`
 
 **Does `monitor` count as a flag? No.** `dispatch` and `inspect` send
 someone to the street; `monitor` only sets a condition to reopen the case
