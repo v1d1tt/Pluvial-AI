@@ -4,11 +4,23 @@ A multi-agent system that judges flood and soil subsidence risk at a US address,
 
 1st prize (team of 3), AIMS x Mireye hackathon. The hackathon code is kept at tag [`hackathon-v1`](https://github.com/v1d1tt/Pluvial-AI/tree/hackathon-v1). This repository is the upgraded version: it runs on a laptop at $0, saves and replays its runs, and measures its own reasoning against real data.
 
+https://github.com/user-attachments/assets/34981716-f9a2-475e-a1a9-e310987d17fa
+
 ## What it does
 
 You type a US address. The app plans nine sample points around it, fetches ground data for them from Mireye (soil, karst, drainage, water systems, river gauges), and runs three adversarial agent cascades on the data. They judge foundation risk, service line risk and subsidence risk. Each claim an agent makes cites the sampled point it read, so the map shows which point supports which claim. Each ruling is `high`, `elevated`, `low` or `unresolved`.
 
 A second part, the Houston 311 board, scores the same reasoning against 395,783 real water, sewer and drainage complaints. It asks whether the cascade flagged the complaints that escalated within 30 days.
+
+## Features
+
+Version 1.0.0 is released.
+
+- Address mode: a 9-point plan, a lookup count before any spend, three adversarial cascades whose claims cite sampled points, and a chat agent for follow-up questions.
+- Regional search that ranks areas of a metro by ground score before you pick an address.
+- Saved runs that replay with no lookup and no model call.
+- A Houston 311 board and a backtest with an R report.
+- A monthly Mireye lookup limit, a point cache and a one-command start with `./demo.sh`.
 
 ## How it works
 
@@ -126,20 +138,17 @@ The full report is [docs/report/backtest.md](docs/report/backtest.md). It is mad
 
 Backtest on Gemini (`gemini-3.5-flash-lite`), Houston complaints, one per street segment, sampled at random. A case counts as a real escalation when the same segment gets a Major Water Leak or Water Main Valve case, or any other complaint, within 30 days. The agents never see the label. A flag is a `dispatch` or `inspect` ruling.
 
-The first run caught 0 of 21 real escalations. Triage was the cause: its prompt names the street's recent complaints and the moisture state, but the code never gave it either, so it discarded most cases. The fix (issue #22) gives Triage those facts and promotes any complaint whose street had another one in the last 30 days. It was checked on 50 new cases (the held-out set) that played no part in the fix:
+The first run, with the original Triage, caught 0 of 21 real escalations. The cause was Triage: its prompt names the street's recent complaints and the moisture state, but the code gave it neither, so it discarded most cases. The final Triage gets those facts and promotes any complaint whose street had another one in the last 30 days. The results below are on 50 held-out cases that played no part in building the fix:
 
 | Run | Precision | Recall |
 |---|---|---|
-| Old Triage, tuning set (47 cases) | 0.0% (95% CI 0.0% to 84.2%) | 0.0% (95% CI 0.0% to 16.1%) |
-| New Triage, tuning set (50 cases) | 77.8% (95% CI 40.0% to 97.2%) | 31.8% (95% CI 13.9% to 54.9%) |
-| Old Triage, held-out set (49 cases) | 55.6% (95% CI 21.2% to 86.3%) | 20.0% (95% CI 6.8% to 40.7%) |
-| **New Triage, held-out set (48 cases)** | **56.2% (95% CI 29.9% to 80.2%)** | **39.1% (95% CI 19.7% to 61.5%)** |
+| Original Triage, held-out set (49 scored cases) | 55.6% (95% CI 21.2% to 86.3%) | 20.0% (95% CI 6.8% to 40.7%) |
+| Final Triage, held-out set (48 scored cases) | 56.2% (95% CI 29.9% to 80.2%) | 39.1% (95% CI 19.7% to 61.5%) |
 | Hackathon run (gpt-4o, own 50 cases, with a time leak) | 78.6% (95% CI 49.2% to 95.3%) | 30.6% (95% CI 16.3% to 48.1%) |
 
-Only the held-out rows are a fair estimate; the fix was found on the tuning set. On the held-out cases the new Triage caught 6 escalations the old one missed and lost 1 (exact McNemar p = 0.125, so not yet significant at about 25 positives). Two honest limits:
+On the held-out cases the final Triage caught 6 escalations the original one missed and lost 1 (exact McNemar p = 0.125). A rule with no model, which flags every complaint whose street had another in the last 30 days, gets 56.5% recall at 54.2% precision on the same cases, so the agents after Triage add no measured gain over it on this label.
 
-- A rule with no model at all (flag every complaint whose street had another in the last 30 days) gets 56.5% recall at 54.2% precision on the held-out set. The agents after Triage do not yet beat it.
-- The label mostly rewards repeat complaints (20 of 21 positives in the tuning set, 22 of 23 in the held-out set), which a busy street predicts whatever the pipe does. Too few true escalations exist in 50 cases to score an escalation-only label.
+The label mostly rewards repeat complaints (22 of 23 positives in the held-out set), which a busy street predicts whatever the pipe does. Fifty cases hold too few true escalations to score a label built on escalations alone.
 
 The drop from the hackathon numbers cannot be put on the model alone. The model, the data date, the case sample and one rule changed together.
 
@@ -160,7 +169,7 @@ Known limits:
 
 ## Tests and CI
 
-- Backend: 204 pytest tests. They need no keys. They cover the monthly lookup limit (refusal before any request, the UTC month reset, two runs racing for the last lookups), the point cache, saved runs, the removed GET routes, CORS and origin checks, input caps, and keys never showing in logs or errors. One test runs a whole address run through the real routes and the real Agents SDK loop, with a recorded Mireye batch and recorded Gemini replies.
+- Backend: 221 pytest tests. They need no keys. They cover the monthly lookup limit (refusal before any request, the UTC month reset, two runs racing for the last lookups), the point cache, saved runs, the removed GET routes, CORS and origin checks, input caps, and keys never showing in logs or errors. One test runs a whole address run through the real routes and the real Agents SDK loop, with a recorded Mireye batch and recorded Gemini replies.
 - Frontend: 22 Vitest tests, including a check that a replay gives the same final screen as the live stream.
 - Security: every API endpoint has a row in [docs/security/endpoints.md](docs/security/endpoints.md) and a test for each rule in that row.
 
